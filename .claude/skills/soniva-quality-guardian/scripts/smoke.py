@@ -1,0 +1,53 @@
+import sys, json, re, subprocess, tempfile
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "soniva-quality-guardian" / "scripts"))
+from harness import *
+"""Uçtan uca regresyon: arama, benzerlik, favori, geçmiş, playlist, paylaşım, yedek, dil, görünüm."""
+r = Report("regresyon")
+shots = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+LS = "k=>JSON.parse(localStorage.getItem(k)||'[]')"
+def overflow(p): return p.evaluate("document.documentElement.scrollWidth - window.innerWidth")
+with app() as (p, err, calls):
+    p.fill("#q", "deneme"); p.press("#q", "Enter")
+    p.wait_for_function("document.querySelectorAll('.ayrinti').length>=5", timeout=90000)
+    p.wait_for_function("document.querySelector('#ilerleme').hidden", timeout=90000)
+    r.check("arama ve benzer şarkı analizi", p.locator("#izgara .k").count() >= 6, p.inner_text("#durum"))
+    r.check("arama geçmişi kaydı", p.evaluate(LS, "gec") == ["deneme"])
+    p.locator('#izgara [title="Favori"]').nth(1).click()
+    fav = p.evaluate(LS, "fav"); r.check("favoriye ekleme", len(fav) == 1)
+    r.check("favori tıklaması sonuçları silmiyor", p.locator("#izgara .k").count() >= 6)
+    p.locator('#izgara .daha').nth(1).click(); p.locator('#izgara [title="Listeye ekle"]').nth(1).click()
+    p.once("dialog", lambda d: d.accept("Test listesi")); p.locator("dialog button", has_text="Yeni liste").click()
+    l = p.evaluate(LS, "listeler"); r.check("playlist oluşturma ve şarkı ekleme", len(l) == 1 and len(l[0]["l"]) == 1)
+    p.locator('#izgara [title="Dinle"]').first.click(); p.wait_for_timeout(1200)
+    r.check("son dinlenenler kaydı", len(p.evaluate(LS, "son")) >= 1)
+    p.reload()
+    r.check("yenilemeden sonra veriler korunuyor", p.evaluate(LS, "fav") == fav and p.evaluate(LS, "listeler") == l)
+    p.click("#s-pl"); p.click("#plbtn"); p.locator(".satirk button", has_text="Aç").click()
+    r.check("playlist açma", p.locator("#izgara .k").count() == 1)
+    p.click("#s-kesfet")
+    with p.expect_download() as dl: p.locator("#kesfet button", has_text="Yedekle").click()
+    y = json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
+    r.check("yedek dosyası", y.get("soniva") == 1 and len(y["fav"]) == 1 and len(y["listeler"]) == 1)
+    p.evaluate("location.hash='liste='+kodla({a:'Paylaşılan',t:[1,2]})")
+    p.wait_for_function("document.querySelectorAll('#izgara .k').length==2", timeout=15000)
+    r.check("paylaşım linki açılıyor", "Paylaşılan" in p.inner_text("#durum"))
+    r.check("paylaşılan liste kendiliğinden kaydedilmiyor", p.evaluate(LS, "listeler") == l)
+    for d in ["en", "de", "fr", "es", "ar", "tr"]:
+        p.select_option("#dil", d); p.wait_for_timeout(150)
+        r.check(f"dil {d}: görünüm taşmıyor", overflow(p) <= 1, str(overflow(p)))
+    missing = p.evaluate("""()=>{const all=new Set(DILLER.flatMap(d=>Object.keys(SOZ[d])));
+      return [...all].flatMap(k=>DILLER.filter(d=>!SOZ[d][k]).map(d=>d+':'+k))}""")
+    r.check("her çeviri anahtarı 5 dilde var", not missing, ", ".join(missing[:8]))
+    bad = p.evaluate("KALIP.filter(k=>k[1].length!==DILLER.length).length"); r.check("değişkenli çeviriler 5 dilde", bad == 0)
+    r.check("sayfa hatası yok", not err, "; ".join(err[:3]))
+for name, vp in [("mobil", (360, 740)), ("masaustu", (1280, 800))]:
+    with app(viewport=vp) as (p, err, calls):
+        for tab in ["s-ara", "s-kesfet", "s-pl"]:
+            p.click("#" + tab); p.wait_for_timeout(200)
+            r.check(f"{name} {tab}: yatay taşma yok", overflow(p) <= 1)
+            if shots: shots.mkdir(parents=True, exist_ok=True); p.screenshot(path=str(shots / f"{name}-{tab}.png"))
+        r.check(f"{name}: sayfa hatası yok", not err, "; ".join(err[:3]))
+with app(tutorial=True) as (p, err, calls):
+    r.check("ilk açılışta tanıtım", p.locator("#tanitim").is_visible())
+r.done()
