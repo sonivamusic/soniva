@@ -553,4 +553,46 @@ $("kategoriler").prepend(...hal.children);hal.remove();kesfet.querySelector(".ba
 // arama türü menüsü kaldırıldı
 $("alan").value="";$("alan").hidden=true;
 yenile();
-</script></body></html>
+</script><script>
+`🔗 Link paylaş|🔗 Share link|🔗 Link teilen|🔗 Partager le lien|🔗 Compartir enlace|🔗 مشاركة الرابط
+Link kopyalandı|Link copied|Link kopiert|Lien copié|Enlace copiado|تم نسخ الرابط
+Paylaşılan liste yükleniyor…|Loading shared list…|Geteilte Liste lädt…|Chargement de la liste…|Cargando lista compartida…|جارٍ تحميل القائمة…
+＋ Listelerime ekle|＋ Add to my lists|＋ Zu meinen Listen|＋ Ajouter à mes listes|＋ Añadir a mis listas|＋ أضف إلى قوائمي
+Geçersiz liste linki.|Invalid list link.|Ungültiger Listenlink.|Lien invalide.|Enlace no válido.|رابط غير صالح.
+Paylaşılan liste açılamadı.|Couldn't open the shared list.|Liste konnte nicht geöffnet werden.|Impossible d'ouvrir la liste.|No se pudo abrir la lista.|تعذر فتح القائمة.
+⏹ Durdur|⏹ Stop|⏹ Stopp|⏹ Arrêter|⏹ Detener|⏹ إيقاف
+Analiz durduruldu.|Analysis stopped.|Analyse gestoppt.|Analyse arrêtée.|Análisis detenido.|تم إيقاف التحليل.
+🕘 Son dinlenenler|🕘 Recently played|🕘 Zuletzt gehört|🕘 Écoutés récemment|🕘 Escuchado recientemente|🕘 استمعت مؤخرًا
+Henüz dinleme yok.|Nothing played yet.|Noch nichts gehört.|Aucune écoute.|Nada reproducido aún.|لم تستمع لشيء بعد.`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
+KALIP.push([/^Kalan süre: yaklaşık (\d+) sn$/,["About $1 s left","Noch ca. $1 s","Environ $1 s restantes","Quedan unos $1 s","متبقٍ نحو $1 ث"]]);
+
+// ---- playlist paylaşım linki: liste adı ve şarkı numaraları adresin # kısmında taşınır ----
+const kodla=v=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(v)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const coz=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0))));
+const linkDugme=(ad,l)=>dg("🔗 Link paylaş",async e=>{if(!l.length)return;const b=e.target,url=location.origin+location.pathname+"#liste="+kodla({a:ad.slice(0,60),t:l.slice(0,50).map(p=>p.id)});
+try{if(navigator.share)await navigator.share({title:ad,url});else{await navigator.clipboard.writeText(url);b.textContent="Link kopyalandı"}}catch(h){if(h.name!="AbortError")prompt(cevir("🔗 Link paylaş"),url)}});
+const ac2=listeAc;listeAc=x=>{ac2(x);$("izgara").querySelector(".plust").append(linkDugme(x.ad,x.l))};
+const pl2=plGoster;plGoster=(ad,l)=>{pl2(ad,l);$("izgara").querySelector(".plust").append(linkDugme(ad,l))};
+async function paylasilan(){if(!location.hash.startsWith("#liste="))return;const kod=location.hash.slice(7);history.replaceState(null,"",location.pathname+location.search);
+$("tanitim")?.close();sekmeSec("pl");const bu=temizle();let v,ids;try{v=coz(kod);ids=v.t.filter(Number.isSafeInteger).filter(i=>i>0).slice(0,50);if(typeof v.a!="string"||!ids.length)throw 0}catch{durum("Geçersiz liste linki.");return}
+durum("Paylaşılan liste yükleniyor…");const r=await Promise.allSettled(ids.map(i=>api("track/"+i)));if(bu!=is)return;const l=r.filter(x=>x.status=="fulfilled").map(x=>x.value),ad=v.a.slice(0,60);
+if(!l.length){durum("Paylaşılan liste açılamadı.");return}durum(ad+": "+l.length+" şarkı");const ust=el("div","",{className:"plust"});
+ust.append(dg("▶ Tümünü çal",()=>{kuyruk=l;sirada=0;cal(l[0])}),dg("＋ Listelerime ekle",e=>{yeniListe(ad,l);e.target.disabled=true;e.target.textContent="Kaydedildi"}));$("izgara").replaceChildren(ust,...l.map(p=>kart(p,"")))}
+addEventListener("hashchange",paylasilan);
+
+// ---- analizi durdurma ve kalan süre ----
+const kalanYazi=el("small"),durdurKutu=el("div","",{id:"durdurkutu",hidden:true,className:"satir"});
+durdurKutu.append(dg("⏹ Durdur",()=>{is++;$("ilerleme").hidden=true;durdurKutu.hidden=true;ciz();durum("Analiz durduruldu.")}),kalanYazi);$("ilerleme").after(durdurKutu);
+const sec2=sec;let secNo=0;sec=async p=>{const n=++secNo;let ilk=0,ilkDeger=0;kalanYazi.textContent="";
+const saat=setInterval(()=>{const c=$("ilerleme");if(c.hidden){durdurKutu.hidden=true;return}durdurKutu.hidden=false;if(!c.hasAttribute("value"))return;if(!ilk){ilk=Date.now();ilkDeger=c.value;return}
+const biten=c.value-ilkDeger;if(biten>2)kalanYazi.textContent="Kalan süre: yaklaşık "+Math.ceil((Date.now()-ilk)/biten*(c.max-c.value)/1000)+" sn"},500);
+try{await sec2(p)}finally{clearInterval(saat);if(n==secNo)durdurKutu.hidden=true}};
+
+// ---- son dinlenenler ----
+const sonOku=()=>{const v=oku("son");return Array.isArray(v)?v:[]};
+const cal3=cal;cal=async p=>{await cal3(p);if($("ses").paused)return;yaz("son",[sade(p),...sonOku().filter(x=>x.id!=p.id)].slice(0,30))};
+const sonlar=()=>{temizle();const l=sonOku();durum(l.length?"🕘 Son dinlenenler":"Henüz dinleme yok.");$("izgara").replaceChildren(...l.map(p=>kart(p,"")))};
+const sonDugme=dg("🕘 Son dinlenenler",()=>{sonlar();sonucaGit()});bOzel.before(sonDugme);
+yenile();paylasilan();
+</script>
+</body></html>
