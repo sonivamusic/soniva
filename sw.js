@@ -1,1 +1,1 @@
-self.addEventListener("fetch",e=>{if(e.request.mode!="navigate")return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open("v1").then(k=>k.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
+self.addEventListener("fetch",e=>{if(e.request.mode!="navigate"||new URL(e.request.url).search)return;e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open("v1").then(k=>k.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});

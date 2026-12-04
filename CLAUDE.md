@@ -12,6 +12,7 @@ Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıl
 |---|---|
 | `index.html` | Uygulamanın tamamı (CSS + birbiri üstüne eklenen birkaç `<script>` bloğu) |
 | `hesap.js` | İsteğe bağlı hesap: Google girişi, kullanıcı adı, eşitleme, profil |
+| `aktarim.js`, `aktarim-config.js` | Playlist'i resmi API ile Spotify / YouTube'a aktarma; sanatçıya göre playlist. Client ID boşsa TuneMyMusic yedeği. Kurulum: `AKTARIM-KURULUM.md` |
 | `firebase-config.js` | `window.SONIVA_FIREBASE`; `null` iken hesap düğmesi gizli |
 | `firestore.rules` | Firebase konsoluna elle yapıştırılan güvenlik kuralları |
 | `gizlilik.html` | Gizlilik bilgisi |
@@ -41,7 +42,7 @@ Derleme adımı ve paket bağımlılığı yok.
 
 - **Ara:** şarkı/sanatçı arama, otomatik öneri, sesli arama, sanatçı sayfası, tarza göre sanatçılar, benzer şarkı analizi (durdurma, kalan süre, 👍/👎).
 - **Keşfet:** günün şarkısı, popüler, yeni çıkanlar, kaydırarak keşfet, ruh hali ve tarz seçimi, oyunlar, sana özel, son dinlenenler, yedekle/yükle.
-- **Playlist:** otomatik liste oluşturma, birden fazla liste, sıralama, kapak, paylaşım linki (`#liste=`), Spotify ve YouTube Music aktarımı (TuneMyMusic).
+- **Playlist:** otomatik liste oluşturma, birden fazla liste, sıralama, kapak, paylaşım linki (`#liste=`), Spotify ve YouTube Music aktarımı (resmi API; Client ID henüz girilmedi, gerçek hesapla denenmedi).
 - Alt oynatıcı (karıştır, tekrar, uyku zamanlayıcısı), 6 dil, temalar, tanıtım ekranı.
 
 ## Çalıştırma ve test

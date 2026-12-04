@@ -5,14 +5,14 @@ from harness import *
 """XSS ve gizlilik denetimi: tehlikeli DOM kullanımı, kötü niyetli veriyle deneme, güvenlik kuralı değişmezleri."""
 import harness
 r = Report("güvenlik")
-src = {f: (ROOT / f).read_text(encoding="utf-8") for f in ("index.html", "hesap.js")}
+src = {f: (ROOT / f).read_text(encoding="utf-8") for f in ("index.html", "hesap.js", "aktarim.js")}
 for f, s in src.items():
     hits = re.findall(r"\.innerHTML|\.outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function\(", s)
     r.check(f"{f}: tehlikeli DOM/kod çalıştırma yok", not hits, str(hits[:5]))
     links = [l for l in re.findall(r'target:\s*"_blank"[^}]*', s) if "noopener" not in l]
     r.check(f"{f}: yeni sekme bağlantıları noopener", not links)
     hosts = set(re.findall(r'src[=:]\s*["\']https://([^/"\']+)', s))
-    r.check(f"{f}: dış script kaynakları izinli", hosts <= {"api.deezer.com", "www.gstatic.com"}, str(hosts))
+    r.check(f"{f}: dış script kaynakları izinli", hosts <= {"api.deezer.com", "www.gstatic.com", "accounts.google.com"}, str(hosts))
 rules = (ROOT / "firestore.rules").read_text(encoding="utf-8")
 r.check("kurallarda koşulsuz izin yok", not re.search(r"allow [a-z, ]+:\s*if true", rules))
 r.check("kullanıcı/profil listeleme kapalı", not re.search(r"allow (read|list)\b", rules))

@@ -8,7 +8,7 @@ html = (ROOT / "index.html").read_text(encoding="utf-8")
 blocks = [b for b in re.findall(r"<script>(.*?)</script>", html, re.S)]
 with tempfile.TemporaryDirectory() as d:
     items = [(f"index.html blok {i+1}", b) for i, b in enumerate(blocks)]
-    items += [(f, (ROOT / f).read_text(encoding="utf-8")) for f in ("hesap.js", "sw.js", "firebase-config.js")]
+    items += [(f, (ROOT / f).read_text(encoding="utf-8")) for f in ("hesap.js", "sw.js", "firebase-config.js", "aktarim.js", "aktarim-config.js")]
     for name, src in items:
         f = Path(d) / "x.js"; f.write_text(src, encoding="utf-8")
         p = subprocess.run(["node", "--check", str(f)], capture_output=True, text=True)
