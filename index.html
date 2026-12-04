@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SONİVA</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#05010f"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0f0e17;color:#f2f0ff;max-width:900px;margin:auto;padding:16px 16px 150px}
+input,select,button,.l{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #36324f;background:#1c1a2b;color:inherit}
+button{cursor:pointer}.ana{background:#7c5cff;border:0}form{display:flex;gap:8px}#q{flex:1;min-width:0}
+.satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+#oneri button{display:block;width:100%;text-align:left;margin-top:4px}
+#izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.k{background:#1c1a2b;border-radius:14px;padding:10px;min-width:0}.k img{width:100%;aspect-ratio:1;border-radius:10px;background:#333}
+.k b,.k small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.k small{color:#aaa5c8}
+.d{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}.d>*{padding:6px 8px;font-size:13px;text-decoration:none}
+#calar{position:fixed;bottom:0;left:0;right:0;background:#1c1a2b;padding:10px 16px}#calar audio{width:100%}
+body{background:#05010f;min-height:100vh}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:70vmax;height:35vmax;border-radius:45% 55% 60% 40%;background:linear-gradient(135deg,#8a14ff,#3b00a8 55%,transparent 75%);filter:blur(6px);opacity:.75}
+body::before{top:-22vmax;left:-30vmax;transform:rotate(-25deg)}body::after{bottom:-22vmax;right:-30vmax;transform:rotate(155deg)}
+header{text-align:center}header img{width:min(340px,85%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 8%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent),linear-gradient(transparent,#000 8%,#000 93%,transparent);mask-composite:intersect}
+h1{margin:0}
+#f{align-items:center;border:1.5px solid #a64dff;border-radius:99px;padding:6px 6px 6px 18px;background:#12042ecc;box-shadow:0 0 18px #8a2bff88,inset 0 0 14px #5a14b855}
+#f>span{font-size:26px;color:#9b30ff}#q{background:none;border:0;outline:0}
+#f .ana{border-radius:99px;padding:8px 24px;font-size:22px;background:linear-gradient(135deg,#a53cff,#5b00ff);box-shadow:0 0 14px #8a2bff}
+.menu{justify-content:center}.menu button{border-radius:99px;padding:12px 18px;background:#16053acc;border-color:#4b1d99}
+.menu button i,.k .d button{color:#c99bff}.menu i{font-style:normal;margin-right:6px}
+.k,#calar{background:#17083aee;border:1px solid #4b1d99}.k{box-shadow:0 0 14px #5a14b844}
+select,.d>*,#oneri button{background:#1d0b45;border-color:#4b1d99}progress{accent-color:#9b30ff}#ayar,#gecmis{justify-content:center}[hidden]{display:none!important}
+.menu{flex-wrap:nowrap;gap:6px}@media(max-width:480px){.menu button{padding:10px;font-size:14px}}
+body{background:#05010f}header img{width:min(460px,94%)}
+#f{border-radius:20px;padding:0 0 0 18px;overflow:hidden;background:#150c2a;border-color:#6a2fd0}#q{padding:20px 10px}
+#f .ana{border-radius:16px;align-self:stretch;padding:12px 24px;background:#6a35ff}
+.menu{flex-wrap:wrap}.menu button,.menu select{border-radius:14px;padding:12px 14px;background:#100822;border:1px solid #2e1d55;font-size:14px}
+.menu select,.menu [aria-pressed=true]{border-color:#8a4dff;box-shadow:0 0 12px #7a2bff77}
+#gecbtn,#ayarbtn{font-size:13px;padding:6px 14px;background:none;border-color:#2e1d55}.satir{justify-content:center}
+#dalga{display:flex;justify-content:center;align-items:center;gap:7px;height:84px}#dalga i{width:5px;border-radius:5px;background:linear-gradient(#9b40ff,#4a18d0);box-shadow:0 0 8px #7a2bff;animation:d 1.4s ease-in-out infinite alternate}
+@keyframes d{to{transform:scaleY(.45)}}@media(prefers-reduced-motion:reduce){#dalga i{animation:none}}
+.sanatci{grid-column:1/-1;display:flex;gap:16px;align-items:center;background:#17083aee;border:1px solid #8a4dff;border-radius:18px;padding:14px;box-shadow:0 0 16px #7a2bff55}
+.sanatci img{width:110px;height:110px;border-radius:50%;object-fit:cover;background:#333;flex:none}.sanatci div{min-width:0;overflow-wrap:anywhere}.sanatci h2{margin:4px 0}.sanatci small{color:#aaa5c8}
+#tarzf{display:block;margin-top:14px}#tarzf label{display:block;text-align:center;margin-bottom:6px;color:#c9a8ff}#tarzf div{display:flex;gap:8px}#tarz{flex:1;min-width:0;background:#150c2a;border-color:#4b1d99;border-radius:14px}#tarzf .ana{border-radius:14px;background:#6a35ff}
+[dir=rtl] #f{padding:0 18px 0 0}#dilkutu{text-align:end}#dilkutu select{padding:6px 8px;font-size:13px}#slogan{margin:0 0 14px;color:#aaa5c8}
+#plf{display:block;margin-top:14px}#plf label{display:block;text-align:center;margin-bottom:6px;color:#c9a8ff}#plf div{display:flex;gap:8px}#pl{flex:1;min-width:0;background:#150c2a;border-color:#4b1d99;border-radius:14px}#plf .ana{border-radius:14px;background:#6a35ff}.plust{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+#sekmeler{display:flex;gap:8px;margin-bottom:14px}#sekmeler button{flex:1;border-radius:14px;background:#100822;border-color:#2e1d55}#sekmeler [aria-pressed=true]{background:#6a35ff;border-color:#8a4dff}#plac{background:#6a35ff!important;font-size:17px!important}#plsoru{background:#17083aee;border:1px solid #4b1d99;border-radius:18px;padding:0 12px 14px}#plf .menu{margin:8px 0 12px}
+.aktar{width:100%;background:#17083aee;border:1px solid #4b1d99;border-radius:14px;padding:12px}.aktar textarea{width:100%;background:#100822;color:inherit;border:1px solid #2e1d55;border-radius:10px;padding:8px;margin-bottom:8px}.aktar .l{display:inline-block;margin-inline-start:8px;text-decoration:none;background:#6a35ff}
+#kontrol{display:flex;gap:8px;justify-content:center}[aria-pressed=true]{background:#6a35ff!important}body{padding-bottom:200px}
+.satirk,.oyun,.buyuk{grid-column:1/-1}.satirk button{margin:6px 6px 0 0}.buyuk{max-width:340px;width:100%;justify-self:center}.secim button{flex:1;font-size:16px}
+.oyun{display:flex;flex-direction:column;gap:8px;text-align:center}.sik{white-space:normal}.dogru{background:#14804a!important;opacity:1}.baslik{text-align:center;color:#c9a8ff;margin-bottom:0}
+dialog{background:#17083a;color:#f2f0ff;border:1px solid #8a4dff;border-radius:16px;width:min(340px,92vw)}dialog button{display:block;width:100%;margin-top:8px}
+#sekmeler button{padding:10px 4px;font-size:14px}#dilkutu select{max-width:38vw}
+html{min-height:100%;background:#05010f}html[data-tema=acik]{background:#f4f0ff}#dilkutu input{display:block;margin:8px 0 0 auto;width:min(260px,100%)}#dilkutu [hidden]{display:none}#dilkutu select{max-width:36vw}
+[data-tema=acik] body{background:#f4f0ff;color:#1b1030}[data-tema=acik] :is(input,select,button,textarea,.l,.k,#calar,#f,.sanatci,#plsoru,.aktar,dialog){background:#fff!important;color:#1b1030!important}
+[data-tema=acik] :is(.ana,[aria-pressed=true],#plac,.dogru){background:#6a35ff!important;color:#fff!important}[data-tema=acik] :is(small,#slogan,.baslik,label){color:#4b3a73!important}[data-tema=acik] header img{border-radius:16px}[data-tema=acik] #f input{background:transparent!important}
+#sansoru{background:#17083aee;border:1px solid #4b1d99;border-radius:18px;padding:0 12px 14px}#sansoru input{flex:1;min-width:0;background:#150c2a;border-color:#4b1d99}#sansoru .ana{background:#6a35ff}[data-tema=acik] #sansoru{background:#fff}
+.genis,.bolum{grid-column:1/-1}.bolum{margin:8px 0 0;color:#c9a8ff}.genis progress{width:100%}#kontrol{flex-wrap:wrap}#uyku{padding:6px;font-size:13px}#mik{background:none;border:0;font-size:20px;padding:8px}[data-tema=acik] .bolum{color:#4b3a73}body{padding-bottom:220px}
+.bolumkutu{border:1px solid #2e1d55;border-radius:18px;padding:0 12px 12px;margin-bottom:14px;background:#0e0620cc}.bolumkutu>h3{margin:12px 0}
+#alt{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#100822f2;border-top:1px solid #4b1d99;padding-bottom:env(safe-area-inset-bottom)}
+#alt #sekmeler{margin:0 auto;max-width:600px;padding:8px}
+#alt #calar{position:static;background:transparent!important;border:0;border-bottom:1px solid #2e1d55;padding:6px 10px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;justify-content:center;max-width:900px;margin:auto}
+#alt #calar[hidden]{display:none}#calan{width:100%;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+#alt #calar audio{height:32px;flex:1;min-width:200px;width:auto}#alt #kontrol{gap:4px;flex-wrap:nowrap}#alt #kontrol button,#alt #uyku{padding:4px 8px;font-size:13px}
+body{padding-bottom:190px}.kapak{height:90px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:44px;margin-bottom:8px}.satirk .kapak{max-width:90px}
+.renk{width:36px!important;height:36px;display:inline-block!important}dialog .satir button{width:auto;margin:0}dialog::backdrop{background:#000b}#tanitim{text-align:center}.buyukikon{font-size:60px}dialog .ana{background:#6a35ff}
+[data-tema=acik] :is(#alt,.bolumkutu){background:#fff;color:#1b1030}[data-tema=acik] .renk{border-width:2px}
+.ayrinti{font-size:12px;color:#c9a8ff;margin-top:4px}[data-tema=acik] .ayrinti{color:#4b3a73}
+.kd:not(.acik)>:not(.temel){display:none!important}.k .kd{gap:3px}.k .kd>.temel{padding:6px 5px;font-size:12px;min-width:28px}.oyun label{display:block}
+</style></head><body>
+<div id="dilkutu">🌐 <select id="dil" aria-label="Language" translate="no"><option value="tr">Türkçe</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ar">العربية</option></select></div><header><h1><img src="logo.png" alt="SONİVA – Aradığın şarkıyı keşfet"></h1><p id="slogan">Aradığın şarkıyı keşfet...</p></header>
+<nav id="sekmeler"><button type="button" id="s-ara" aria-pressed="true">🔍 Ara</button><button type="button" id="s-pl" aria-pressed="false">🎧 Playlist</button></nav>
+<section id="plsayfa" hidden><div class="satir menu"><button type="button" id="plac">＋ Playlist oluştur</button><button type="button" id="plbtn">Kayıtlı playlist</button></div>
+<div id="plsoru" hidden><form id="plf"><label for="pl">Ne tür müzik playlisti istiyorsun?</label><div class="satir menu" id="plturler"></div><div><input id="pl" placeholder="Örn. yolculuk, hüzünlü Türkçe" required><select id="adet" aria-label="Şarkı sayısı"><option value="10">10</option><option value="20" selected>20</option><option value="30">30</option></select><button class="ana">Oluştur</button></div></form></div></section>
+<div id="arasayfa"><form id="f"><span aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9a8ff" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></span><input id="q" placeholder="Şarkı veya sanatçı ara..." autocomplete="off" required><button class="ana" aria-label="Ara"><svg width="26" height="26" viewBox="0 0 24 24" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M5 20v-8M12 20V4M19 20v-11"/></svg></button></form>
+<div id="oneri"></div>
+<form id="tarzf"><label for="tarz">Ne tarz müzik arıyorsun?</label><div><input id="tarz" placeholder="Örn. sakin akustik, 90'lar pop" required><button class="ana">Getir</button></div></form>
+<div class="satir menu" id="kategoriler" aria-label="Kategoriler"></div>
+<div class="satir menu"><select id="alan" aria-label="Arama türü"><option value="">♫ Şarkı + Sanatçı</option><option value="track">♫ Yalnızca şarkı</option><option value="artist">♫ Sanatçıya göre</option></select><button id="sanbtn" aria-pressed="false">★ Yalnızca sanatçılar</button><button id="favbtn">⚡ <span id="favyazi">Favoriler</span></button></div>
+<div id="dalga" aria-hidden="true"><i style="height:10px;animation-delay:-0.00s"></i><i style="height:20px;animation-delay:-0.13s"></i><i style="height:38px;animation-delay:-0.26s"></i><i style="height:34px;animation-delay:-0.39s"></i><i style="height:14px;animation-delay:-0.52s"></i><i style="height:12px;animation-delay:-0.65s"></i><i style="height:26px;animation-delay:-0.78s"></i><i style="height:42px;animation-delay:-0.91s"></i><i style="height:64px;animation-delay:-1.04s"></i><i style="height:74px;animation-delay:-1.17s"></i><i style="height:60px;animation-delay:-1.30s"></i><i style="height:40px;animation-delay:-1.43s"></i><i style="height:30px;animation-delay:-1.56s"></i><i style="height:16px;animation-delay:-1.69s"></i><i style="height:18px;animation-delay:-1.82s"></i><i style="height:34px;animation-delay:-1.95s"></i><i style="height:46px;animation-delay:-2.08s"></i><i style="height:30px;animation-delay:-2.21s"></i><i style="height:18px;animation-delay:-2.34s"></i><i style="height:9px;animation-delay:-2.47s"></i></div>
+<div class="satir"><button id="gecbtn">Geçmiş</button><button id="ayarbtn">⚙ Ayarlar</button></div>
+<div class="satir" id="gecmis" hidden></div>
+<div class="satir" id="ayar" hidden><select id="mod"><option value="ikisi">Beat + melodi</option><option value="beat">Beat</option><option value="melodi">Melodi</option></select><label><input type="checkbox" id="tur" checked> Yalnızca aynı tür</label></div>
+</div><p id="durum"></p><progress id="ilerleme" hidden style="width:100%"></progress><div id="diger"></div><div id="izgara"></div>
+<div id="calar" hidden><div id="calan"></div><audio id="ses" controls></audio></div>
+<script>
+const $=i=>document.getElementById(i);let no=0,secili,sonuc=[],is=0,favGor=false;
+const oku=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},yaz=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let fav=oku("fav"),gec=oku("gec");
+const istekler=[];async function siraBekle(){for(;;){const s=Date.now();while(istekler.length&&s-istekler[0]>5000)istekler.shift();if(istekler.length<45){istekler.push(s);return}await new Promise(z=>setTimeout(z,5050-(s-istekler[0])))}}
+async function api(yol){await siraBekle();return apiHam(yol)}
+function apiHam(yol){return new Promise((ok,hata)=>{const ad="cb"+(++no),s=document.createElement("script");
+const bitir=()=>{clearTimeout(t);s.remove();window[ad]=()=>{}};
+const t=setTimeout(()=>{bitir();hata(Error("zaman aşımı"))},10000);
+window[ad]=d=>{bitir();d.error?hata(Error(d.error.message)):ok(d)};
+s.onerror=()=>{bitir();hata(Error("bağlantı hatası"))};
+s.src="https://api.deezer.com/"+yol+(yol.includes("?")?"&":"?")+"output=jsonp&callback="+ad;document.body.append(s)})}
+
+const el=(t,m,o={})=>Object.assign(document.createElement(t),{textContent:m||""},o);
+const sade=p=>({id:p.id,title:p.title,preview:p.preview,artist:{id:p.artist.id,name:p.artist.name},album:{id:p.album.id,cover_small:p.album.cover_small,cover_medium:p.album.cover_medium}});
+let calNo=0;async function cal(p){const n=++calNo,baslat=async u=>{$("calar").hidden=false;$("calan").textContent=p.title+" · "+p.artist.name;$("ses").src=u;await $("ses").play()};
+try{try{if(!p.preview)throw Error();await baslat(p.preview)}catch(e){if(n!=calNo)return;if(e.name=="NotAllowedError")throw e;const t=await api("track/"+p.id);if(n!=calNo)return;await baslat(t.preview)}}catch{if(n==calNo)$("durum").textContent="Önizleme çalınamadı, tekrar dene."}}
+function kart(p,ek){const d=el("div","",{className:"k"}),a=encodeURIComponent(p.artist.name+" "+p.title);
+d.append(el("img","",{src:p.album.cover_medium||p.album.cover_small||"",alt:"",loading:"lazy"}),el("b",p.title,{title:p.title,translate:false}),el("small",p.artist.name,{translate:false}),el("small",ek||""));
+const b=el("div","",{className:"d"}),var_=fav.some(x=>x.id==p.id);
+b.append(el("button","▶",{title:"Dinle",onclick:()=>{kuyruk=[];cal(p)}}),el("button",var_?"♥":"♡",{title:"Favori",onclick:e=>{const dugme=e.currentTarget;fav=fav.some(x=>x.id==p.id)?fav.filter(x=>x.id!=p.id):[sade(p),...fav];yaz("fav",fav);dugme.textContent=fav.some(x=>x.id==p.id)?"♥":"♡";if(favGor||secili)ciz()}}),el("button","Benzer",{onclick:()=>sec(p)}),
+el("a","Spotify",{className:"l",target:"_blank",rel:"noopener",href:"https://open.spotify.com/search/"+a}),el("a","YouTube",{className:"l",target:"_blank",rel:"noopener",href:"https://www.youtube.com/results?search_query="+a}));d.append(b);return d}
+const ctx=new (window.AudioContext||window.webkitAudioContext)();
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j|=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+for(let l=2;l<=n;l*=2){const a=-2*Math.PI/l;for(let i=0;i<n;i+=l)for(let k=0;k<l/2;k++){const c=Math.cos(a*k),s=Math.sin(a*k),u=i+k,v=u+l/2,x=re[v]*c-im[v]*s,y=re[v]*s+im[v]*c;re[v]=re[u]-x;im[v]=im[u]-y;re[u]+=x;im[u]+=y}}}
+async function analiz(url){const r=await fetch(url);if(!r.ok)throw Error("önizleme yok");const buf=await ctx.decodeAudioData(await r.arrayBuffer());
+const x=buf.getChannelData(0),sr=buf.sampleRate,N=4096,H=1024,kroma=Array(12).fill(0),akis=[];let tg=0,tm=0,tb=0,kare=0;for(let i=0;i<x.length;i++)kare+=x[i]*x[i];let once=new Float32Array(N/2);
+for(let p=0,c=0;p+N<x.length;p+=H,c++){const re=new Float32Array(N),im=new Float32Array(N);for(let i=0;i<N;i++)re[i]=x[p+i]*(.5-.5*Math.cos(2*Math.PI*i/N));fft(re,im);let f=0;
+for(let k=1;k<N/2;k++){const g=Math.hypot(re[k],im[k]),hz=k*sr/N;f+=Math.max(0,Math.log1p(g)-once[k]);once[k]=Math.log1p(g);tg+=g;tm+=g*hz;if(hz<250)tb+=g;if(hz>80&&hz<2000)kroma[((Math.round(12*Math.log2(hz/440))+69)%12+12)%12]+=g}
+akis.push(f);if(c%100==0)await new Promise(z=>setTimeout(z))}
+const ort=akis.reduce((a,b)=>a+b,0)/akis.length,o=akis.map(v=>v-ort),fps=sr/H;let bpm=0,en=-Infinity;
+for(let t=70;t<=180;t++){const g=fps*60/t,a=Math.floor(g),w=g-a;let s=0;for(let i=a+1;i<o.length;i++)s+=o[i]*(o[i-a]*(1-w)+o[i-a-1]*w);s/=o.length-a;if(s>en){en=s;bpm=t}}
+const ac=g=>{const a=Math.floor(g),w=g-a;let s=0;for(let i=a+1;i<o.length;i++)s+=o[i]*(o[i-a]*(1-w)+o[i-a-1]*w);return s/(o.length-a)};
+const sifir=o.reduce((t,v)=>t+v*v,0)/o.length||1,vurus=fps*60/bpm;
+const ritim=Array.from({length:32},(_,i)=>ac(vurus*(i+1)/8)/sifir),ro=ritim.reduce((a,b)=>a+b,0)/32;
+const m=kroma.reduce((a,b)=>a+b,0)/12;return{db:10*Math.log10(kare/x.length+1e-10),parlak:tm/(tg||1),bas:tb/(tg||1),bpm,kroma:kroma.map(v=>v-m),ritim:ritim.map(v=>v-ro)}}
+function kos(x,y){let u=0,v=0,w=0;x.forEach((n,i)=>{u+=n*y[i];v+=n*n;w+=y[i]**2});return(u/Math.sqrt(v*w||1)+1)/2}
+function puan(a,b){const f=Math.min(...[.5,1,2].map(k=>Math.abs(a.bpm-b.bpm*k)));const beat=(Math.max(0,1-f/30)+kos(a.ritim,b.ritim))/2,melodi=kos(a.kroma,b.kroma);
+return{beat,melodi,ikisi:(beat+melodi)/2}}
+
+function ciz(){const m=$("mod").value;let l=[];
+if(favGor)l=fav.map(p=>kart(p,"favori"));
+else if(secili){const f=sonuc.filter(p=>!$("tur").checked||!secili.tur||p.tur===secili.tur);
+l=[kart(secili,"bulunan şarkı"+(secili.a?" · ~"+secili.a.bpm+" BPM":"")),...f.sort((a,b)=>b.s[m]-a.s[m]).map(p=>kart(p,"~"+p.a.bpm+" BPM · %"+Math.round(p.s[m]*100)))]}
+$("izgara").replaceChildren(...l)}
+function gecmisCiz(){if(!gec.length){$("gecmis").replaceChildren(el("small","Henüz arama yok."));return}$("gecmis").replaceChildren(...gec.map(q=>el("button",q,{translate:false,onclick:()=>{$("q").value=q;ara(q)}})))}
+$("mod").onchange=$("tur").onchange=ciz;
+let favOncesi=[];$("favbtn").onclick=()=>{favGor=!favGor;$("favyazi").textContent=favGor?"Sonuçlar":"Favoriler";if(favGor){favOncesi=[...$("izgara").childNodes];ciz()}else if(secili)ciz();else $("izgara").replaceChildren(...favOncesi)};
+let bekle,oneriNo=0;
+const oneriSil=()=>{clearTimeout(bekle);oneriNo++;$("oneri").replaceChildren()};
+$("q").oninput=()=>{oneriSil();const q=$("q").value.trim(),n=oneriNo;if(q.length<2)return;bekle=setTimeout(async()=>{try{const d=await api("search?limit=5&q="+encodeURIComponent(q));if(n!=oneriNo||sanatci)return;
+$("oneri").replaceChildren(...d.data.map(p=>el("button",p.title+" · "+p.artist.name,{translate:false,type:"button",onclick:()=>{oneriSil();$("q").value=p.title+" "+p.artist.name;$("diger").replaceChildren();sec(p)}})))}catch{}},350)};
+$("f").onsubmit=e=>{e.preventDefault();ara($("q").value.trim())};
+async function ara(q){oneriSil();const bu=++is;$("diger").replaceChildren();$("durum").textContent="Aranıyor…";
+try{if(sanatci){await sanatcilar(q,bu);return}
+if($("alan").value!="track"){const s=(await api("search/artist?limit=5&q="+encodeURIComponent(q))).data;if(bu!=is)return;
+const a=$("alan").value=="artist"?s[0]:s.find(x=>duz(x.name)==duz(q));
+if(a){await sanatciSarkilari(a,bu,q);return}
+if($("alan").value=="artist"){secili=null;sonuc=[];ciz();$("ilerleme").hidden=true;$("durum").textContent="Sanatçı bulunamadı.";return}}
+const al=$("alan").value,d=await api("search?limit=8&q="+encodeURIComponent(al?al+':"'+q.replace(/"/g,"")+'"':q));if(bu!=is)return;const b=d.data.filter(t=>t.preview);if(!b.length){$("durum").textContent="Sonuç bulunamadı.";return}
+gec=[q,...gec.filter(x=>x!=q)].slice(0,5);yaz("gec",gec);gecmisCiz();
+const k=el("details");k.append(el("summary","Yanlış şarkı mı? Diğer sonuçlar"),...b.map(t=>el("button",t.title+" · "+t.artist.name,{translate:false,onclick:()=>{k.open=false;sec(t)}})));$("diger").append(k);sec(b[0])}catch(h){if(bu==is)$("durum").textContent="Hata: "+h.message}}
+let sanatci=false,kuyruk=[],sirada=0;
+function plGoster(ad,l){secili=null;sonuc=[];favGor=false;$("favyazi").textContent="Favoriler";ciz();$("diger").replaceChildren();$("ilerleme").hidden=true;
+$("durum").textContent=ad+": "+l.length+" şarkı";
+const k=el("div","",{className:"plust"});k.append(el("button","▶ Tümünü çal",{onclick:()=>{kuyruk=l;sirada=0;cal(l[0])}}),el("button","Kaydet",{onclick:e=>{yaz("pl",{ad,l:l.map(sade)});e.target.textContent="Kaydedildi"}}),el("button","Yenile",{onclick:()=>plYap(ad,l.length)}),el("button","Spotify'a aktar",{onclick:()=>aktar(k,l)}));
+$("izgara").replaceChildren(k,...l.map(p=>kart(p,"")))}
+async function aktar(k,l){const metin=l.map(p=>p.artist.name+" - "+p.title).join("\n");
+k.querySelector(".aktar")?.remove();const d=el("div","",{className:"aktar"}),alan=el("textarea",metin,{readOnly:true,rows:8,translate:false}),bilgi=el("p","Listeyi kopyala, TuneMyMusic'te metin alanına yapıştır ve hedef olarak Spotify'ı seç.");
+const kopya=el("button","Listeyi kopyala",{onclick:async()=>{try{await navigator.clipboard.writeText(metin);kopya.textContent="Kopyalandı"}catch{alan.select();kopya.textContent="Metni elle kopyala"}}});
+d.append(bilgi,alan,kopya,el("a","TuneMyMusic'i aç",{className:"l",target:"_blank",rel:"noopener",href:"https://www.tunemymusic.com/transfer/freetext-to-spotify"}));k.append(d)}
+async function plYap(q,n){oneriSil();const bu=++is;secili=null;sonuc=[];ciz();$("diger").replaceChildren();$("ilerleme").hidden=true;$("durum").textContent="Playlist hazırlanıyor…";
+try{const l=(await api("search/playlist?limit=6&q="+encodeURIComponent(q))).data,g=await Promise.allSettled(l.map(x=>api("playlist/"+x.id+"/tracks?limit=50")));if(bu!=is)return;
+const havuz=[...new Map(g.flatMap(x=>x.status=="fulfilled"?x.value.data:[]).filter(t=>t.preview).map(t=>[t.id,t])).values()];
+for(let i=havuz.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[havuz[i],havuz[j]]=[havuz[j],havuz[i]]}
+const say={},sec_=havuz.filter(t=>(say[t.artist.id]=(say[t.artist.id]||0)+1)<=2).slice(0,n);
+if(!sec_.length){$("durum").textContent="Playlist için şarkı bulunamadı.";return}plGoster(q,sec_)}catch(h){if(bu==is)$("durum").textContent="Hata: "+h.message}}
+$("plf").onsubmit=e=>{e.preventDefault();$("plsoru").hidden=true;const q=$("pl").value.trim();if(q)plYap(q,+$("adet").value)};
+$("plbtn").onclick=()=>{is++;$("plsoru").hidden=true;const k=oku("pl");if(k.l)plGoster(k.ad,k.l);else{secili=null;favGor=false;ciz();$("ilerleme").hidden=true;$("durum").textContent="Henüz kayıtlı playlist yok."}};
+$("plac").onclick=()=>{$("plsoru").hidden=false;$("plsoru").scrollIntoView({block:"nearest"})};
+$("plturler").append(...[["Pop","pop hits"],["Türkçe Pop","türkçe pop"],["Rock","rock"],["Türkçe Rap","türkçe rap"],["Sakin","chill"],["Spor","workout"],["Arabesk","arabesk"],["Jazz","jazz"]].map(([ad,q])=>el("button",ad,{type:"button",onclick:()=>{$("plsoru").hidden=true;plYap(q,+$("adet").value)}})));
+const saklanan={ara:{n:[],d:[],m:""},pl:{n:[],d:[],m:""}};let sekme="ara";
+function sekmeSec(y){if(y==sekme)return;is++;oneriSil();const e=saklanan[sekme];e.n=[...$("izgara").childNodes];e.d=[...$("diger").childNodes];e.m=$("ilerleme").hidden?$("durum").textContent:"";e.s=secili;e.so=sonuc;e.f=favGor;
+sekme=y;const k=saklanan[y];secili=k.s||null;sonuc=k.so||[];favGor=!!k.f;$("izgara").replaceChildren(...k.n);$("diger").replaceChildren(...k.d);$("durum").textContent=k.m;$("ilerleme").hidden=true;$("favyazi").textContent=favGor?"Sonuçlar":"Favoriler";
+$("arasayfa").hidden=y!="ara";$("plsayfa").hidden=y!="pl";$("s-ara").setAttribute("aria-pressed",y=="ara");$("s-pl").setAttribute("aria-pressed",y=="pl")}
+$("s-ara").onclick=()=>sekmeSec("ara");$("s-pl").onclick=()=>sekmeSec("pl");
+$("ses").onended=()=>{if(sirada+1<kuyruk.length)cal(kuyruk[++sirada])}
+async function tarzAra(ad,q){oneriSil();const bu=++is;secili=null;sonuc=[];favGor=false;$("favyazi").textContent="Favoriler";ciz();$("diger").replaceChildren();$("ilerleme").hidden=true;$("durum").textContent=ad+" aranıyor…";
+try{const l=(await api("search/playlist?limit=5&q="+encodeURIComponent(q))).data;let sarkilar=[];
+for(const x of l){if(bu!=is)return;try{sarkilar=(await api("playlist/"+x.id+"/tracks?limit=50")).data.filter(t=>t.preview)}catch{}if(sarkilar.length)break}
+if(bu!=is)return;$("durum").textContent=sarkilar.length?ad+": "+sarkilar.length+" şarkı":ad+" için şarkı bulunamadı.";$("izgara").replaceChildren(...sarkilar.map(p=>kart(p,"")))}catch(h){if(bu==is)$("durum").textContent="Hata: "+h.message}}
+$("tarzf").onsubmit=e=>{e.preventDefault();const q=$("tarz").value.trim();if(q)tarzAra(q,q)};
+$("kategoriler").append(...[["Türkçe Pop","türkçe pop"],["Türkçe Rap","türkçe rap"],["Arabesk","arabesk"],["Türkü","türkü"],["Pop","pop hits"],["Rock","rock"],["Elektronik","electronic"],["R&B","r&b"],["Jazz","jazz"],["Klasik","classical"],["Sakin","chill"],["Spor","workout"]].map(([ad,q])=>el("button",ad,{type:"button",onclick:()=>tarzAra(ad,q)})))
+const duz=t=>t.toLocaleLowerCase("tr").replace(/ı/g,"i").normalize("NFD").replace(/[^\p{L}\p{N}]/gu,"");
+async function sanatciSarkilari(a,bu,q){const t=await api("artist/"+a.id+"/top?limit=50");if(bu!=is)return;
+secili=null;sonuc=[];favGor=false;$("favyazi").textContent="Favoriler";$("ilerleme").hidden=true;$("diger").replaceChildren();
+gec=[q,...gec.filter(x=>x!=q)].slice(0,5);yaz("gec",gec);gecmisCiz();
+$("durum").textContent=t.data.length?a.name+": "+t.data.length+" popüler şarkı. Benzerleri için Benzer'e bas.":a.name+" için şarkı bulunamadı.";
+$("izgara").replaceChildren(sanatciKarti(a),...t.data.map(p=>kart(p,"")))}
+function sanatciKarti(a){const k=el("div","",{className:"sanatci"}),y=el("div");
+y.append(el("small","Sanatçı"),el("h2",a.name,{translate:false}),el("small",a.nb_fan?a.nb_fan.toLocaleString("tr")+" Deezer takipçisi":""));
+k.append(el("img","",{src:a.picture_medium||"",alt:a.name}),y);return k}
+async function sanatcilar(q,bu){const d=await api(q?"search/artist?limit=24&q="+encodeURIComponent(q):"chart/0/artists?limit=24");if(bu!=is)return;
+secili=null;sonuc=[];favGor=false;$("favyazi").textContent="Favoriler";$("ilerleme").hidden=true;$("durum").textContent=d.data.length?"Sanatçı seç:":"Sanatçı bulunamadı.";
+$("izgara").replaceChildren(...d.data.map(a=>{const k=el("div","",{className:"k"});k.append(el("img","",{src:a.picture_medium,alt:""}),el("b",a.name,{translate:false}),el("button","Şarkıları",{onclick:async()=>{const n=++is;try{await sanatciSarkilari(a,n,a.name)}catch(h){$("durum").textContent="Hata: "+h.message}}}));return k}))}
+const bellek=new Map(),turler=new Map();
+async function ozellik(t){if(!bellek.has(t.id))bellek.set(t.id,await analiz(t.preview));return bellek.get(t.id)}
+async function turBul(t){const id=t.album.id;if(!turler.has(id)){try{const g=(await api("album/"+id)).genre_id;turler.set(id,g>0?g:0)}catch{return 0}}return turler.get(id)}
+async function sec(p){sekmeSec("ara");const bu=++is;ctx.resume();favGor=false;$("favyazi").textContent="Favoriler";secili={...p};sonuc=[];ciz();$("durum").textContent="Şarkı analiz ediliyor…";$("ilerleme").hidden=false;$("ilerleme").removeAttribute("value");
+try{const taze=await api("track/"+p.id);p={...p,preview:taze.preview};const a=await ozellik(p),tur=await turBul(p);if(bu!=is)return;secili={...p,a,tur};ciz();
+const r=await api("artist/"+p.artist.id+"/related?limit=15");
+const yollar=["artist/"+p.artist.id+"/radio?limit=25",...[p.artist,...r.data].map(s=>"artist/"+s.id+"/top?limit=5")];
+let aday=[];for(let i=0;i<yollar.length;i+=4){const g=await Promise.allSettled(yollar.slice(i,i+4).map(api));if(bu!=is)return;g.forEach(x=>x.status=="fulfilled"&&aday.push(...x.value.data))}
+aday=[...new Map(aday.filter(t=>t.id!=p.id&&t.preview).map(t=>[t.id,t])).values()];
+let sira=0,biten=0;$("ilerleme").max=aday.length||1;
+await Promise.all([0,1,2,3].map(async()=>{while(sira<aday.length&&bu==is){const t=aday[sira++];try{const [b,tr]=await Promise.all([ozellik(t),turBul(t)]);if(bu!=is)return;sonuc.push({...t,a:b,tur:tr,s:puan(a,b)})}catch{}if(bu!=is)return;$("ilerleme").value=++biten;$("durum").textContent="Karşılaştırılıyor: "+biten+"/"+aday.length;if(biten%4==0&&!favGor)ciz()}}));
+if(bu!=is)return;ciz();$("ilerleme").hidden=true;$("durum").textContent=sonuc.length?"Hazır: "+sonuc.length+" şarkı karşılaştırıldı.":"Karşılaştırılacak şarkı bulunamadı."}
+catch(h){if(bu==is){$("ilerleme").hidden=true;$("durum").textContent="Hata: "+h.message}}}
+gecmisCiz();$("gecbtn").onclick=()=>$("gecmis").hidden=!$("gecmis").hidden;$("ayarbtn").onclick=()=>$("ayar").hidden=!$("ayar").hidden;
+if("serviceWorker" in navigator&&location.protocol=="https:")navigator.serviceWorker.register("sw.js");
+
+const SOZ={"en": {"Aradığın şarkıyı keşfet...": "Discover the song you're looking for...", "Şarkı veya sanatçı ara...": "Search song or artist...", "Ne tarz müzik arıyorsun?": "What kind of music are you looking for?", "Örn. sakin akustik, 90'lar pop": "E.g. calm acoustic, 90s pop", "Getir": "Show", "Türkçe Pop": "Turkish Pop", "Türkçe Rap": "Turkish Rap", "Arabesk": "Arabesque", "Türkü": "Turkish Folk", "Elektronik": "Electronic", "Klasik": "Classical", "Sakin": "Chill", "Spor": "Workout", "♫ Şarkı + Sanatçı": "♫ Song + Artist", "♫ Yalnızca şarkı": "♫ Song only", "♫ Sanatçıya göre": "♫ By artist", "★ Yalnızca sanatçılar": "★ Artists only", "Favoriler": "Favorites", "Sonuçlar": "Results", "Geçmiş": "History", "⚙ Ayarlar": "⚙ Settings", "Beat + melodi": "Beat + melody", "Melodi": "Melody", "Yalnızca aynı tür": "Same genre only", "Henüz arama yok.": "No searches yet.", "Benzer": "Similar", "Sanatçı": "Artist", "Şarkıları": "Songs", "favori": "favorite", "Aranıyor…": "Searching…", "Sonuç bulunamadı.": "No results.", "Sanatçı seç:": "Pick an artist:", "Sanatçı bulunamadı.": "Artist not found.", "Şarkı analiz ediliyor…": "Analyzing song…", "Karşılaştırılacak şarkı bulunamadı.": "No songs to compare.", "Önizleme çalınamadı, tekrar dene.": "Preview failed, try again.", "Yanlış şarkı mı? Diğer sonuçlar": "Wrong song? Other results", "Ne tür müzik playlisti istiyorsun?": "What kind of playlist do you want?", "Örn. yolculuk, hüzünlü Türkçe": "E.g. road trip, sad songs", "Oluştur": "Create", "Kayıtlı playlist": "Saved playlist", "▶ Tümünü çal": "▶ Play all", "Kaydet": "Save", "Kaydedildi": "Saved", "Yenile": "Refresh", "Playlist hazırlanıyor…": "Building playlist…", "Playlist için şarkı bulunamadı.": "No songs found for playlist.", "Henüz kayıtlı playlist yok.": "No saved playlist yet.", "🔍 Ara": "🔍 Search", "＋ Playlist oluştur": "＋ Create playlist", "Spotify'a aktar": "Export to Spotify", "Listeyi kopyala, TuneMyMusic'te metin alanına yapıştır ve hedef olarak Spotify'ı seç.": "Copy the list, paste it into TuneMyMusic and choose Spotify as destination.", "Listeyi kopyala": "Copy list", "Kopyalandı": "Copied", "Metni elle kopyala": "Copy the text manually", "TuneMyMusic'i aç": "Open TuneMyMusic"}, "de": {"Aradığın şarkıyı keşfet...": "Entdecke den Song, den du suchst...", "Şarkı veya sanatçı ara...": "Song oder Künstler suchen...", "Ne tarz müzik arıyorsun?": "Welche Musik suchst du?", "Örn. sakin akustik, 90'lar pop": "Z. B. ruhige Akustik, 90er-Pop", "Getir": "Anzeigen", "Türkçe Pop": "Türkischer Pop", "Türkçe Rap": "Türkischer Rap", "Arabesk": "Arabesk", "Türkü": "Türkische Volksmusik", "Elektronik": "Elektronisch", "Klasik": "Klassik", "Sakin": "Entspannt", "Spor": "Sport", "♫ Şarkı + Sanatçı": "♫ Song + Künstler", "♫ Yalnızca şarkı": "♫ Nur Songs", "♫ Sanatçıya göre": "♫ Nach Künstler", "★ Yalnızca sanatçılar": "★ Nur Künstler", "Favoriler": "Favoriten", "Sonuçlar": "Ergebnisse", "Geçmiş": "Verlauf", "⚙ Ayarlar": "⚙ Einstellungen", "Beat + melodi": "Beat + Melodie", "Melodi": "Melodie", "Yalnızca aynı tür": "Nur gleiches Genre", "Henüz arama yok.": "Noch keine Suchen.", "Benzer": "Ähnliche", "Sanatçı": "Künstler", "Şarkıları": "Songs", "favori": "Favorit", "Aranıyor…": "Suche läuft…", "Sonuç bulunamadı.": "Keine Ergebnisse.", "Sanatçı seç:": "Künstler wählen:", "Sanatçı bulunamadı.": "Künstler nicht gefunden.", "Şarkı analiz ediliyor…": "Song wird analysiert…", "Karşılaştırılacak şarkı bulunamadı.": "Keine Vergleichssongs.", "Önizleme çalınamadı, tekrar dene.": "Vorschau fehlgeschlagen.", "Yanlış şarkı mı? Diğer sonuçlar": "Falscher Song? Weitere Ergebnisse", "Ne tür müzik playlisti istiyorsun?": "Welche Playlist möchtest du?", "Örn. yolculuk, hüzünlü Türkçe": "Z. B. Roadtrip, traurige Songs", "Oluştur": "Erstellen", "Kayıtlı playlist": "Gespeicherte Playlist", "▶ Tümünü çal": "▶ Alle abspielen", "Kaydet": "Speichern", "Kaydedildi": "Gespeichert", "Yenile": "Neu mischen", "Playlist hazırlanıyor…": "Playlist wird erstellt…", "Playlist için şarkı bulunamadı.": "Keine Songs für die Playlist.", "Henüz kayıtlı playlist yok.": "Noch keine Playlist gespeichert.", "🔍 Ara": "🔍 Suche", "＋ Playlist oluştur": "＋ Playlist erstellen", "Spotify'a aktar": "Zu Spotify übertragen", "Listeyi kopyala, TuneMyMusic'te metin alanına yapıştır ve hedef olarak Spotify'ı seç.": "Kopiere die Liste, füge sie bei TuneMyMusic ein und wähle Spotify als Ziel.", "Listeyi kopyala": "Liste kopieren", "Kopyalandı": "Kopiert", "Metni elle kopyala": "Text manuell kopieren", "TuneMyMusic'i aç": "TuneMyMusic öffnen"}, "fr": {"Aradığın şarkıyı keşfet...": "Découvre la chanson que tu cherches...", "Şarkı veya sanatçı ara...": "Chercher un titre ou un artiste...", "Ne tarz müzik arıyorsun?": "Quel style de musique cherches-tu ?", "Örn. sakin akustik, 90'lar pop": "Ex. acoustique calme, pop 90s", "Getir": "Afficher", "Türkçe Pop": "Pop turque", "Türkçe Rap": "Rap turc", "Arabesk": "Arabesk", "Türkü": "Folk turc", "Elektronik": "Électro", "Klasik": "Classique", "Sakin": "Détente", "Spor": "Sport", "♫ Şarkı + Sanatçı": "♫ Titre + Artiste", "♫ Yalnızca şarkı": "♫ Titres seuls", "♫ Sanatçıya göre": "♫ Par artiste", "★ Yalnızca sanatçılar": "★ Artistes seuls", "Favoriler": "Favoris", "Sonuçlar": "Résultats", "Geçmiş": "Historique", "⚙ Ayarlar": "⚙ Réglages", "Beat + melodi": "Rythme + mélodie", "Melodi": "Mélodie", "Yalnızca aynı tür": "Même genre uniquement", "Henüz arama yok.": "Aucune recherche.", "Benzer": "Similaires", "Sanatçı": "Artiste", "Şarkıları": "Titres", "favori": "favori", "Aranıyor…": "Recherche…", "Sonuç bulunamadı.": "Aucun résultat.", "Sanatçı seç:": "Choisis un artiste :", "Sanatçı bulunamadı.": "Artiste introuvable.", "Şarkı analiz ediliyor…": "Analyse du titre…", "Karşılaştırılacak şarkı bulunamadı.": "Aucun titre à comparer.", "Önizleme çalınamadı, tekrar dene.": "Aperçu impossible, réessaie.", "Yanlış şarkı mı? Diğer sonuçlar": "Mauvais titre ? Autres résultats", "Ne tür müzik playlisti istiyorsun?": "Quel type de playlist veux-tu ?", "Örn. yolculuk, hüzünlü Türkçe": "Ex. road trip, chansons tristes", "Oluştur": "Créer", "Kayıtlı playlist": "Playlist enregistrée", "▶ Tümünü çal": "▶ Tout lire", "Kaydet": "Enregistrer", "Kaydedildi": "Enregistrée", "Yenile": "Actualiser", "Playlist hazırlanıyor…": "Création de la playlist…", "Playlist için şarkı bulunamadı.": "Aucun titre pour la playlist.", "Henüz kayıtlı playlist yok.": "Aucune playlist enregistrée.", "🔍 Ara": "🔍 Recherche", "＋ Playlist oluştur": "＋ Créer une playlist", "Spotify'a aktar": "Exporter vers Spotify", "Listeyi kopyala, TuneMyMusic'te metin alanına yapıştır ve hedef olarak Spotify'ı seç.": "Copie la liste, colle-la dans TuneMyMusic et choisis Spotify.", "Listeyi kopyala": "Copier la liste", "Kopyalandı": "Copiée", "Metni elle kopyala": "Copie le texte à la main", "TuneMyMusic'i aç": "Ouvrir TuneMyMusic"}, "es": {"Aradığın şarkıyı keşfet...": "Descubre la canción que buscas...", "Şarkı veya sanatçı ara...": "Buscar canción o artista...", "Ne tarz müzik arıyorsun?": "¿Qué tipo de música buscas?", "Örn. sakin akustik, 90'lar pop": "Ej. acústico tranquilo, pop de los 90", "Getir": "Mostrar", "Türkçe Pop": "Pop turco", "Türkçe Rap": "Rap turco", "Arabesk": "Arabesk", "Türkü": "Folk turco", "Elektronik": "Electrónica", "Klasik": "Clásica", "Sakin": "Relajante", "Spor": "Deporte", "♫ Şarkı + Sanatçı": "♫ Canción + Artista", "♫ Yalnızca şarkı": "♫ Solo canciones", "♫ Sanatçıya göre": "♫ Por artista", "★ Yalnızca sanatçılar": "★ Solo artistas", "Favoriler": "Favoritos", "Sonuçlar": "Resultados", "Geçmiş": "Historial", "⚙ Ayarlar": "⚙ Ajustes", "Beat + melodi": "Ritmo + melodía", "Melodi": "Melodía", "Yalnızca aynı tür": "Solo mismo género", "Henüz arama yok.": "Aún no hay búsquedas.", "Benzer": "Similares", "Sanatçı": "Artista", "Şarkıları": "Canciones", "favori": "favorito", "Aranıyor…": "Buscando…", "Sonuç bulunamadı.": "Sin resultados.", "Sanatçı seç:": "Elige un artista:", "Sanatçı bulunamadı.": "Artista no encontrado.", "Şarkı analiz ediliyor…": "Analizando canción…", "Karşılaştırılacak şarkı bulunamadı.": "No hay canciones para comparar.", "Önizleme çalınamadı, tekrar dene.": "No se pudo reproducir.", "Yanlış şarkı mı? Diğer sonuçlar": "¿Otra canción? Más resultados", "Ne tür müzik playlisti istiyorsun?": "¿Qué tipo de playlist quieres?", "Örn. yolculuk, hüzünlü Türkçe": "Ej. viaje, canciones tristes", "Oluştur": "Crear", "Kayıtlı playlist": "Playlist guardada", "▶ Tümünü çal": "▶ Reproducir todo", "Kaydet": "Guardar", "Kaydedildi": "Guardada", "Yenile": "Actualizar", "Playlist hazırlanıyor…": "Creando playlist…", "Playlist için şarkı bulunamadı.": "No hay canciones para la playlist.", "Henüz kayıtlı playlist yok.": "Aún no hay playlist guardada.", "🔍 Ara": "🔍 Buscar", "＋ Playlist oluştur": "＋ Crear playlist", "Spotify'a aktar": "Exportar a Spotify", "Listeyi kopyala, TuneMyMusic'te metin alanına yapıştır ve hedef olarak Spotify'ı seç.": "Copia la lista, pégala en TuneMyMusic y elige Spotify.", "Listeyi kopyala": "Copiar lista", "Kopyalandı": "Copiada", "Metni elle kopyala": "Copia el texto manualmente", "TuneMyMusic'i aç": "Abrir TuneMyMusic"}, "ar": {"Aradığın şarkıyı keşfet...": "اكتشف الأغنية التي تبحث عنها...", "Şarkı veya sanatçı ara...": "ابحث عن أغنية أو فنان...", "Ne tarz müzik arıyorsun?": "ما نوع الموسيقى الذي تبحث عنه؟", "Örn. sakin akustik, 90'lar pop": "مثال: موسيقى هادئة، بوب التسعينات", "Getir": "اعرض", "Türkçe Pop": "بوب تركي", "Türkçe Rap": "راب تركي", "Arabesk": "أرابيسك", "Türkü": "أغاني شعبية تركية", "Elektronik": "إلكترونية", "Klasik": "كلاسيكية", "Sakin": "هادئة", "Spor": "رياضة", "♫ Şarkı + Sanatçı": "♫ أغنية + فنان", "♫ Yalnızca şarkı": "♫ الأغاني فقط", "♫ Sanatçıya göre": "♫ حسب الفنان", "★ Yalnızca sanatçılar": "★ الفنانون فقط", "Favoriler": "المفضلة", "Sonuçlar": "النتائج", "Geçmiş": "السجل", "⚙ Ayarlar": "⚙ الإعدادات", "Beat + melodi": "الإيقاع + اللحن", "Melodi": "اللحن", "Yalnızca aynı tür": "نفس النوع فقط", "Henüz arama yok.": "لا يوجد بحث بعد.", "Benzer": "مشابهة", "Sanatçı": "فنان", "Şarkıları": "الأغاني", "favori": "مفضلة", "Aranıyor…": "جارٍ البحث…", "Sonuç bulunamadı.": "لا توجد نتائج.", "Sanatçı seç:": "اختر فنانًا:", "Sanatçı bulunamadı.": "لم يتم العثور على الفنان.", "Şarkı analiz ediliyor…": "جارٍ تحليل الأغنية…", "Karşılaştırılacak şarkı bulunamadı.": "لا توجد أغانٍ للمقارنة.", "Önizleme çalınamadı, tekrar dene.": "تعذر تشغيل المقطع.", "Yanlış şarkı mı? Diğer sonuçlar": "أغنية خاطئة؟ نتائج أخرى", "Ne tür müzik playlisti istiyorsun?": "ما نوع قائمة التشغيل التي تريدها؟", "Örn. yolculuk, hüzünlü Türkçe": "مثال: رحلة، أغانٍ حزينة", "Oluştur": "أنشئ", "Kayıtlı playlist": "القائمة المحفوظة", "▶ Tümünü çal": "▶ تشغيل الكل", "Kaydet": "حفظ", "Kaydedildi": "تم الحفظ", "Yenile": "تحديث", "Playlist hazırlanıyor…": "جارٍ إعداد القائمة…", "Playlist için şarkı bulunamadı.": "لا توجد أغانٍ للقائمة.", "Henüz kayıtlı playlist yok.": "لا توجد قائمة محفوظة.", "🔍 Ara": "🔍 بحث", "＋ Playlist oluştur": "＋ إنشاء قائمة", "Spotify'a aktar": "تصدير إلى Spotify", "Listeyi kopyala, TuneMyMusic'te metin alanına yapıştır ve hedef olarak Spotify'ı seç.": "انسخ القائمة والصقها في TuneMyMusic ثم اختر Spotify.", "Listeyi kopyala": "انسخ القائمة", "Kopyalandı": "تم النسخ", "Metni elle kopyala": "انسخ النص يدويًا", "TuneMyMusic'i aç": "افتح TuneMyMusic"}},KALIP=[[/^bulunan şarkı(.*)$/,["found song$1", "gefundener Song$1", "titre trouvé$1", "canción encontrada$1", "الأغنية المختارة$1"]],[/^Karşılaştırılıyor: (.*)$/,["Comparing: $1", "Vergleiche: $1", "Comparaison : $1", "Comparando: $1", "جارٍ المقارنة: $1"]],[/^Hazır: (\d+) şarkı karşılaştırıldı\.$/,["Done: $1 songs compared.", "Fertig: $1 Songs verglichen.", "Terminé : $1 titres comparés.", "Listo: $1 canciones comparadas.", "تمت مقارنة $1 أغنية."]],[/^(.*): (\d+) popüler şarkı\. Benzerleri için Benzer\'e bas\.$/,["$1: $2 popular songs. Tap Similar.", "$1: $2 beliebte Songs. Tippe auf Ähnliche.", "$1 : $2 titres populaires. Touche Similaires.", "$1: $2 canciones populares. Pulsa Similares.", "$1: $2 أغنية. اضغط مشابهة."]],[/^(.*) Deezer takipçisi$/,["$1 Deezer fans", "$1 Deezer-Fans", "$1 fans Deezer", "$1 fans en Deezer", "$1 متابع على Deezer"]],[/^(.*) aranıyor…$/,["Searching $1…", "Suche $1…", "Recherche $1…", "Buscando $1…", "جارٍ البحث: $1…"]],[/^(.*) için şarkı bulunamadı\.$/,["No songs for $1.", "Keine Songs für $1.", "Aucun titre pour $1.", "Sin canciones para $1.", "لا توجد أغانٍ لـ $1."]],[/^(.*): (\d+) şarkı$/,["$1: $2 songs", "$1: $2 Songs", "$1 : $2 titres", "$1: $2 canciones", "$1: $2 أغنية"]],[/^Hata: (.*)$/,["Error: $1", "Fehler: $1", "Erreur : $1", "Error: $1", "خطأ: $1"]]],DILLER=["en","de","fr","es","ar"],asil=new WeakMap();let dil="tr";try{dil=localStorage.getItem("dil")||"tr"}catch{}
+function cevir(m){if(dil=="tr")return m;const k=m.trim();if(!k)return m;if(SOZ[dil][k])return m.replace(k,()=>SOZ[dil][k]);
+for(const [r,c] of KALIP){const e=k.match(r);if(e)return c[DILLER.indexOf(dil)].replace(/\$(\d)/g,(_,n)=>SOZ[dil][e[n]]||e[n])}return m}
+function alan(n,ad,oku,yazf){let h=asil.get(n);if(!h)asil.set(n,h={});const s=oku();let x=h[ad];if(!x||s!==x.son)x=h[ad]={tr:s};x.son=cevir(x.tr);if(x.son!==s)yazf(x.son)}
+function uygula(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const e=n.parentElement;if(!e.closest("script,style,[translate=no]"))alan(n,"t",()=>n.data,v=>n.data=v)}
+for(const e of document.querySelectorAll("[placeholder]"))alan(e,"p",()=>e.placeholder,v=>e.placeholder=v)}
+const gozcu={childList:true,subtree:true,characterData:true},izle=new MutationObserver(yenile);
+function yenile(){izle.disconnect();uygula();izle.observe(document.body,gozcu)}
+$("dil").value=dil;if(!$("dil").value)$("dil").value=dil="tr";
+function dilKur(){dil=$("dil").value;try{localStorage.setItem("dil",dil)}catch{}document.documentElement.lang=dil;document.documentElement.dir=dil=="ar"?"rtl":"ltr";yenile()}
+$("dil").onchange=dilKur;dilKur();
+</script><script>
+// ---- çeviriler ----
+`🧭 Keşfet|🧭 Discover|🧭 Entdecken|🧭 Découvrir|🧭 Descubrir|🧭 استكشف
+Mutlu|Happy|Fröhlich|Joyeux|Feliz|سعيد
+Üzgün|Sad|Traurig|Triste|Triste|حزين
+Enerjik|Energetic|Energiegeladen|Énergique|Enérgico|نشيط
+Romantik|Romantic|Romantisch|Romantique|Romántico|رومانسي
+Odaklan|Focus|Fokus|Concentration|Concentración|تركيز
+Ruh halin nasıl?|How do you feel?|Wie fühlst du dich?|Quelle est ton humeur ?|¿Cómo te sientes?|كيف تشعر؟
+🔥 Popüler şarkılar|🔥 Popular songs|🔥 Beliebte Songs|🔥 Titres populaires|🔥 Canciones populares|🔥 أغانٍ رائجة
+👆 Kaydırarak keşfet|👆 Swipe to discover|👆 Wischen und entdecken|👆 Balayer pour découvrir|👆 Desliza y descubre|👆 اسحب للاستكشاف
+🎮 Şarkıyı tahmin et|🎮 Guess the song|🎮 Song erraten|🎮 Devine le titre|🎮 Adivina la canción|🎮 خمّن الأغنية
+Geç|Skip|Weiter|Passer|Pasar|تخطَّ
+♥ Beğen|♥ Like|♥ Gefällt mir|♥ J'aime|♥ Me gusta|♥ أعجبني
+▶ Dinle|▶ Listen|▶ Anhören|▶ Écouter|▶ Escuchar|▶ استمع
+Sonraki soru|Next question|Nächste Frage|Question suivante|Siguiente|السؤال التالي
+Doğru!|Correct!|Richtig!|Correct !|¡Correcto!|صحيح!
+Yanlış.|Wrong.|Falsch.|Faux.|Incorrecto.|خطأ.
+Hangi şarkı?|Which song?|Welcher Song?|Quel titre ?|¿Qué canción?|ما الأغنية؟
+Yükleniyor…|Loading…|Lädt…|Chargement…|Cargando…|جارٍ التحميل…
+Liste bitti.|End of list.|Liste zu Ende.|Fin de la liste.|Fin de la lista.|انتهت القائمة.
+Listelerim|My playlists|Meine Playlists|Mes playlists|Mis playlists|قوائمي
+＋ Yeni liste|＋ New list|＋ Neue Liste|＋ Nouvelle liste|＋ Nueva lista|＋ قائمة جديدة
+Aç|Open|Öffnen|Ouvrir|Abrir|فتح
+Adını değiştir|Rename|Umbenennen|Renommer|Renombrar|إعادة تسمية
+Sil|Delete|Löschen|Supprimer|Eliminar|حذف
+Listeden çıkar|Remove|Entfernen|Retirer|Quitar|إزالة
+Paylaş|Share|Teilen|Partager|Compartir|مشاركة
+Kopyalandı|Copied|Kopiert|Copié|Copiado|تم النسخ
+Listeye ekle|Add to list|Zur Liste|Ajouter à une liste|Añadir a lista|أضف إلى قائمة
+Kapat|Close|Schließen|Fermer|Cerrar|إغلاق
+Liste adı|List name|Listenname|Nom de la liste|Nombre de la lista|اسم القائمة
+Eklendi.|Added.|Hinzugefügt.|Ajouté.|Añadido.|تمت الإضافة.
+Henüz listen yok.|No playlists yet.|Noch keine Playlists.|Aucune playlist.|Aún no hay listas.|لا توجد قوائم بعد.
+Tema|Theme|Design|Thème|Tema|السمة
+Mor|Purple|Lila|Violet|Morado|بنفسجي
+Mavi|Blue|Blau|Bleu|Azul|أزرق
+Kırmızı|Red|Rot|Rouge|Rojo|أحمر
+Açık|Light|Hell|Clair|Claro|فاتح`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
+
+const dg=(m,f,o={})=>el("button",m,{type:"button",onclick:f,...o});
+const durum=m=>$("durum").textContent=m;
+let oyunSes=new Audio();
+function temizle(){oyunSes.pause();is++;oneriSil();secili=null;sonuc=[];favGor=false;$("favyazi").textContent="Favoriler";$("diger").replaceChildren();$("izgara").replaceChildren();$("ilerleme").hidden=true;durum("");return is}
+const karistir=l=>{l=[...l];for(let i=l.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[l[i],l[j]]=[l[j],l[i]]}return l};
+
+// ---- listeler ----
+const listeOku=()=>{const v=oku("listeler");if(v.length)return v;const e=oku("pl");let b=false;try{b=localStorage.getItem("listeler")!==null}catch{}return!b&&e.l?[{id:1,ad:e.ad,l:e.l}]:[]};
+let listeler=listeOku();
+const listeYaz=()=>yaz("listeler",listeler);
+const yeniListe=(ad,l)=>{const x={id:Date.now()+Math.random(),ad,l:l.map(sade)};listeler.push(x);listeYaz();return x};
+function listelerim(){temizle();durum(listeler.length?"Listelerim":"Henüz listen yok.");
+const ust=el("div","",{className:"plust"});ust.append(dg("＋ Yeni liste",()=>{const ad=prompt(cevir("Liste adı"));if(ad&&ad.trim()){yeniListe(ad.trim(),[]);listelerim()}}));
+$("izgara").replaceChildren(ust,...listeler.map(x=>{const k=el("div","",{className:"k satirk"});k.append(el("b",x.ad,{translate:false}),el("small",x.l.length+" ♫"),
+dg("Aç",()=>listeAc(x)),dg("Adını değiştir",()=>{const ad=prompt(cevir("Liste adı"),x.ad);if(ad&&ad.trim()){x.ad=ad.trim();listeYaz();listelerim()}}),dg("Sil",()=>{if(confirm(cevir("Sil")+": "+x.ad+"?")){listeler=listeler.filter(y=>y!=x);listeYaz();listelerim()}}));return k}))}
+function listeAc(x){temizle();durum(x.ad+": "+x.l.length+" şarkı");
+const ust=el("div","",{className:"plust"});ust.append(dg("Listelerim",listelerim),dg("▶ Tümünü çal",()=>{if(x.l.length){kuyruk=x.l;sirada=0;cal(x.l[0])}}),dg("Paylaş",e=>paylas(x.ad,x.l.map(p=>p.artist.name+" - "+p.title).join("\n"),e.target)),dg("Spotify'a aktar",()=>aktar(ust,x.l)));
+$("izgara").replaceChildren(ust,...x.l.map(p=>{const k=kart(p,"");k.querySelector(".d").append(dg("Listeden çıkar",()=>{x.l=x.l.filter(y=>y.id!=p.id);listeYaz();listeAc(x)}));return k}))}
+function ekle(p){const d=el("dialog");const koy=x=>{if(!x.l.some(y=>y.id==p.id))x.l.push(sade(p));listeYaz();d.close();durum("Eklendi.")};
+d.append(el("h3","Listeye ekle"),...listeler.map(x=>dg(x.ad,()=>koy(x),{translate:false})),dg("＋ Yeni liste",()=>{const ad=prompt(cevir("Liste adı"));if(ad&&ad.trim())koy(yeniListe(ad.trim(),[]))}),dg("Kapat",()=>d.close()));
+d.onclose=()=>d.remove();document.body.append(d);yenile();d.showModal()}
+async function paylas(baslik,metin,b){try{if(navigator.share)await navigator.share({title:baslik,text:metin});else{await navigator.clipboard.writeText(metin);b.textContent="Kopyalandı"}}catch(e){if(e.name!="AbortError")prompt(cevir("Paylaş"),metin)}}
+// playlist ekranındaki "Kaydet" artık yeni liste ekler
+const eskiPl=plGoster;plGoster=(ad,l)=>{eskiPl(ad,l);const k=$("izgara").querySelector(".plust");const b=[...k.children][1];b.onclick=()=>{yeniListe(ad,l);b.textContent="Kaydedildi";b.disabled=true};k.append(dg("Paylaş",e=>paylas(ad,l.map(p=>p.artist.name+" - "+p.title).join("\n"),e.target)))};
+$("plbtn").textContent="Listelerim";$("plbtn").onclick=()=>{$("plsoru").hidden=true;listelerim()};
+
+// ---- kartlar ve oynatıcı ----
+const veri=new WeakMap(),eskiKart=kart;
+kart=(p,ek)=>{const k=eskiKart(p,ek);veri.set(k,p);const d=k.querySelector(".d");
+d.firstChild.onclick=()=>{kuyruk=[...$("izgara").querySelectorAll(".k")].map(x=>veri.get(x)).filter(Boolean);sirada=Math.max(0,kuyruk.indexOf(p));cal(p)};
+d.append(dg("＋",()=>ekle(p),{title:"Listeye ekle"}),dg("↗",e=>paylas(p.title,p.artist.name+" - "+p.title+"\nhttps://www.deezer.com/track/"+p.id,e.target),{title:"Paylaş"}));return k};
+let karisik=false,tekrar=false;
+function git(y){if(!kuyruk.length)return;if(karisik&&y>0&&kuyruk.length>1){let j;do j=Math.random()*kuyruk.length|0;while(j==sirada);sirada=j}else sirada=(sirada+y+kuyruk.length)%kuyruk.length;cal(kuyruk[sirada])}
+const kb=dg("🔀",()=>{karisik=!karisik;kb.setAttribute("aria-pressed",karisik)},{title:"Shuffle"}),tb=dg("🔁",()=>{tekrar=!tekrar;tb.setAttribute("aria-pressed",tekrar)},{title:"Repeat"});
+const kontrol=el("div","",{id:"kontrol",dir:"ltr"});kontrol.append(kb,dg("⏮",()=>git(-1),{title:"Previous"}),dg("⏭",()=>git(1),{title:"Next"}),tb);$("calar").append(kontrol);
+$("ses").onended=()=>{if(tekrar){$("ses").currentTime=0;$("ses").play()}else if(karisik||sirada+1<kuyruk.length)git(1)};
+
+// ---- keşfet ----
+async function populer(){const bu=temizle();durum("Yükleniyor…");try{const l=(await api("chart/0/tracks?limit=30")).data.filter(t=>t.preview);if(bu!=is)return;durum("🔥 Popüler şarkılar");$("izgara").replaceChildren(...l.map(p=>kart(p,"")))}catch(h){if(bu==is)durum("Hata: "+h.message)}}
+async function kaydir(){const bu=temizle();$("ses").pause();durum("Yükleniyor…");let l;try{l=karistir((await api("chart/0/tracks?limit=50")).data.filter(t=>t.preview))}catch(h){if(bu==is)durum("Hata: "+h.message);return}if(bu!=is)return;durum("👆 Kaydırarak keşfet");
+let i=0;const goster=()=>{const p=l[i];if(!p){$("izgara").replaceChildren();durum("Liste bitti.");$("ses").pause();return}const k=kart(p,"");k.classList.add("buyuk");
+const gec_=()=>{i++;goster()},begen=()=>{if(!fav.some(x=>x.id==p.id)){fav=[sade(p),...fav];yaz("fav",fav)}gec_()};
+const s=el("div","",{className:"d secim"});s.append(dg("Geç",gec_),dg("♥ Beğen",begen));k.append(s);let x0=null;const img=k.querySelector("img");img.draggable=false;img.style.touchAction="pan-y";
+img.onpointerdown=e=>{x0=e.clientX};img.onpointerup=e=>{if(x0===null)return;const f=e.clientX-x0;x0=null;if(f>60)begen();else if(f<-60)gec_()};
+$("izgara").replaceChildren(k);kuyruk=[];cal(p)};goster()}
+// ---- sekmeler ve sade ana ekran ----
+const kesfet=el("section","",{id:"kesfet",hidden:true});
+const hal=el("div","",{className:"satir menu"});hal.append(...[["Mutlu","happy hits"],["Üzgün","sad songs"],["Enerjik","energy"],["Romantik","love songs"],["Odaklan","focus"]].map(([a,q])=>dg(a,()=>{oyunSes.pause();tarzAra(a,q)})));
+const arac=el("div","",{className:"satir menu"});arac.append(dg("🔥 Popüler şarkılar",populer),dg("👆 Kaydırarak keşfet",kaydir),dg("🎮 Oyunlar",()=>oyunMenu()));
+kesfet.append(arac,el("p","Ruh halin nasıl?",{className:"baslik"}),hal,$("tarzf"),$("kategoriler"));$("arasayfa").before(kesfet);
+$("kategoriler").addEventListener("click",()=>oyunSes.pause(),true);
+const sk2=dg("🧭 Keşfet",()=>sekmeSec("kesfet"),{id:"s-kesfet"});sk2.setAttribute("aria-pressed",false);$("s-pl").before(sk2);
+saklanan.kesfet={n:[],d:[],m:""};
+sekmeSec=y=>{if(y==sekme)return;is++;oneriSil();oyunSes.pause();const e=saklanan[sekme];Object.assign(e,{n:[...$("izgara").childNodes],d:[...$("diger").childNodes],m:$("ilerleme").hidden?$("durum").textContent:"Analiz durduruldu. Tekrar Benzer'e bas.",s:secili,so:sonuc,f:favGor});
+sekme=y;const k=saklanan[y];secili=k.s||null;sonuc=k.so||[];favGor=!!k.f;$("izgara").replaceChildren(...k.n);$("diger").replaceChildren(...k.d);durum(k.m);$("ilerleme").hidden=true;$("favyazi").textContent=favGor?"Sonuçlar":"Favoriler";
+$("arasayfa").hidden=y!="ara";$("plsayfa").hidden=y!="pl";kesfet.hidden=y!="kesfet";for(const[i,v]of[["s-ara","ara"],["s-kesfet","kesfet"],["s-pl","pl"]])$(i).setAttribute("aria-pressed",y==v)};
+$("s-ara").onclick=()=>sekmeSec("ara");$("s-pl").onclick=()=>sekmeSec("pl");
+
+// ---- tema ----
+"Turkuaz|Turquoise|Türkis|Turquoise|Turquesa|فيروزي\nYeşil|Green|Grün|Vert|Verde|أخضر\nZümrüt|Emerald|Smaragd|Émeraude|Esmeralda|زمردي\nAltın|Gold|Gold|Or|Dorado|ذهبي\nTuruncu|Orange|Orange|Orange|Naranja|برتقالي\nPembe|Pink|Pink|Rose|Rosa|وردي\nFuşya|Fuchsia|Fuchsia|Fuchsia|Fucsia|فوشيا\nLacivert|Navy|Marine|Bleu marine|Azul marino|كحلي\nBuz Mavisi|Ice blue|Eisblau|Bleu glacier|Azul hielo|أزرق جليدي\nGri|Gray|Grau|Gris|Gris|رمادي\nAçık Mavi|Light blue|Hellblau|Bleu clair|Azul claro|أزرق فاتح\nAçık Pembe|Light pink|Hellrosa|Rose clair|Rosa claro|وردي فاتح\nAçık Yeşil|Light green|Hellgrün|Vert clair|Verde claro|أخضر فاتح\nKendi rengim|Custom|Eigene Farbe|Personnalisé|Personalizado|لون مخصص".split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
+// [anahtar, ad, renk dönüşü, doygunluk, açık mı]
+const TEMALAR=[["mor","Mor",0],["mavi","Mavi",-55],["yesil","Yeşil",-150],["kirmizi","Kırmızı",90],["pembe","Pembe",60],["acik","Açık",0,1,true],["ozel","Kendi rengim",0]];
+const tema=el("select","",{id:"tema",ariaLabel:"Tema"});for(const[v,a]of TEMALAR)tema.append(el("option",a,{value:v}));
+const ton=el("input","",{type:"range",min:-180,max:180,step:1,ariaLabel:"Kendi rengim",hidden:true});
+const stil=el("style");document.head.append(stil);
+$("dilkutu").prepend(el("span","🎨 "),tema,el("span"," "));$("dilkutu").append(ton);
+try{tema.value=localStorage.getItem("tema")||"mor";ton.value=localStorage.getItem("ton")||0}catch{tema.value="mor"}
+if(!tema.value)tema.value="mor";
+function temaKur(){const t=TEMALAR.find(x=>x[0]==tema.value),h=t[0]=="ozel"?+ton.value:t[2],d=t[3]??1;ton.hidden=t[0]!="ozel";
+document.documentElement.dataset.tema=t[4]?"acik":"koyu";
+stil.textContent=h||d!=1?`html{filter:hue-rotate(${h}deg) saturate(${d})}img{filter:${d?`saturate(${1/d}) `:""}hue-rotate(${-h}deg)}header img{filter:none}`:"";
+try{localStorage.setItem("tema",tema.value);localStorage.setItem("ton",ton.value)}catch{}}
+tema.onchange=ton.oninput=temaKur;temaKur();
+yenile();
+</script><script>
+// ---- sanatçı tarzı sorusu ----
+`Hangi tarz sanatçılar arıyorsun?|What kind of artists are you looking for?|Welche Art von Künstlern suchst du?|Quel genre d'artistes cherches-tu ?|¿Qué tipo de artistas buscas?|ما نوع الفنانين الذين تبحث عنهم؟
+Popüler|Popular|Beliebt|Populaires|Populares|رائج
+Kendin yaz: örn. indie, 80'ler|Type your own: e.g. indie, 80s|Selbst eingeben: z. B. Indie, 80er|Écris : ex. indé, années 80|Escribe: ej. indie, años 80|اكتب: مثل إندي، الثمانينات`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
+function sanatciListele(l){$("izgara").replaceChildren(...l.map(a=>{const k=el("div","",{className:"k"});k.append(el("img","",{src:a.picture_medium||"https://api.deezer.com/artist/"+a.id+"/image?size=medium",alt:"",loading:"lazy"}),el("b",a.name,{translate:false}),
+dg("Şarkıları",async()=>{const n=++is;try{await sanatciSarkilari(a,n,a.name)}catch(h){durum("Hata: "+h.message)}}));return k}))}
+async function tarzSanatci(ad,q){const bu=temizle();durum("Aranıyor…");
+try{let l;if(!q)l=(await api("chart/0/artists?limit=24")).data;else{const pl=(await api("search/playlist?limit=5&q="+encodeURIComponent(q))).data,g=await Promise.allSettled(pl.map(x=>api("playlist/"+x.id+"/tracks?limit=50")));
+const say=new Map();for(const t of g.flatMap(x=>x.status=="fulfilled"?x.value.data:[])){const s=say.get(t.artist.id)||{...t.artist,n:0};s.n++;say.set(s.id,s)}l=[...say.values()].sort((a,b)=>b.n-a.n).slice(0,24)}
+if(bu!=is)return;durum(l.length?"Sanatçı seç:":"Sanatçı bulunamadı.");sanatciListele(l)}catch(h){if(bu==is)durum("Hata: "+h.message)}}
+const sansoru=el("div","",{id:"sansoru",hidden:true}),sanform=el("form"),sangir=el("input","",{placeholder:"Kendin yaz: örn. indie, 80'ler",required:true}),sanchip=el("div","",{className:"satir menu"});
+sanchip.append(...[["Popüler",""],["Türkçe Pop","türkçe pop"],["Türkçe Rap","türkçe rap"],["Arabesk","arabesk"],["Türkü","türkü"],["Pop","pop hits"],["Rock","rock"],["Elektronik","electronic"],["R&B","r&b"],["Jazz","jazz"],["Klasik","classical"]].map(([ad,q])=>dg(ad,()=>tarzSanatci(ad,q))));
+sanform.append(sangir,el("button","Getir",{className:"ana"}));sanform.onsubmit=e=>{e.preventDefault();const q=sangir.value.trim();if(q)tarzSanatci(q,q)};
+sansoru.append(el("p","Hangi tarz sanatçılar arıyorsun?",{className:"baslik"}),sanchip,sanform);$("dalga").before(sansoru);
+$("sanbtn").onclick=()=>{sanatci=!sanatci;$("sanbtn").setAttribute("aria-pressed",sanatci);sansoru.hidden=!sanatci;temizle();const q=$("q").value.trim();
+if(sanatci){if(q)ara(q);else sansoru.scrollIntoView({block:"nearest"})}else if(q)ara(q)};
+yenile();
+</script><script>
+// ---- çeviriler ----
+`Sözler|Lyrics|Songtext|Paroles|Letra|الكلمات
+Albümler|Albums|Alben|Albums|Álbumes|الألبومات
+Benzer sanatçılar|Similar artists|Ähnliche Künstler|Artistes similaires|Artistas similares|فنانون مشابهون
+🆕 Yeni çıkanlar|🆕 New releases|🆕 Neuerscheinungen|🆕 Nouveautés|🆕 Novedades|🆕 إصدارات جديدة
+🎲 Beni şaşırt|🎲 Surprise me|🎲 Überrasch mich|🎲 Surprends-moi|🎲 Sorpréndeme|🎲 فاجئني
+✨ Sana özel|✨ For you|✨ Für dich|✨ Pour toi|✨ Para ti|✨ لك خصيصًا
+📊 İstatistikler|📊 Stats|📊 Statistik|📊 Statistiques|📊 Estadísticas|📊 الإحصاءات
+💾 Yedekle|💾 Back up|💾 Sichern|💾 Sauvegarder|💾 Copia de seguridad|💾 نسخ احتياطي
+📂 Yedeği yükle|📂 Restore backup|📂 Wiederherstellen|📂 Restaurer|📂 Restaurar copia|📂 استعادة النسخة
+Önce birkaç şarkıyı favorilere ekle.|Add some favorites first.|Füge zuerst Favoriten hinzu.|Ajoute d'abord des favoris.|Añade favoritos primero.|أضف بعض المفضلة أولًا.
+Henüz dinleme yok.|Nothing played yet.|Noch nichts gehört.|Aucune écoute.|Nada reproducido aún.|لم تستمع لشيء بعد.
+En çok dinlediğin sanatçılar|Your top artists|Deine Top-Künstler|Tes artistes favoris|Tus artistas más escuchados|أكثر الفنانين استماعًا
+Yedek indirildi.|Backup downloaded.|Sicherung heruntergeladen.|Sauvegarde téléchargée.|Copia descargada.|تم تنزيل النسخة.
+Yedek yüklendi.|Backup restored.|Wiederhergestellt.|Sauvegarde restaurée.|Copia restaurada.|تمت الاستعادة.
+Geçersiz yedek dosyası.|Invalid backup file.|Ungültige Sicherungsdatei.|Fichier invalide.|Archivo no válido.|ملف غير صالح.
+⏲ Kapalı|⏲ Off|⏲ Aus|⏲ Désactivé|⏲ Apagado|⏲ إيقاف
+⏲ 15 dk|⏲ 15 min|⏲ 15 Min.|⏲ 15 min|⏲ 15 min|⏲ 15 دقيقة
+⏲ 30 dk|⏲ 30 min|⏲ 30 Min.|⏲ 30 min|⏲ 30 min|⏲ 30 دقيقة
+⏲ 60 dk|⏲ 60 min|⏲ 60 Min.|⏲ 60 min|⏲ 60 min|⏲ 60 دقيقة
+Uyku süresi doldu.|Sleep timer ended.|Schlaftimer beendet.|Minuterie terminée.|Temporizador finalizado.|انتهى مؤقت النوم.
+Dinliyorum…|Listening…|Ich höre…|J'écoute…|Escuchando…|أستمع…
+Ses anlaşılamadı.|Couldn't hear you.|Nicht verstanden.|Non compris.|No se entendió.|لم أفهم الصوت.
+Oyun modu seç|Choose a game mode|Spielmodus wählen|Choisis un mode|Elige un modo|اختر نمط اللعب
+Klasik oyun|Classic|Klassisch|Classique|Clásico|كلاسيكي
+Süreli yarış (60 sn)|Time attack (60 s)|Zeitrennen (60 s)|Contre-la-montre (60 s)|Contrarreloj (60 s)|سباق الوقت (60 ث)
+Sanatçıyı tahmin et|Guess the artist|Künstler erraten|Devine l'artiste|Adivina el artista|خمّن الفنان
+Hangi sanatçı?|Which artist?|Welcher Künstler?|Quel artiste ?|¿Qué artista?|من الفنان؟
+Süre doldu!|Time's up!|Zeit ist um!|Temps écoulé !|¡Tiempo!|انتهى الوقت!
+Tekrar oyna|Play again|Nochmal|Rejouer|Jugar otra vez|العب مجددًا`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
+KALIP.push([/^En yüksek skor: (\d+)$/,["Best score: $1","Bestwert: $1","Meilleur score : $1","Récord: $1","أعلى نتيجة: $1"]]);
+const satir=(...c)=>{const d=el("div","",{className:"satir menu"});d.append(...c);return d};
+const baslik=m=>el("h3",m,{className:"bolum"});
+async function yukle(ad,is_){const bu=temizle();durum("Yükleniyor…");try{const l=await is_(bu);if(bu!=is)return;durum(l.length?ad:"Sonuç bulunamadı.");$("izgara").replaceChildren(...l)}catch(h){if(bu==is)durum("Hata: "+h.message)}}
+
+// 1) şarkı sözleri
+const kart1=kart;kart=(p,ek)=>{const k=kart1(p,ek);k.querySelector(".d").append(el("a","Sözler",{className:"l",target:"_blank",rel:"noopener",href:"https://genius.com/search?q="+encodeURIComponent(p.artist.name+" "+p.title)}));return k};
+
+// 2) sanatçı sayfası, 3) yeni çıkanlar
+async function albumAc(a,sanatciAd){await yukle(a.title,async()=>(await api("album/"+a.id+"/tracks?limit=50")).data.map(t=>kart({...t,artist:t.artist||sanatciAd,album:{id:a.id,cover_small:a.cover_small,cover_medium:a.cover_medium}},"")))}
+function albumKart(a,sanatci_){const k=el("div","",{className:"k"});k.append(el("img","",{src:a.cover_medium||"",alt:"",loading:"lazy"}),el("b",a.title,{translate:false}),el("small",a.artist?a.artist.name:(a.release_date||"").slice(0,4),{translate:false}),dg("Aç",()=>albumAc(a,a.artist||sanatci_)));return k}
+const sayfa1=sanatciSarkilari;sanatciSarkilari=async(a,bu,q)=>{await sayfa1(a,bu,q);if(bu!=is)return;
+const [al,be]=await Promise.allSettled([api("artist/"+a.id+"/albums?limit=12"),api("artist/"+a.id+"/related?limit=8")]);if(bu!=is)return;
+if(al.status=="fulfilled"&&al.value.data.length)$("izgara").append(baslik("Albümler"),...al.value.data.map(x=>albumKart(x,{id:a.id,name:a.name})));
+if(be.status=="fulfilled"&&be.value.data.length){const k=satir(...be.value.data.map(x=>dg(x.name,async()=>{const n=++is;try{await sanatciSarkilari(x,n,x.name)}catch(h){durum("Hata: "+h.message)}},{translate:false})));k.classList.add("genis");$("izgara").append(baslik("Benzer sanatçılar"),k)}};
+const yeni=()=>yukle("🆕 Yeni çıkanlar",async()=>(await api("editorial/0/releases?limit=24")).data.map(a=>albumKart(a)));
+
+// 4) uyku zamanlayıcısı
+let uyku;const zaman=el("select","",{id:"uyku",ariaLabel:"Sleep timer"});for(const[v,m]of[[0,"⏲ Kapalı"],[15,"⏲ 15 dk"],[30,"⏲ 30 dk"],[60,"⏲ 60 dk"]])zaman.append(el("option",m,{value:v}));
+zaman.onchange=()=>{clearTimeout(uyku);if(+zaman.value)uyku=setTimeout(()=>{kuyruk=[];tekrar=false;tb.setAttribute("aria-pressed",false);$("ses").pause();oyunSes.pause();zaman.value=0;durum("Uyku süresi doldu.")},zaman.value*60000)};
+$("kontrol").append(zaman);
+
+// 5) sesli arama
+const Tanima=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(Tanima){const m=dg("🎤",()=>{const t=new Tanima();t.lang={tr:"tr-TR",en:"en-US",de:"de-DE",fr:"fr-FR",es:"es-ES",ar:"ar-SA"}[dil];let tamam=false;durum("Dinliyorum…");
+t.onresult=e=>{tamam=true;const q=e.results[0][0].transcript.replace(/\.$/,"");$("q").value=q;ara(q)};t.onerror=t.onend=()=>{if(!tamam){tamam=true;durum("Ses anlaşılamadı.")}};try{t.start()}catch{durum("Ses anlaşılamadı.")}},{id:"mik",title:"🎤"});$("f").querySelector(".ana").before(m)}
+
+// sana özel
+const ozel_=()=>{if(!fav.length){temizle();durum("Önce birkaç şarkıyı favorilere ekle.");return}
+yukle("✨ Sana özel",async()=>{const ids=karistir([...new Set(fav.map(p=>p.artist.id))]).slice(0,4),r=await Promise.allSettled(ids.map(i=>api("artist/"+i+"/related?limit=5")));
+const s=karistir(r.flatMap(x=>x.status=="fulfilled"?x.value.data:[])).slice(0,10),t=await Promise.allSettled(s.map(a=>api("artist/"+a.id+"/top?limit=4")));
+const l=[...new Map(t.flatMap(x=>x.status=="fulfilled"?x.value.data:[]).filter(p=>p.preview&&!fav.some(f=>f.id==p.id)).map(p=>[p.id,p])).values()];return karistir(l).slice(0,24).map(p=>kart(p,""))})};
+// 8) yedekleme
+function yedekle(){const a=el("a","",{href:URL.createObjectURL(new Blob([JSON.stringify({soniva:1,fav,listeler,sevdi,sevmedi})],{type:"application/json"})),download:"soniva-yedek.json"});document.body.append(a);a.click();a.remove();durum("Yedek indirildi.")}
+const gecerli=p=>p&&Number.isFinite(p.id)&&typeof p.title=="string"&&p.artist&&typeof p.artist.name=="string"&&p.album;
+const dosya=el("input","",{type:"file",accept:".json,application/json",hidden:true,id:"dosya"});
+dosya.onchange=async()=>{const f=dosya.files[0];dosya.value="";if(!f)return;try{const v=JSON.parse(await f.text());if(v.soniva!==1||!Array.isArray(v.fav)||!Array.isArray(v.listeler))throw 0;
+// mevcut veriler silinmez, yedektekiler eklenir
+fav=[...new Map([...fav,...v.fav.filter(gecerli).map(sade)].map(p=>[p.id,p])).values()];yaz("fav",fav);
+for(const x of v.listeler){if(!x||typeof x.ad!="string"||!Array.isArray(x.l))continue;const l=x.l.filter(gecerli).map(sade),var_=listeler.find(y=>y.id===x.id);if(var_)var_.l=[...new Map([...var_.l,...l].map(p=>[p.id,p])).values()];else listeler.push({id:x.id,ad:x.ad,l,simge:typeof x.simge=="string"?x.simge.slice(0,4):undefined,renk:typeof x.renk=="string"?x.renk:undefined})}listeYaz();
+if(Array.isArray(v.sevmedi)){sevmedi=[...new Set([...sevmedi,...v.sevmedi.filter(Number.isFinite)])];yaz("sevmedi",sevmedi)}if(Array.isArray(v.sevdi)){sevdi=[...new Map([...sevdi,...v.sevdi.filter(x=>x&&Number.isFinite(x.id)&&Number.isFinite(x.a))].map(x=>[x.id,x])).values()];yaz("sevdi",sevdi)}durum("Yedek yüklendi.")}catch{durum("Geçersiz yedek dosyası.")}};
+
+// 9) oyun modları
+function oyunMenu(){temizle();$("ses").pause();durum("Oyun modu seç");const k=el("div","",{className:"k oyun"}),kutu_=el("input","",{type:"checkbox",id:"sureli"}),et=el("label");et.append(kutu_,el("span"," Süreli (60 sn)"));
+const rk=a=>Number(oku("rekor_"+a))||0;
+k.append(et,dg("Şarkıyı tahmin et",()=>oyna("klasik",kutu_.checked)),dg("Sanatçıyı tahmin et",()=>oyna("sanatci",kutu_.checked)),dg("👥 İki kişilik yarış",()=>duello()),el("small","En yüksek skor: "+Math.max(rk("klasik"),rk("sanatci"))),el("small","Süreli rekor: "+Math.max(rk("sureli"),rk("sanatci_sureli"))));$("izgara").replaceChildren(k)}
+async function oyna(mod,sure){const anahtar="rekor_"+(sure?(mod=="klasik"?"sureli":"sanatci_sureli"):mod);const bu=temizle();$("ses").pause();$("calar").hidden=true;durum("Yükleniyor…");let l;try{l=(await api("chart/0/tracks?limit=50")).data.filter(t=>t.preview)}catch(h){if(bu==is)durum("Hata: "+h.message);return}if(bu!=is)return;
+const secenek=t=>mod=="sanatci"?t.artist.name:t.title+" · "+t.artist.name;
+const benzersiz=[...new Map(l.map(t=>[secenek(t),t])).values()];if(benzersiz.length<4){durum("Sonuç bulunamadı.");return}
+let p_=0,s_=0,bitti=false,kalan=60,saat;const sayac=el("h3","",{dir:"ltr"});
+const rekor=()=>{if(p_>(Number(oku(anahtar))||0))yaz(anahtar,p_)};
+const bitir=()=>{bitti=true;clearInterval(saat);oyunSes.pause();rekor();durum("Süre doldu!");const k=el("div","",{className:"k oyun"});k.append(el("h2",p_+" / "+s_,{dir:"ltr"}),el("small","En yüksek skor: "+(Number(oku(anahtar))||0)),dg("Tekrar oyna",()=>oyna(mod,sure)));$("izgara").replaceChildren(k)};
+if(sure){const son=Date.now()+60000;sayac.textContent="⏱ 60";saat=setInterval(()=>{if(bu!=is){clearInterval(saat);return}kalan=Math.max(0,Math.ceil((son-Date.now())/1000));sayac.textContent="⏱ "+kalan;if(!kalan)bitir()},250)}
+const tur_=()=>{if(bu!=is){oyunMenu();return}if(bitti)return;oyunSes.pause();const s=karistir(benzersiz).slice(0,4),d=s[Math.random()*4|0];oyunSes=new Audio(d.preview);durum(mod=="sanatci"?"Hangi sanatçı?":"Hangi şarkı?");
+const k=el("div","",{className:"k oyun"}),skor=el("h2",p_+" / "+s_,{dir:"ltr"}),sonraki=dg("Sonraki soru",tur_);sonraki.hidden=true;
+const b=s.map(t=>dg(secenek(t),()=>{if(bu!=is){oyunMenu();return}s_++;if(t==d)p_++;rekor();skor.textContent=p_+" / "+s_;durum(t==d?"Doğru!":"Yanlış.");b.forEach((x,i)=>{x.disabled=true;if(s[i]==d)x.classList.add("dogru")});if(sure)setTimeout(()=>{if(bu==is)tur_()},700);else sonraki.hidden=false},{translate:false,className:"sik"}));
+k.append(sayac,skor,dg("▶ Dinle",()=>{oyunSes.currentTime=0;oyunSes.play().catch(()=>{})}),...b,sonraki);$("izgara").replaceChildren(k);oyunSes.play().catch(()=>{})};tur_()}
+
+// 10) beni şaşırt
+async function sasirt(){let sec_;await yukle("🎲 Beni şaşırt",async()=>{const q=karistir(["indie","soul","reggae","latin","türkçe rock","synthwave","blues","k-pop","anadolu rock","jazz","dance","acoustic"])[0],pl=(await api("search/playlist?limit=5&q="+encodeURIComponent(q))).data;
+const x=karistir(pl)[0];if(!x)return[];sec_=karistir((await api("playlist/"+x.id+"/tracks?limit=50")).data.filter(t=>t.preview))[0];if(!sec_)return[];const k=kart(sec_,q);k.classList.add("buyuk");return[k]});if(sec_&&$("izgara").querySelector(".buyuk")){kuyruk=[];cal(sec_)}}
+
+arac.append(dg("🆕 Yeni çıkanlar",yeni),dg("🎲 Beni şaşırt",sasirt));
+arac.after(satir(dg("✨ Sana özel",ozel_),dg("💾 Yedekle",yedekle),dg("📂 Yedeği yükle",()=>dosya.click()),dosya));
+yenile();
+</script><script>
+// ---- çeviriler ----
+`🎵 Müzik|🎵 Music|🎵 Musik|🎵 Musique|🎵 Música|🎵 الموسيقى
+🎮 Oyun|🎮 Games|🎮 Spiele|🎮 Jeux|🎮 Juegos|🎮 الألعاب
+👤 Benim|👤 Mine|👤 Meins|👤 Mon espace|👤 Lo mío|👤 خاصتي
+👥 İki kişilik yarış|👥 Two-player duel|👥 Duell zu zweit|👥 Duel à deux|👥 Duelo de dos|👥 تحدي لاعبين
+🌟 Günün şarkısı|🌟 Song of the day|🌟 Song des Tages|🌟 Titre du jour|🌟 Canción del día|🌟 أغنية اليوم
+Yukarı|Up|Hoch|Monter|Subir|أعلى
+Aşağı|Down|Runter|Descendre|Bajar|أسفل
+Kapak|Cover|Cover|Pochette|Portada|الغلاف
+Kapak seç|Choose a cover|Cover wählen|Choisis une pochette|Elige portada|اختر غلافًا
+1. oyuncu|Player 1|Spieler 1|Joueur 1|Jugador 1|اللاعب 1
+2. oyuncu|Player 2|Spieler 2|Joueur 2|Jugador 2|اللاعب 2
+Berabere!|It's a tie!|Unentschieden!|Égalité !|¡Empate!|تعادل!
+Kazanan: 1. oyuncu|Winner: Player 1|Sieger: Spieler 1|Gagnant : joueur 1|Gana el jugador 1|الفائز: اللاعب 1
+Kazanan: 2. oyuncu|Winner: Player 2|Sieger: Spieler 2|Gagnant : joueur 2|Gana el jugador 2|الفائز: اللاعب 2
+Hoş geldin!|Welcome!|Willkommen!|Bienvenue !|¡Bienvenido!|أهلًا بك!
+Bir şarkı veya sanatçı arat, "Benzer" ile yenilerini bul.|Search a song or artist, then tap "Similar".|Suche einen Song und tippe auf "Ähnliche".|Cherche un titre puis touche "Similaires".|Busca una canción y pulsa "Similares".|ابحث عن أغنية ثم اضغط "مشابهة".
+Keşfet sekmesinde yeni müzikler ve oyunlar seni bekliyor.|Find new music and games under Discover.|Neue Musik und Spiele findest du unter Entdecken.|Découvre musique et jeux dans Découvrir.|Hay música y juegos en Descubrir.|ستجد موسيقى وألعابًا في استكشف.
+Playlist sekmesinde listeler oluştur ve kaydet.|Create and save lists under Playlist.|Erstelle und speichere Listen unter Playlist.|Crée tes listes dans Playlist.|Crea y guarda listas en Playlist.|أنشئ قوائمك واحفظها في Playlist.
+İleri|Next|Weiter|Suivant|Siguiente|التالي
+Başla|Start|Los geht's|Commencer|Empezar|ابدأ
+Nasıl kullanılır?|How to use|Anleitung|Mode d'emploi|Cómo usar|طريقة الاستخدام`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
+KALIP.push([/^Sıra: (\d)\. oyuncu$/,["Turn: Player $1","Am Zug: Spieler $1","Au tour du joueur $1","Turno: jugador $1","دور اللاعب $1"]]);
+
+// 8) iki kişilik yarış
+async function duello(){const bu=temizle();$("ses").pause();$("calar").hidden=true;durum("Yükleniyor…");let l;try{l=(await api("chart/0/tracks?limit=50")).data.filter(t=>t.preview)}catch(h){if(bu==is)durum("Hata: "+h.message);return}if(bu!=is)return;
+l=[...new Map(l.map(t=>[t.title+t.artist.name,t])).values()];if(l.length<4){durum("Sonuç bulunamadı.");return}
+const sorular=karistir(l),p=[0,0];let n=0;const toplam=Math.min(10,l.length-l.length%2);
+const skorlar=()=>{const d=el("div","",{className:"satir menu"});p.forEach((x,i)=>{const s=el("div");s.append(el("small",(i+1)+". oyuncu"),el("h2",String(x)));d.append(s)});return d};
+const tur_=()=>{if(bu!=is){oyunMenu();return}oyunSes.pause();const k=el("div","",{className:"k oyun"});
+if(n==toplam){durum(p[0]==p[1]?"Berabere!":"Kazanan: "+(p[0]>p[1]?1:2)+". oyuncu");k.append(skorlar(),dg("Tekrar oyna",duello));$("izgara").replaceChildren(k);return}
+const kim=n%2,d=sorular[n],s=karistir([d,...karistir(l.filter(t=>t!=d)).slice(0,3)]);oyunSes=new Audio(d.preview);durum("Sıra: "+(kim+1)+". oyuncu");
+const skor=skorlar(),sonraki=dg("Sonraki soru",tur_);sonraki.hidden=true;
+const b=s.map(t=>dg(t.title+" · "+t.artist.name,()=>{if(bu!=is){oyunMenu();return}if(t==d)p[kim]++;n++;oyunSes.pause();skor.querySelectorAll("h2")[kim].textContent=p[kim];durum(t==d?"Doğru!":"Yanlış.");b.forEach((x,i)=>{x.disabled=true;if(s[i]==d)x.classList.add("dogru")});sonraki.hidden=false},{translate:false,className:"sik"}));
+k.append(skor,dg("▶ Dinle",()=>{oyunSes.currentTime=0;oyunSes.play().catch(()=>{})}),...b,sonraki);$("izgara").replaceChildren(k)};tur_()}
+
+// 9) günün şarkısı: o gün ilk seçilen şarkı gün boyu aynı kalır
+async function gunun(){const d=new Date(),gun=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+await yukle("🌟 Günün şarkısı",async()=>{let k=oku("gunun");if(k.gun!==gun){const l=(await api("chart/0/tracks?limit=50")).data.filter(t=>t.preview);if(!l.length)return[];k={gun,p:sade(l[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%l.length])};yaz("gunun",k)}const c=kart(k.p,gun);c.classList.add("buyuk");return[c]})}
+
+// 2) Keşfet düzeni
+const [bPop,bKay,bOyun,bYeni,bSas]=[...arac.children],benimEski=arac.nextElementSibling,[bOzel,bYed,bYuk]=[...benimEski.children];
+const kutu=(ad,...c)=>{const d=el("div","",{className:"bolumkutu"});d.append(el("h3",ad),...c);return d};
+kesfet.replaceChildren(kutu("🎵 Müzik",satir(dg("🌟 Günün şarkısı",gunun),bPop,bYeni,bKay,bSas),el("p","Ruh halin nasıl?",{className:"baslik"}),hal,$("tarzf"),$("kategoriler")),
+kutu("🎮 Oyun",satir(bOyun)),kutu("👤 Benim",satir(bOzel,bYed,bYuk,dg("Nasıl kullanılır?",()=>tanit())),dosya));
+
+// 6) sıralama
+const ac1=listeAc;listeAc=x=>{ac1(x);[...$("izgara").querySelectorAll(".k")].forEach((k,i)=>{const tasi=y=>{const j=i+y;if(j<0||j>=x.l.length)return;[x.l[i],x.l[j]]=[x.l[j],x.l[i]];listeYaz();listeAc(x)};
+k.querySelector(".d").append(dg("↑",()=>tasi(-1),{title:"Yukarı",disabled:i==0}),dg("↓",()=>tasi(1),{title:"Aşağı",disabled:i==x.l.length-1}))})};
+// 7) kapak
+const SIMGE=["🎵","🔥","💜","🌙","☀️","🚗","💪","🎉","🌧️","🎧"],RENK=["#6a35ff","#d6336c","#e8590c","#2b8a3e","#1971c2","#495057"];
+function kapakSec(x){const d=el("dialog"),on=el("div","",{className:"kapak",translate:false}),ciz_=()=>{on.textContent=x.simge||"🎵";on.style.background=x.renk||RENK[0]};ciz_();
+d.append(el("h3","Kapak seç"),on,satir(...SIMGE.map(s=>dg(s,()=>{x.simge=s;ciz_();listeYaz()},{translate:false}))),satir(...RENK.map(r=>{const b=dg(" ",()=>{x.renk=r;ciz_();listeYaz()},{className:"renk",title:r});b.style.background=r;return b})),dg("Kapat",()=>d.close()));
+d.onclose=()=>{d.remove();listelerim()};document.body.append(d);yenile();d.showModal()}
+const liste1=listelerim;listelerim=()=>{liste1();[...$("izgara").querySelectorAll(".satirk")].forEach((k,i)=>{const x=listeler[i],o=el("div",x.simge||"🎵",{className:"kapak",translate:false});o.style.background=RENK.includes(x.renk)?x.renk:RENK[0];k.prepend(o);k.append(dg("Kapak",()=>kapakSec(x)))})};
+
+// 3) alt menü, 4) küçük oynatıcı
+const alt=el("div","",{id:"alt"});alt.append($("sekmeler"),$("calar"));document.body.append(alt);alt.prepend($("calar"));
+$("alt").addEventListener("click",e=>{if(e.target.closest("#sekmeler"))scrollTo({top:0})});
+
+// 5) tanıtım
+function tanit(){const adim=['Bir şarkı veya sanatçı arat, "Benzer" ile yenilerini bul.',"Keşfet sekmesinde yeni müzikler ve oyunlar seni bekliyor.","Playlist sekmesinde listeler oluştur ve kaydet."],ikon=["🔍","🧭","🎧"];let i=0;
+const d=el("dialog","",{id:"tanitim"});const ciz_=()=>{d.replaceChildren(el("h3","Hoş geldin!"),el("div",ikon[i],{className:"buyukikon",translate:false}),el("p",adim[i]),el("small",(i+1)+" / 3",{dir:"ltr"}),dg(i<2?"İleri":"Başla",()=>{if(i<2){i++;ciz_()}else d.close()},{className:"ana"}),dg("Geç",()=>d.close()));yenile()};
+d.onclose=()=>d.remove();try{localStorage.setItem("tanitildi","1")}catch{}document.body.append(d);ciz_();d.showModal()}
+yenile();let gordu=false;try{gordu=!!localStorage.getItem("tanitildi")}catch{}if(!gordu)tanit();
+// Keşfet'te sonuçlar aşağıda açıldığı için oraya kaydır
+const sonucaGit=()=>setTimeout(()=>$("durum").scrollIntoView({behavior:"smooth",block:"start"}),60);
+kesfet.addEventListener("click",e=>{if(e.target.closest("button"))sonucaGit()});kesfet.addEventListener("submit",sonucaGit);
+</script><script>
+// ---- daha isabetli benzerlik ----
+`Enerji|Energy|Energie|Énergie|Energía|الطاقة
+Tını|Timbre|Klangfarbe|Timbre|Timbre|النبرة
+👎 Gizlenenleri sıfırla|👎 Reset hidden songs|👎 Ausgeblendete zurücksetzen|👎 Réafficher les masqués|👎 Restaurar ocultas|👎 إظهار المخفية
+Gizlenen şarkılar geri geldi.|Hidden songs restored.|Ausgeblendete wieder da.|Titres réaffichés.|Canciones restauradas.|تمت إعادة الأغاني.
+Bu şarkı artık önerilmeyecek.|This song won't be suggested again.|Wird nicht mehr vorgeschlagen.|Ce titre ne sera plus proposé.|No se volverá a sugerir.|لن تُقترح هذه الأغنية مجددًا.`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
+KALIP.push([/^Beat %(\d+) · Melodi %(\d+) · Enerji %(\d+) · Tını %(\d+)$/,["Beat $1% · Melody $2% · Energy $3% · Timbre $4%","Beat $1% · Melodie $2% · Energie $3% · Klang $4%","Rythme $1 % · Mélodie $2 % · Énergie $3 % · Timbre $4 %","Ritmo $1% · Melodía $2% · Energía $3% · Timbre $4%","الإيقاع $1% · اللحن $2% · الطاقة $3% · النبرة $4%"]]);
+const sinir=v=>Math.max(0,Math.min(1,v));
+const puan0=puan;puan=(a,b)=>{const t=puan0(a,b),enerji=sinir(1-Math.abs(a.db-b.db)/12),parlak=sinir(1-Math.abs(Math.log2((a.parlak||1)/(b.parlak||1)))/1.5),bas=sinir(1-Math.abs(a.bas-b.bas)/.4),tini=(parlak+bas)/2;
+return{beat:t.beat,melodi:t.melodi,enerji,tini,ikisi:.3*t.beat+.3*t.melodi+.2*enerji+.2*tini}};
+$("mod").options[0].textContent="Genel benzerlik";
+["Analiz durduruldu. Tekrar Benzer'e bas.|Analysis stopped. Tap Similar again.|Analyse gestoppt. Tippe erneut auf Ähnliche.|Analyse arrêtée. Retouche Similaires.|Análisis detenido. Pulsa Similares otra vez.|توقف التحليل. اضغط مشابهة مجددًا."].forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
+SOZ.en["Genel benzerlik"]="Overall";SOZ.de["Genel benzerlik"]="Gesamt";SOZ.fr["Genel benzerlik"]="Global";SOZ.es["Genel benzerlik"]="General";SOZ.ar["Genel benzerlik"]="التشابه العام";
+$("mod").append(el("option","Enerji",{value:"enerji"}),el("option","Tını",{value:"tini"}));
+const oyOku=k=>{const v=oku(k);return Array.isArray(v)?v:[]};
+let sevmedi=oyOku("sevmedi"),sevdi=oyOku("sevdi");
+const sirala=p=>p.s[$("mod").value]+(sevdi.some(x=>x.a==p.artist.id)?.05:0);
+const yuzde=v=>Math.round(v*100);
+ciz=()=>{let l=[];if(favGor)l=fav.map(p=>kart(p,"favori"));else if(secili){const f=sonuc.filter(p=>(!$("tur").checked||!secili.tur||!p.tur||p.tur===secili.tur)&&!sevmedi.includes(p.id));
+l=[kart(secili,"bulunan şarkı"+(secili.a?" · ~"+secili.a.bpm+" BPM":"")),...f.sort((a,b)=>sirala(b)-sirala(a)).map(p=>kart(p,"~"+p.a.bpm+" BPM · %"+yuzde(p.s[$("mod").value])))]}
+$("izgara").replaceChildren(...l)};
+$("mod").onchange=$("tur").onchange=ciz;
+const kart2=kart;kart=(p,ek)=>{const k=kart2(p,ek);if(!p.s)return k;const d=k.querySelector(".d");
+d.before(el("div","Beat %"+yuzde(p.s.beat)+" · Melodi %"+yuzde(p.s.melodi)+" · Enerji %"+yuzde(p.s.enerji)+" · Tını %"+yuzde(p.s.tini),{className:"ayrinti"}));
+const var_=sevdi.some(x=>x.id==p.id);
+d.prepend(dg("👍",()=>{sevdi=sevdi.some(x=>x.id==p.id)?sevdi.filter(x=>x.id!=p.id):[...sevdi,{id:p.id,a:p.artist.id}];yaz("sevdi",sevdi);ciz()},{title:"👍",ariaPressed:String(var_)}),
+dg("👎",()=>{sevmedi=[...new Set([...sevmedi,p.id])];sevdi=sevdi.filter(x=>x.id!=p.id);yaz("sevmedi",sevmedi);yaz("sevdi",sevdi);ciz();durum("Bu şarkı artık önerilmeyecek.")},{title:"👎"}));return k};
+$("ayar").append(dg("👎 Gizlenenleri sıfırla",()=>{sevmedi=[];yaz("sevmedi",sevmedi);if(secili)ciz();durum("Gizlenen şarkılar geri geldi.")}));
+yenile();
+</script><script>
+`Diğer seçenekler|More options|Mehr Optionen|Plus d'options|Más opciones|خيارات أخرى
+Ne dinlemek istiyorsun?|What do you want to hear?|Was möchtest du hören?|Que veux-tu écouter ?|¿Qué quieres escuchar?|ماذا تريد أن تسمع؟
+🎮 Oyunlar|🎮 Games|🎮 Spiele|🎮 Jeux|🎮 Juegos|🎮 الألعاب
+Şarkıyı tahmin et|Guess the song|Song erraten|Devine le titre|Adivina la canción|خمّن الأغنية
+Süreli (60 sn)|Timed (60 s)|Auf Zeit (60 s)|Chronométré (60 s)|Con tiempo (60 s)|بوقت (60 ث)`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
+KALIP.push([/^Süreli rekor: (\d+)$/,["Timed best: $1","Zeit-Bestwert: $1","Record chronométré : $1","Récord con tiempo: $1","أفضل نتيجة بوقت: $1"]]);
+// kartta yalnızca ▶ ♡ Benzer; diğerleri ⋯ ile açılır
+const kart3=kart;kart=(p,ek)=>{const k=kart3(p,ek),d=k.querySelector(".d");d.classList.add("kd");
+const o=d.querySelector('[title="Dinle"]'),f=d.querySelector('[title="Favori"]'),b=f.nextElementSibling;for(const x of[o,f,b])x.classList.add("temel");
+const m=dg("⋯",()=>{m.setAttribute("aria-expanded",d.classList.toggle("acik"))},{className:"temel daha",title:"Diğer seçenekler",ariaExpanded:"false"});d.prepend(o,f,b,m);
+d.firstChild.onclick=o.onclick;return k};
+// tek tür bölümü
+$("kategoriler").prepend(...hal.children);hal.remove();kesfet.querySelector(".baslik")?.remove();$("tarzf").querySelector("label").textContent="Ne dinlemek istiyorsun?";
+// arama türü menüsü kaldırıldı
+$("alan").value="";$("alan").hidden=true;
+yenile();
+</script></body></html>
