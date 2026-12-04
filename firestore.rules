@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function giris() { return request.auth != null; }
+    function ben(uid) { return giris() && request.auth.uid == uid; }
+    function adSahibi(ad) {
+      return getAfter(/databases/$(database)/documents/usernames/$(ad)).data.uid == request.auth.uid;
+    }
+
+    // Kullanıcı adı -> hesap. Liste alınamaz, değiştirilemez.
+    match /usernames/{ad} {
+      allow get: if giris();
+      allow create: if giris()
+        && ad.matches('^[a-z0-9_]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.kullanici == ad;
+      allow delete: if giris() && resource.data.uid == request.auth.uid;
+    }
+
+    // Özel veriler: yalnızca sahibi
+    match /users/{uid} {
+      allow get, delete: if ben(uid);
+      allow create: if ben(uid) && adSahibi(request.resource.data.kullanici);
+      allow update: if ben(uid) && request.resource.data.kullanici == resource.data.kullanici;
+    }
+
+    // Herkese açık profil: giriş yapanlar adını bilerek okuyabilir
+    match /profiles/{ad} {
+      allow get: if giris();
+      allow create, update: if giris() && adSahibi(ad)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'fav', 'son', 'listeler']);
+      allow delete: if giris() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

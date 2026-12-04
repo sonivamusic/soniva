@@ -61,6 +61,7 @@ body{padding-bottom:190px}.kapak{height:90px;border-radius:12px;display:flex;ali
 [data-tema=acik] :is(#alt,.bolumkutu){background:#fff;color:#1b1030}[data-tema=acik] .renk{border-width:2px}
 .ayrinti{font-size:12px;color:#c9a8ff;margin-top:4px}[data-tema=acik] .ayrinti{color:#4b3a73}
 .kd:not(.acik)>:not(.temel){display:none!important}.k .kd{gap:3px}.k .kd>.temel{padding:6px 5px;font-size:12px;min-width:28px}.oyun label{display:block}
+#hesap label{display:flex;gap:8px;margin:8px 0;align-items:center}#hesap input:not([type=checkbox]){width:100%;margin-top:10px}#hesap a{color:#c99bff;display:inline-block;margin-top:8px}#hesapbtn{padding:6px 10px;font-size:13px;margin-inline-start:6px}
 </style></head><body>
 <div id="dilkutu">🌐 <select id="dil" aria-label="Language" translate="no"><option value="tr">Türkçe</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ar">العربية</option></select></div><header><h1><img src="logo.png" alt="SONİVA – Aradığın şarkıyı keşfet"></h1><p id="slogan">Aradığın şarkıyı keşfet...</p></header>
 <nav id="sekmeler"><button type="button" id="s-ara" aria-pressed="true">🔍 Ara</button><button type="button" id="s-pl" aria-pressed="false">🎧 Playlist</button></nav>
@@ -79,7 +80,7 @@ body{padding-bottom:190px}.kapak{height:90px;border-radius:12px;display:flex;ali
 <div id="calar" hidden><div id="calan"></div><audio id="ses" controls></audio></div>
 <script>
 const $=i=>document.getElementById(i);let no=0,secili,sonuc=[],is=0,favGor=false;
-const oku=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},yaz=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const oku=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};let yaz=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let fav=oku("fav"),gec=oku("gec");
 const istekler=[];async function siraBekle(){for(;;){const s=Date.now();while(istekler.length&&s-istekler[0]>5000)istekler.shift();if(istekler.length<45){istekler.push(s);return}await new Promise(z=>setTimeout(z,5050-(s-istekler[0])))}}
 async function api(yol){await siraBekle();return apiHam(yol)}
@@ -595,4 +596,5 @@ const sonlar=()=>{temizle();const l=sonOku();durum(l.length?"🕘 Son dinlenenle
 const sonDugme=dg("🕘 Son dinlenenler",()=>{sonlar();sonucaGit()});bOzel.before(sonDugme);
 yenile();paylasilan();
 </script>
+<script src="firebase-config.js"></script><script src="hesap.js"></script>
 </body></html>
