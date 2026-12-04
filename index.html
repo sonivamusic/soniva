@@ -143,12 +143,12 @@ const k=el("details");k.append(el("summary","Yanlış şarkı mı? Diğer sonuç
 let sanatci=false,kuyruk=[],sirada=0;
 function plGoster(ad,l){secili=null;sonuc=[];favGor=false;$("favyazi").textContent="Favoriler";ciz();$("diger").replaceChildren();$("ilerleme").hidden=true;
 $("durum").textContent=ad+": "+l.length+" şarkı";
-const k=el("div","",{className:"plust"});k.append(el("button","▶ Tümünü çal",{onclick:()=>{kuyruk=l;sirada=0;cal(l[0])}}),el("button","Kaydet",{onclick:e=>{yaz("pl",{ad,l:l.map(sade)});e.target.textContent="Kaydedildi"}}),el("button","Yenile",{onclick:()=>plYap(ad,l.length)}),el("button","Spotify'a aktar",{onclick:()=>aktar(k,l)}));
+const k=el("div","",{className:"plust"});k.append(el("button","▶ Tümünü çal",{onclick:()=>{kuyruk=l;sirada=0;cal(l[0])}}),el("button","Kaydet",{onclick:e=>{yaz("pl",{ad,l:l.map(sade)});e.target.textContent="Kaydedildi"}}),el("button","Yenile",{onclick:()=>plYap(ad,l.length)}),el("button","Spotify'a aktar",{onclick:()=>aktar(k,l)}),el("button","YouTube Music'e aktar",{onclick:()=>aktar(k,l,true)}));
 $("izgara").replaceChildren(k,...l.map(p=>kart(p,"")))}
-async function aktar(k,l){const metin=l.map(p=>p.artist.name+" - "+p.title).join("\n");
-k.querySelector(".aktar")?.remove();const d=el("div","",{className:"aktar"}),alan=el("textarea",metin,{readOnly:true,rows:8,translate:false}),bilgi=el("p","Listeyi kopyala, TuneMyMusic'te metin alanına yapıştır ve hedef olarak Spotify'ı seç.");
+async function aktar(k,l,ytm){const metin=l.map(p=>p.artist.name+" - "+p.title).join("\n");
+k.querySelector(".aktar")?.remove();const d=el("div","",{className:"aktar"}),alan=el("textarea",metin,{readOnly:true,rows:8,translate:false}),bilgi=el("p","Listeyi kopyala, TuneMyMusic'te metin alanına yapıştır ve hedef olarak "+(ytm?"YouTube Music'i":"Spotify'ı")+" seç.");
 const kopya=el("button","Listeyi kopyala",{onclick:async()=>{try{await navigator.clipboard.writeText(metin);kopya.textContent="Kopyalandı"}catch{alan.select();kopya.textContent="Metni elle kopyala"}}});
-d.append(bilgi,alan,kopya,el("a","TuneMyMusic'i aç",{className:"l",target:"_blank",rel:"noopener",href:"https://www.tunemymusic.com/transfer/freetext-to-spotify"}));k.append(d)}
+d.append(bilgi,alan,kopya,el("a","TuneMyMusic'i aç",{className:"l",target:"_blank",rel:"noopener",href:"https://www.tunemymusic.com/transfer/freetext-to-"+(ytm?"youtube-music":"spotify")}));k.append(d)}
 async function plYap(q,n){oneriSil();const bu=++is;secili=null;sonuc=[];ciz();$("diger").replaceChildren();$("ilerleme").hidden=true;$("durum").textContent="Playlist hazırlanıyor…";
 try{const l=(await api("search/playlist?limit=6&q="+encodeURIComponent(q))).data,g=await Promise.allSettled(l.map(x=>api("playlist/"+x.id+"/tracks?limit=50")));if(bu!=is)return;
 const havuz=[...new Map(g.flatMap(x=>x.status=="fulfilled"?x.value.data:[]).filter(t=>t.preview).map(t=>[t.id,t])).values()];
@@ -266,7 +266,7 @@ const ust=el("div","",{className:"plust"});ust.append(dg("＋ Yeni liste",()=>{c
 $("izgara").replaceChildren(ust,...listeler.map(x=>{const k=el("div","",{className:"k satirk"});k.append(el("b",x.ad,{translate:false}),el("small",x.l.length+" ♫"),
 dg("Aç",()=>listeAc(x)),dg("Adını değiştir",()=>{const ad=prompt(cevir("Liste adı"),x.ad);if(ad&&ad.trim()){x.ad=ad.trim();listeYaz();listelerim()}}),dg("Sil",()=>{if(confirm(cevir("Sil")+": "+x.ad+"?")){listeler=listeler.filter(y=>y!=x);listeYaz();listelerim()}}));return k}))}
 function listeAc(x){temizle();durum(x.ad+": "+x.l.length+" şarkı");
-const ust=el("div","",{className:"plust"});ust.append(dg("Listelerim",listelerim),dg("▶ Tümünü çal",()=>{if(x.l.length){kuyruk=x.l;sirada=0;cal(x.l[0])}}),dg("Paylaş",e=>paylas(x.ad,x.l.map(p=>p.artist.name+" - "+p.title).join("\n"),e.target)),dg("Spotify'a aktar",()=>aktar(ust,x.l)));
+const ust=el("div","",{className:"plust"});ust.append(dg("Listelerim",listelerim),dg("▶ Tümünü çal",()=>{if(x.l.length){kuyruk=x.l;sirada=0;cal(x.l[0])}}),dg("Paylaş",e=>paylas(x.ad,x.l.map(p=>p.artist.name+" - "+p.title).join("\n"),e.target)),dg("Spotify'a aktar",()=>aktar(ust,x.l)),dg("YouTube Music'e aktar",()=>aktar(ust,x.l,true)));
 $("izgara").replaceChildren(ust,...x.l.map(p=>{const k=kart(p,"");k.querySelector(".d").append(dg("Listeden çıkar",()=>{x.l=x.l.filter(y=>y.id!=p.id);listeYaz();listeAc(x)}));return k}))}
 function ekle(p){const d=el("dialog");const koy=x=>{if(!x.l.some(y=>y.id==p.id))x.l.push(sade(p));listeYaz();d.close();durum("Eklendi.")};
 d.append(el("h3","Listeye ekle"),...listeler.map(x=>dg(x.ad,()=>koy(x),{translate:false})),dg("＋ Yeni liste",()=>{const ad=prompt(cevir("Liste adı"));if(ad&&ad.trim())koy(yeniListe(ad.trim(),[]))}),dg("Kapat",()=>d.close()));
@@ -566,6 +566,9 @@ Analiz durduruldu.|Analysis stopped.|Analyse gestoppt.|Analyse arrêtée.|Análi
 🕘 Son dinlenenler|🕘 Recently played|🕘 Zuletzt gehört|🕘 Écoutés récemment|🕘 Escuchado recientemente|🕘 استمعت مؤخرًا
 Henüz dinleme yok.|Nothing played yet.|Noch nichts gehört.|Aucune écoute.|Nada reproducido aún.|لم تستمع لشيء بعد.`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
 KALIP.push([/^Kalan süre: yaklaşık (\d+) sn$/,["About $1 s left","Noch ca. $1 s","Environ $1 s restantes","Quedan unos $1 s","متبقٍ نحو $1 ث"]]);
+
+`YouTube Music'e aktar|Export to YouTube Music|Zu YouTube Music übertragen|Exporter vers YouTube Music|Exportar a YouTube Music|تصدير إلى YouTube Music
+Listeyi kopyala, TuneMyMusic'te metin alanına yapıştır ve hedef olarak YouTube Music'i seç.|Copy the list, paste it into TuneMyMusic and choose YouTube Music as destination.|Kopiere die Liste, füge sie bei TuneMyMusic ein und wähle YouTube Music als Ziel.|Copie la liste, colle-la dans TuneMyMusic et choisis YouTube Music.|Copia la lista, pégala en TuneMyMusic y elige YouTube Music.|انسخ القائمة والصقها في TuneMyMusic ثم اختر YouTube Music.`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
 
 // ---- playlist paylaşım linki: liste adı ve şarkı numaraları adresin # kısmında taşınır ----
 const kodla=v=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(v)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
