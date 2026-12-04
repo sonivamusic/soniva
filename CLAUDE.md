@@ -47,7 +47,9 @@ Derleme adımı ve paket bağımlılığı yok.
 ## Çalıştırma ve test
 
 - Yerelde: `python3 -m http.server` ile aç.
-- Testlerde Playwright ile Deezer ve Firebase yanıtları taklit edildi; test dosyaları depoda değil.
+- Testlerde Playwright ile Deezer ve Firebase yanıtları taklit edildi; güncel testler `.claude/skills/` altında.
+- Her değişiklikten sonra ve yayından önce: `python3 -B .claude/skills/soniva-quality-guardian/scripts/run_all.py` (kalan test varsa yayınlama).
+- Beceri dökümü: `SONIVA_SKILLS_REPORT.md`.
 - Yayınlama: `main` dalına gönderim siteyi günceller.
 
 ## Durum (4 Aralık 2026)
