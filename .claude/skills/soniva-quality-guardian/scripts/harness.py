@@ -38,14 +38,15 @@ def deezer(path):
     return {"data": [track(i) for i in ids]}
 
 @contextmanager
-def app(viewport=(390, 844), tutorial=False, previews=None, sw="block"):
+def app(viewport=(390, 844), tutorial=False, previews=None, sw="block", device=None):
     """(page, errors, calls) verir. errors: sayfa hataları, calls: istenen Deezer yolları."""
     previews = previews or {i: synth(bpm=120 if i < 4 else 90, seed=i,
                             freqs=(220, 277.18, 329.63) if i < 4 else (1500, 2100)) for i in range(1, 7)}
     errors, calls = [], []
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        ctx = browser.new_context(viewport={"width": viewport[0], "height": viewport[1]}, service_workers=sw)
+        opts = {k: v for k, v in (device or {}).items() if k != "default_browser_type"} or {"viewport": {"width": viewport[0], "height": viewport[1]}}
+        ctx = browser.new_context(service_workers=sw, **opts)
         def site(route):
             rel = urlparse(route.request.url).path.lstrip("/") or "index.html"
             f = (ROOT / rel).resolve()

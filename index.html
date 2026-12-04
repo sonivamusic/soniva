@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SONİVA</title>
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#05010f"><link rel="apple-touch-icon" href="icon-192.png">
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>SONİVA</title>
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="SONİVA">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#05010f"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0f0e17;color:#f2f0ff;max-width:900px;margin:auto;padding:16px 16px 150px}
 input,select,button,.l{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid #36324f;background:#1c1a2b;color:inherit}
@@ -62,6 +63,21 @@ body{padding-bottom:190px}.kapak{height:90px;border-radius:12px;display:flex;ali
 .ayrinti{font-size:12px;color:#c9a8ff;margin-top:4px}[data-tema=acik] .ayrinti{color:#4b3a73}
 .kd:not(.acik)>:not(.temel){display:none!important}.k .kd{gap:3px}.k .kd>.temel{padding:6px 5px;font-size:12px;min-width:28px}.oyun label{display:block}
 #hesap label{display:flex;gap:8px;margin:8px 0;align-items:center}#hesap input:not([type=checkbox]){width:100%;margin-top:10px}#hesap a{color:#c99bff;display:inline-block;margin-top:8px}#hesapbtn{padding:6px 10px;font-size:13px;margin-inline-start:6px}
+</style>
+<style>
+/* iPhone ve Android: güvenli alanlar, dokunma boyutları, yakınlaşma engeli */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding-top:calc(16px + env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:calc(190px + env(safe-area-inset-bottom));overscroll-behavior-y:none}
+button,select,a.l,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active{filter:brightness(1.35)}
+#alt{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#alt #sekmeler button{min-height:48px}
+.plust{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%}
+.plust>button{min-height:48px;margin:0;width:100%}
+.plust>:not(button){grid-column:1/-1;min-width:0}
+.plust:not(.aktarsatir)>button:first-child:nth-last-of-type(odd){grid-column:1/-1;background:#6a35ff;border-color:#8a4dff;color:#fff}
+@media(min-width:700px){.plust{display:flex!important;flex-wrap:wrap;justify-content:center}.plust>button{width:auto}.plust>:not(button){flex-basis:100%}}
+@media(pointer:coarse){input:not([type=checkbox]):not([type=range]),select,textarea{font-size:16px!important}.menu button,dialog button{min-height:44px}.k .kd>.temel{min-height:40px}}
 </style></head><body>
 <div id="dilkutu">🌐 <select id="dil" aria-label="Language" translate="no"><option value="tr">Türkçe</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ar">العربية</option></select></div><header><h1><img src="logo.png" alt="SONİVA – Aradığın şarkıyı keşfet"></h1><p id="slogan">Aradığın şarkıyı keşfet...</p></header>
 <nav id="sekmeler"><button type="button" id="s-ara" aria-pressed="true">🔍 Ara</button><button type="button" id="s-pl" aria-pressed="false">🎧 Playlist</button></nav>
