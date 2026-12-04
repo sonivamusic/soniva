@@ -1,0 +1,57 @@
+# SONİVA
+
+Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıları bulan Türkçe müzik web uygulaması.
+
+- Canlı site: https://sonivamusic.github.io/soniva/
+- Depo: `sonivamusic/soniva` (herkese açık, GitHub Pages `main` / root)
+- Proje sahibiyle Türkçe, sade bir dille ve adım adım konuş.
+
+## Dosyalar
+
+| Dosya | İçerik |
+|---|---|
+| `index.html` | Uygulamanın tamamı (CSS + birbiri üstüne eklenen birkaç `<script>` bloğu) |
+| `hesap.js` | İsteğe bağlı hesap: Google girişi, kullanıcı adı, eşitleme, profil |
+| `firebase-config.js` | `window.SONIVA_FIREBASE`; `null` iken hesap düğmesi gizli |
+| `firestore.rules` | Firebase konsoluna elle yapıştırılan güvenlik kuralları |
+| `gizlilik.html` | Gizlilik bilgisi |
+| `manifest.json`, `sw.js`, `icon-*.png`, `logo.png` | Ana ekrana ekleme ve görseller |
+
+Derleme adımı ve paket bağımlılığı yok.
+
+## Mimari
+
+- Müzik verisi Deezer API'den JSONP ile gelir (`api()`). İstek sınırı: 5 saniyede en fazla 45.
+- Benzerlik 30 saniyelik önizlemeden tarayıcıda hesaplanır: `analiz()` ve `puan()`.
+- Veriler `localStorage`'da: `fav`, `listeler`, `son`, `gec`, `sevdi`, `sevmedi`, `dil`, `tema`, `ton`, `gunun`, `rekor_*`, `tanitildi`. Hesapla ilgili: `sahip`, `kirli`.
+- Sonraki script blokları `kart`, `cal`, `sec`, `ciz`, `sekmeSec` gibi fonksiyonları yeniden atayarak genişletir. Bir fonksiyonu değiştirmeden önce tüm yeniden atamalarını ara. Sıra önemlidir.
+- `hesap.js`, `yaz()` fonksiyonunu sararak değişiklikleri buluta gönderir.
+
+## Kurallar
+
+- Arayüz metinleri Türkçe yazılır; yeni her metnin `en, de, fr, es, ar` çevirisi `SOZ`'a (değişkenli metinler `KALIP`'a) eklenir.
+- Şarkı, sanatçı, liste ve kullanıcı adları `translate:false` ile işaretlenir.
+- Dışarıdan gelen metin `textContent` / `el()` ile basılır, `innerHTML` ile basılmaz.
+- Şarkı kartında yalnızca ▶, ♡, Benzer, ⋯ görünür; yeni düğmeler ⋯ altına girer.
+- Sade tut: 6 hazır tema + "Kendi rengim", tek "Oyunlar" menüsü, Keşfet'te tek tür bölümü.
+- Paylaşım ve profil verileri varsayılan olarak gizlidir.
+- Depo herkese açık: şifre, gizli anahtar veya service account dosyası ekleme.
+
+## Özellikler
+
+- **Ara:** şarkı/sanatçı arama, otomatik öneri, sesli arama, sanatçı sayfası, tarza göre sanatçılar, benzer şarkı analizi (durdurma, kalan süre, 👍/👎).
+- **Keşfet:** günün şarkısı, popüler, yeni çıkanlar, kaydırarak keşfet, ruh hali ve tarz seçimi, oyunlar, sana özel, son dinlenenler, yedekle/yükle.
+- **Playlist:** otomatik liste oluşturma, birden fazla liste, sıralama, kapak, paylaşım linki (`#liste=`), Spotify'a aktarım (TuneMyMusic).
+- Alt oynatıcı (karıştır, tekrar, uyku zamanlayıcısı), 6 dil, temalar, tanıtım ekranı.
+
+## Çalıştırma ve test
+
+- Yerelde: `python3 -m http.server` ile aç.
+- Testlerde Playwright ile Deezer ve Firebase yanıtları taklit edildi; test dosyaları depoda değil.
+- Yayınlama: `main` dalına gönderim siteyi günceller.
+
+## Durum (4 Aralık 2026)
+
+- Özellikler yalnızca sahte verilerle denendi. Gerçek Deezer yanıtları, önizleme indirme (CORS), gerçek telefon ve öneri isabeti geliştirme sırasında doğrulanmadı.
+- Hesap özelliği kapalı: Firebase projesi henüz kurulmadı. Gerçek Firebase, Google girişi ve kurallar denenmedi.
+- Fikir: `index.html` içindeki üst üste eklenen blokları modüllere ayırıp sadeleştirmek.
