@@ -56,6 +56,18 @@ for name, vp in [("mobil", (360, 740)), ("masaustu", (1280, 800))]:
             r.check(f"{name} {tab}: yatay taşma yok", overflow(p) <= 1)
             if shots: shots.mkdir(parents=True, exist_ok=True); p.screenshot(path=str(shots / f"{name}-{tab}.png"))
         r.check(f"{name}: sayfa hatası yok", not err, "; ".join(err[:3]))
+with app(viewport=(1440, 900)) as (p, err, calls):
+    r.check("bilgisayarda sol menü", p.locator("#yan").is_visible())
+    for ad, sec in [("Keşfet", "#kesfet"), ("Playlist", "#plsayfa"), ("Ana Sayfa", "#arasayfa")]:
+        p.locator("#yan nav button", has_text=ad).click(); r.check(f"yan menü: {ad}", p.locator(sec).is_visible())
+    p.locator("#yan nav button", has_text="Kitaplığım").click(); r.check("yan menü: Kitaplığım", p.locator("#plsayfa").is_visible())
+    p.locator("#yan nav button", has_text="Ayarlar").click(); r.check("yan menü: Ayarlar", p.locator("#ayar").is_visible())
+    p.click("#acikkoyu"); a = p.evaluate("document.documentElement.dataset.tema"); p.click("#acikkoyu")
+    r.check("açık/koyu düğmesi", a == "acik" and p.evaluate("tema.value") == "mor")
+    p.select_option("#dil", "ar"); p.wait_for_timeout(200); r.check("Arapça yan menü taşmıyor", overflow(p) <= 1 and p.locator("#yan").bounding_box()["x"] > 700); p.select_option("#dil", "tr")
+    p.click("#profil"); r.check("profil düğmesi", p.locator("#kesfet").is_visible()); r.check("sayfa hatası yok (menü)", not err, str(err[:2]))
+with app(viewport=(390, 844)) as (p, err, calls):
+    r.check("telefonda sol menü gizli", not p.locator("#yan").is_visible())
 with app(tutorial=True) as (p, err, calls):
     r.check("ilk açılışta tanıtım", p.locator("#tanitim").is_visible())
 r.done()

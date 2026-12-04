@@ -78,7 +78,7 @@ button:active{filter:brightness(1.35)}
 .plust:not(.aktarsatir)>button:first-child:nth-last-of-type(odd){grid-column:1/-1;background:#6a35ff;border-color:#8a4dff;color:#fff}
 @media(min-width:700px){.plust{display:flex!important;flex-wrap:wrap;justify-content:center}.plust>button{width:auto}.plust>:not(button){flex-basis:100%}}
 @media(pointer:coarse){input:not([type=checkbox]):not([type=range]),select,textarea{font-size:16px!important}.menu button,dialog button{min-height:44px}.k .kd>.temel{min-height:40px}}
-</style></head><body>
+</style><link rel="stylesheet" href="arayuz.css"></head><body>
 <div id="dilkutu">🌐 <select id="dil" aria-label="Language" translate="no"><option value="tr">Türkçe</option><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="ar">العربية</option></select></div><header><h1><img src="logo.png" alt="SONİVA – Aradığın şarkıyı keşfet"></h1><p id="slogan">Aradığın şarkıyı keşfet...</p></header>
 <nav id="sekmeler"><button type="button" id="s-ara" aria-pressed="true">🔍 Ara</button><button type="button" id="s-pl" aria-pressed="false">🎧 Playlist</button></nav>
 <section id="plsayfa" hidden><div class="satir menu"><button type="button" id="plac">＋ Playlist oluştur</button><button type="button" id="plbtn">Kayıtlı playlist</button></div>
@@ -616,5 +616,5 @@ const sonDugme=dg("🕘 Son dinlenenler",()=>{sonlar();sonucaGit()});bOzel.befor
 yenile();paylasilan();
 </script>
 <script src="firebase-config.js"></script><script src="hesap.js"></script>
-<script src="aktarim-config.js"></script><script src="aktarim.js"></script>
+<script src="aktarim-config.js"></script><script src="aktarim.js"></script><script src="arayuz.js"></script>
 </body></html>

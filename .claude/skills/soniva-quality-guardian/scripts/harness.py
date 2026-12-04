@@ -51,7 +51,7 @@ def app(viewport=(390, 844), tutorial=False, previews=None, sw="block", device=N
             rel = urlparse(route.request.url).path.lstrip("/") or "index.html"
             f = (ROOT / rel).resolve()
             if ROOT in f.parents and f.is_file():
-                types = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
+                types = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
                          ".json": "application/json", ".png": "image/png"}
                 route.fulfill(body=f.read_bytes(), content_type=types.get(f.suffix, "text/plain"))
             else: route.fulfill(status=404, body="")
