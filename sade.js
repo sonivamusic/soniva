@@ -29,14 +29,16 @@ if(az.length)kutu_.append(diger(...az));
 const benimSayfa=el("section","",{id:"benimsayfa",hidden:true});benimSayfa.append(kutu_);$("arasayfa").before(benimSayfa);
 saklanan.benim={n:[],d:[],m:""};
 const sb=sekmeSec;sekmeSec=y=>{sb(y);benimSayfa.hidden=y!="benim";$("profil")?.setAttribute("aria-current",y=="benim"?"page":"false")};
-// hesap özelliği açıksa Benim içeriği yalnızca giriş yapınca görünür; Ayarlar herkese açık
-const h=window.sonivaHesap;
-if(h){const yazi=el("p"),giris=dg("Google ile giriş yap",()=>h.ac(),{id:"bengiris"}),kilit=el("div","",{id:"benkilit",className:"bolumkutu"});
- kilit.append(el("h3","👤 Hesap"),yazi,giris,dg("⚙️ Ayarlar",()=>{sekmeSec("ayar");scrollTo({top:0})},{id:"kilitayar"}));benimSayfa.append(kilit);
- const uygula=()=>{const acik=h.durum=="acik";kutu_.hidden=!acik;kilit.hidden=acik;giris.hidden=h.durum!="kapali";
-  yazi.textContent=h.durum=="bekliyor"?"Yükleniyor…":h.durum=="hata"?"Hesap servisine ulaşılamadı. İnternetini kontrol et.":"Benim sayfasını görmek için giriş yap.";yenile()};
- addEventListener("sonivahesap",()=>{const onceki=kutu_.hidden;uygula();
-  if(!onceki&&kutu_.hidden&&!benimSayfa.hidden){temizle();durum("")}});uygula()}
+// hesap özelliği açıksa Benim ve Ayarlar yalnızca giriş yapınca görünür
+window.girisKilidi=(metin,uygulandi)=>{const h=window.sonivaHesap;if(!h)return null;
+ const yazi=el("p"),giris=dg("Google ile giriş yap",()=>h.ac(),{className:"kilitgiris"}),kilit=el("div","",{className:"bolumkutu girkilit"});
+ kilit.append(el("h3","👤 Hesap"),yazi,giris,el("a","Gizlilik",{className:"l",href:"gizlilik.html",target:"_blank",rel:"noopener"}));
+ const uygula=()=>{const acik=h.durum=="acik";giris.hidden=h.durum!="kapali";
+  yazi.textContent=h.durum=="bekliyor"?"Yükleniyor…":h.durum=="hata"?"Hesap servisine ulaşılamadı. İnternetini kontrol et.":metin;uygulandi(acik,kilit);yenile()};
+ addEventListener("sonivahesap",uygula);uygula();return kilit};
+let benAcik;
+girisKilidi("Benim sayfasını görmek için giriş yap.",(acik,kilit)=>{if(!kilit.parentNode)benimSayfa.append(kilit);kutu_.hidden=!acik;kilit.hidden=acik;
+ if(benAcik&&!acik&&!benimSayfa.hidden){temizle();durum("")}benAcik=acik});
 // oyun menüsü iki sütun
 const om=oyunMenu;oyunMenu=()=>{om();$("izgara").querySelector(".oyun")?.classList.add("oyunmenu")};
 yenile();

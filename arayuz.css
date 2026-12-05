@@ -138,4 +138,4 @@ html:not([data-tema=acik]) #f>*:not(button,span){background-color:transparent}
 #hesapbtn{white-space:nowrap}
 @media(max-width:480px){#dilkutu:has(#hesapbtn){font-size:0}#dilkutu:has(#hesapbtn)>span{display:none}#dilkutu:has(#hesapbtn) select{max-width:30vw}#dilkutu:has(#hesapbtn) select{min-width:0}#hesapbtn{font-size:13px;flex:none;min-height:44px;padding:0 10px;margin:0}}
 @media(max-width:340px){#dilkutu:has(#hesapbtn){gap:3px}#dilkutu:has(#hesapbtn) select{max-width:27vw}}
-#benimsayfa>[hidden]{display:none!important}#benkilit button{margin:4px 6px 0 0;min-height:44px}
+#benimsayfa>[hidden],.girkilit [hidden]{display:none!important}.girkilit button,.girkilit a{margin:4px 10px 0 0;min-height:44px;display:inline-flex;align-items:center}

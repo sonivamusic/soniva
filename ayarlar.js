@@ -22,6 +22,7 @@ const alan=(ad,c)=>{const e=el("label","",{className:"ayarsatir"});e.append(el("
 const secim=(secenekler,deger,degisti,ek={})=>{const s=el("select","",ek);s.append(...secenekler.map(([v,a])=>el("option",a,{value:v})));s.value=deger;s.onchange=()=>degisti(s.value);return s};
 const isaret=(ad,acik,degisti,id)=>{const e=el("label","",{className:"ayarsatir"}),i=el("input","",{type:"checkbox",checked:acik,id});i.onchange=()=>degisti(i.checked);e.append(el("span",ad),i);return e};
 function ciz_(){
+ if(kilit&&!acik){sayfa.replaceChildren(kilit);return}
  const ton_=el("input","",{type:"range",min:-180,max:180,value:ton.value,ariaLabel:"Kendi rengim",hidden:tema.value!="ozel"});ton_.oninput=()=>{ton.value=ton_.value;temaKur()};
  const temaS=secim(TEMALAR.map(t=>[t[0],t[1]]),tema.value,v=>{tema.value=v;temaKur();ton_.hidden=v!="ozel"},{id:"ayartema"});
  const dilS=secim([...$("dil").options].map(o=>[o.value,o.textContent]),$("dil").value,v=>{$("dil").value=v;$("dil").dispatchEvent(new Event("change"))},{id:"ayardil",translate:false});
@@ -39,6 +40,8 @@ function ciz_(){
   kutu("💾 Yedek",satir_(dg("💾 Yedekle",yedekle),dg("📂 Yedeği yükle",()=>dosya.click()))),
   kutu("❓ Yardım",satir_(dg("Nasıl kullanılır?",()=>tanit()),el("a","Gizlilik bilgisi",{className:"l",href:"gizlilik.html",target:"_blank",rel:"noopener"}))));
  yenile()}
+let acik=false,kilit=null;
+kilit=window.girisKilidi("Ayarları görmek için giriş yap.",(a,k)=>{kilit=k;acik=a;if(!sayfa.hidden)ciz_()});
 const s0=sekmeSec;sekmeSec=y=>{s0(y);sayfa.hidden=y!="ayar";if(y=="ayar")ciz_()};
 // üstteki tema/dil ya da alttaki ölçüt değişirse açık sayfa güncel kalsın
 for(const[kaynak,hedef]of[["tema","ayartema"],["dil","ayardil"],["mod","ayarmod"]])$(kaynak).addEventListener("change",()=>{const h=$(hedef);if(h)h.value=$(kaynak).value});

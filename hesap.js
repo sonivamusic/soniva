@@ -23,6 +23,7 @@ Eşitlendi.|Synced.|Synchronisiert.|Synchronisé.|Sincronizado.|تمت المز�
 Eşitlenemedi. İnternetini kontrol et.|Sync failed. Check your connection.|Synchronisierung fehlgeschlagen.|Échec de synchronisation.|Error al sincronizar.|فشلت المزامنة.
 Benim sayfasını görmek için giriş yap.|Sign in to see your page.|Melde dich an, um deine Seite zu sehen.|Connecte-toi pour voir ta page.|Inicia sesión para ver tu página.|سجّل الدخول لرؤية صفحتك.
 Hesap servisine ulaşılamadı. İnternetini kontrol et.|Account service unreachable. Check your connection.|Kontodienst nicht erreichbar. Prüfe deine Verbindung.|Service de compte injoignable. Vérifie ta connexion.|No se pudo acceder al servicio de cuentas. Revisa tu conexión.|تعذر الوصول إلى خدمة الحساب. تحقق من الإنترنت.
+Ayarları görmek için giriş yap.|Sign in to see settings.|Melde dich an, um die Einstellungen zu sehen.|Connecte-toi pour voir les réglages.|Inicia sesión para ver los ajustes.|سجّل الدخول لرؤية الإعدادات.
 İşlem tamamlanamadı.|Something went wrong.|Vorgang fehlgeschlagen.|Échec de l'opération.|No se pudo completar.|تعذر إكمال العملية.`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
 
 let auth,db,kim=null,veriAdi=null,tercih={favAcik:false,sonAcik:false,acikListeler:[]},bekleyen,uygulaniyor=false;
