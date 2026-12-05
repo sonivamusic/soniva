@@ -57,6 +57,7 @@ Derleme adımı ve paket bağımlılığı yok.
 - **Keşfet:** günün şarkısı, popüler, yeni çıkanlar, kaydırarak keşfet, ruh hali ve tarz seçimi, oyunlar.
 - **Benim (profil düğmesi; hesap açıkken yalnızca giriş yapınca):** sana özel, favoriler, son dinlenenler, müzik profili, yedekle/yükle.
 - **Tam ekran oynatıcı:** akan sözler (`sozler.js`, LRCLIB zamanlı satırlar; önizlemenin şarkıdaki yeri bilinmediği için 30 sn tahmin, satıra dokununca eşlenir; ölçülen tempoda nabız).
+- İlk açılışta dil sorulur (`dilSor`, anahtar `dil_secildi`).
 - Tema ve dil seçimi yalnızca Ayarlar'da; üstteki seçiciler DOM'da gizli.
 - **Ayarlar:** hesap açıkken yalnızca giriş yapınca (kilit: `window.girisKilidi`, `sade.js`).
 - **Playlist:** otomatik liste oluşturma, birden fazla liste, sıralama, kapak, paylaşım linki (`#liste=`), Spotify ve YouTube Music aktarımı (resmi API; YouTube Client ID girildi (Google Cloud projesi soniva-516807, test modu), Spotify Client ID girildi (geliştirme modu); Spotify gerçek aktarımı denendi ve çalıştı, YouTube henüz denenmedi).

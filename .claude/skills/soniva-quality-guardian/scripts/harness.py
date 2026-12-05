@@ -38,7 +38,7 @@ def deezer(path):
     return {"data": [track(i) for i in ids]}
 
 @contextmanager
-def app(viewport=(390, 844), tutorial=False, previews=None, sw="block", device=None, account=None):
+def app(viewport=(390, 844), tutorial=False, previews=None, sw="block", device=None, account=None, ilk=False):
     """(page, errors, calls) verir. errors: sayfa hataları, calls: istenen Deezer yolları."""
     previews = previews or {i: synth(bpm=120 if i < 4 else 90, seed=i,
                             freqs=(220, 277.18, 329.63) if i < 4 else (1500, 2100)) for i in range(1, 7)}
@@ -78,6 +78,7 @@ def app(viewport=(390, 844), tutorial=False, previews=None, sw="block", device=N
         ctx.route(SITE + "firebase-config.js*", config)
         ctx.route("https://api.deezer.com/**", api)
         ctx.route("https://p.test/**", preview)
+        if not ilk: ctx.add_init_script("try{localStorage.setItem('dil_secildi','1')}catch{}")
         if not tutorial: ctx.add_init_script("try{localStorage.setItem('tanitildi','1')}catch{}")
         page = ctx.new_page(); page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(SITE + "index.html")
