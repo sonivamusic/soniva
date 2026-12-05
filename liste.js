@@ -60,3 +60,39 @@ const lm=listelerim;listelerim=()=>{geri=null;lm();[...$("izgara").querySelector
 `Listeyi güncelle|Refresh list|Liste aktualisieren|Actualiser la liste|Actualizar lista|تحديث القائمة`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
 yenile();
 })();
+// Kullanım kolaylığı: küçük şarkı satırları, liste başlığı, tek yerde seçenekler, çalan şarkı işareti.
+(()=>{
+`← Listelerim|← My lists|← Meine Listen|← Mes listes|← Mis listas|← قوائمي
+⚙ Liste seçenekleri|⚙ List options|⚙ Listenoptionen|⚙ Options de la liste|⚙ Opciones de la lista|⚙ خيارات القائمة
+Listeyi sil|Delete list|Liste löschen|Supprimer la liste|Eliminar lista|حذف القائمة
+Seçenekler|Options|Optionen|Options|Opciones|خيارات
+▶ Çal|▶ Play|▶ Abspielen|▶ Lire|▶ Reproducir|▶ تشغيل`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
+
+let calanId=null;
+const isaretle=()=>document.querySelectorAll(".satirsarki").forEach(k=>k.classList.toggle("caliyor",veri.get(k)?.id===calanId));
+const cal0=cal;cal=p=>{calanId=p.id;isaretle();return cal0(p)};
+const satirlar=()=>{[...$("izgara").querySelectorAll(":scope>.k")].forEach(k=>{k.classList.add("satirsarki");const bas=()=>k.querySelector('[title="Dinle"]').click();for(const e of[k.querySelector("img"),k.querySelector(":scope>b")])if(e)e.onclick=bas});isaretle()};
+const acilir=(ad,...c)=>{const d=el("details","",{className:"secenek"}),i=el("div","",{className:"plust"});i.append(...c);d.append(el("summary",ad),i);return d};
+const kapakOlustur=x=>{const o=el("div",x.simge||"🎵",{className:"kapak",translate:false});o.style.background=x.renk||"#6a35ff";return o};
+
+const ac=listeAc;listeAc=x=>{ac(x);
+ const ust=$("izgara").querySelector(".plust:not(.aktarsatir)"),panel=$("izgara").querySelector(".listearac"),dugme=a=>[...ust.children].find(b=>b.textContent==a);
+ const geriDon=dugme("Listelerim");geriDon.textContent="← Listelerim";geriDon.className="geridon";
+ const bas=el("div","",{className:"listebas"}),yazi=el("div");yazi.append(el("h2",x.ad,{translate:false}),panel.querySelector(":scope>small"));bas.append(kapakOlustur(x),yazi);
+ const secenekler=acilir("⚙ Liste seçenekleri",
+  dg("Adını değiştir",()=>{const ad=prompt(cevir("Liste adı"),x.ad);if(ad&&ad.trim()){x.ad=ad.trim();listeYaz();listeAc(x)}}),
+  dg("Kapak",()=>{kapakSec(x);const d=[...document.querySelectorAll("dialog")].pop();d.onclose=()=>{d.remove();listeAc(x)}}),
+  dg("Kopyasını oluştur",()=>{const y=yeniListe(x.ad+" (2)",x.l);y.simge=x.simge;y.renk=x.renk;listeYaz();listeAc(y)}),
+  ...[dugme("Paylaş"),dugme("🔗 Link paylaş")].filter(Boolean),
+  dg("Listeyi sil",()=>{if(confirm(cevir("Sil")+": "+x.ad+"?")){listeler=listeler.filter(y=>y!=x);listeYaz();listelerim()}},{className:"tehlike"}));
+ ust.before(geriDon,bas);panel.append(secenekler);
+ // ekleme ve arama araçları şarkıların hemen üstünde kalır
+ satirlar()};
+const pg=plGoster;plGoster=(ad,l)=>{pg(ad,l);satirlar()};
+
+const lm=listelerim;listelerim=()=>{lm();[...$("izgara").querySelectorAll(".satirk")].forEach((k,i)=>{const x=listeler[i],b=[...k.querySelectorAll(":scope>button")],ac_=b.find(e=>e.textContent=="Aç"),diger=b.filter(e=>e!==ac_);
+ const cal_=dg("▶ Çal",()=>{if(x.l.length){kuyruk=x.l;sirada=0;cal(x.l[0])}},{disabled:!x.l.length}),s=el("div","",{className:"satirdugme"});s.append(ac_,cal_);
+ for(const e of[k.querySelector(".kapak"),k.querySelector(":scope>b")]){e.onclick=()=>listeAc(x);e.style.cursor="pointer"}
+ k.append(s,acilir("Seçenekler",...diger))})};
+yenile();
+})();

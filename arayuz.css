@@ -42,3 +42,13 @@ html[dir=rtl] #yan{left:auto;right:0;border-right:0;border-left:1px solid #2e1d5
 .onerilist{display:flex;flex-direction:column;gap:6px}.onerilist .ana{min-height:46px;background:#6a35ff;color:#fff}
 .onerisatir{display:flex;align-items:center;gap:8px;text-align:start;padding:6px;border:1px solid #3b2275;border-radius:12px}
 .onerisatir span{flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}.onerisatir button{min-width:46px;min-height:44px;margin:0}
+.geridon{grid-column:1/-1;justify-self:start;min-height:44px;margin:0}
+.listebas{grid-column:1/-1;display:flex;align-items:center;gap:14px;width:100%;max-width:640px;justify-self:center}
+.listebas .kapak{flex:0 0 72px;height:72px;font-size:34px;margin:0}.listebas>div:last-child{min-width:0;overflow-wrap:anywhere}.listebas h2{margin:0 0 4px}
+.k.satirsarki{grid-column:1/-1;display:grid;grid-template-columns:60px minmax(0,1fr);column-gap:10px;align-content:center;width:100%;max-width:640px;justify-self:center;box-sizing:border-box;padding:8px}
+.k.satirsarki>img{grid-column:1;grid-row:1/span 4;width:60px;height:60px;align-self:start;cursor:pointer}
+.k.satirsarki>*{grid-column:2}.k.satirsarki>b{cursor:pointer}.k.satirsarki>small:empty{display:none}
+.k.satirsarki.caliyor{border-color:#b98cff;box-shadow:0 0 0 2px #8a4dff}.k.satirsarki.caliyor>b{color:#c99bff}
+.secenek{grid-column:1/-1;text-align:center}.secenek summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;color:#c9a8ff}
+.secenek .plust{margin-top:4px}.secenek .tehlike{color:#ff9db0}
+.satirdugme{display:flex;gap:8px;margin-top:8px}.satirdugme button{flex:1;min-height:46px;margin:0}
