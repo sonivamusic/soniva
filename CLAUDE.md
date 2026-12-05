@@ -37,7 +37,7 @@ Derleme adımı ve paket bağımlılığı yok.
 
 - Müzik verisi Deezer API'den JSONP ile gelir (`api()`). İstek sınırı: 5 saniyede en fazla 45.
 - Benzerlik 30 saniyelik önizlemeden tarayıcıda hesaplanır: `analiz()` ve `puan()`.
-- Veriler `localStorage`'da: `fav`, `listeler`, `son`, `gec`, `sevdi`, `sevmedi`, `dil`, `tema`, `ton`, `gunun`, `rekor_*`, `tanitildi`, `istatistik`, `gecmis_kapali`, `analiz2`, `gunluk`, `agirlik`. Hesapla ilgili: `sahip`, `kirli`.
+- Veriler `localStorage`'da: `fav`, `listeler`, `son`, `gec`, `sevdi`, `sevmedi`, `dil`, `tema`, `ton`, `gunun`, `rekor_*`, `tanitildi`, `istatistik`, `gecmis_kapali`, `analiz2`, `gunluk`, `agirlik`, `ben` (ad ve simge, yalnızca cihazda). Hesapla ilgili: `sahip`, `kirli`.
 - Sonraki script blokları `kart`, `cal`, `sec`, `ciz`, `sekmeSec` gibi fonksiyonları yeniden atayarak genişletir. Bir fonksiyonu değiştirmeden önce tüm yeniden atamalarını ara. Sıra önemlidir.
 - `hesap.js`, `yaz()` fonksiyonunu sararak değişiklikleri buluta gönderir.
 
