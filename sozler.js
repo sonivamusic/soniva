@@ -8,6 +8,7 @@ Kaynak: LRCLIB (topluluk veritabanı). Sözlerin hakları sahiplerine aittir; ha
 Sözler tahmini yerden akıyor. Kayıyorsa duyduğun satıra dokun.|Position is estimated. If it drifts, tap the line you hear.|Position geschätzt. Tippe auf die gehörte Zeile.|Position estimée. Touche la ligne que tu entends.|Posición estimada. Toca la línea que oyes.|الموضع تقديري. المس السطر الذي تسمعه.
 Eşlendi. Kayarsa başka bir satıra dokun.|Aligned. Tap another line if it drifts.|Abgeglichen. Bei Abweichung andere Zeile antippen.|Aligné. Touche une autre ligne si besoin.|Alineado. Toca otra línea si se desvía.|تمت المزامنة. المس سطرًا آخر إن انزاح.
 Bu şarkıda zamanlı söz yok; sözler akmıyor.|No timed lyrics for this song.|Keine zeitlich markierten Zeilen.|Pas de paroles synchronisées.|No hay letra sincronizada.|لا كلمات موقّتة لهذه الأغنية.
+Sözler videoya göre akıyor. Kayıyorsa duyduğun satıra dokun.|Lyrics follow the video. If they drift, tap the line you hear.|Text folgt dem Video. Tippe bei Abweichung auf die Zeile.|Les paroles suivent la vidéo. Touche la ligne si besoin.|La letra sigue el vídeo. Toca la línea si se desvía.|الكلمات تتبع الفيديو. المس السطر إن انزاحت.
 A− / A+|A− / A+|A− / A+|A− / A+|A− / A+|A− / A+
 Yazıyı küçült|Smaller text|Kleinere Schrift|Texte plus petit|Texto más pequeño|تصغير الخط
 Yazıyı büyüt|Larger text|Größere Schrift|Texte plus grand|Texto más grande|تكبير الخط`);
@@ -30,9 +31,13 @@ function karaoke(p,satirlar,govde,d){const ses=$("ses");let kayma=null,son=-1;
 // Tam ekran oynatıcıdaki akan sözler. Önizlemenin şarkıdaki yeri bilinmediği için başlangıç tahminidir.
 const TAHMIN=30,kaymalar=new Map();
 function canliSoz(d){const ses=$("ses"),kutu_=el("div","",{id:"canlisoz"}),bilgi=el("small","",{className:"kbilgi"}),akis=el("div","",{className:"cakis"});kutu_.append(akis,bilgi);d.append(kutu_);
- let id=null,satirlar=[],l=[],son=-2;
+ let id=null,satirlar=[],l=[],son=-2,tamda=false;
+ // önizleme ve tam şarkı (video) ayrı eşlenir
+ const konum=()=>{const v=window.tamKonum?.();return v==null?{t:ses.currentTime,k:id,v:TAHMIN,tam:false}:{t:v,k:"v"+id,v:0,tam:true}};
+ const not_=()=>kaymalar.has(konum().k)?"Eşlendi. Kayarsa başka bir satıra dokun.":konum().tam?"Sözler videoya göre akıyor. Kayıyorsa duyduğun satıra dokun.":"Sözler tahmini yerden akıyor. Kayıyorsa duyduğun satıra dokun.";
  function ilerle(){const p=window.calanSarki;if(!p)return;if(p.id!==id){yukle_(p);return}if(!l.length)return;
-  const t=ses.currentTime+(kaymalar.get(id)??TAHMIN);let i=-1;while(i+1<satirlar.length&&satirlar[i+1].t<=t+.2)i++;if(i===son)return;son=i;
+  const q=konum();if(q.tam!==tamda){tamda=q.tam;son=-2;bilgi.textContent=not_();yenile()}
+  const t=q.t+(kaymalar.get(q.k)??q.v);let i=-1;while(i+1<satirlar.length&&satirlar[i+1].t<=t+.2)i++;if(i===son)return;son=i;
   l.forEach((b,j)=>{b.classList.toggle("simdi",j===i);b.classList.toggle("gecti",j<i)});const h=l[Math.max(i,0)];akis.scrollTo({top:h.offsetTop-(akis.clientHeight-h.offsetHeight)/2,behavior:"smooth"})}
  async function yukle_(p){id=p.id;satirlar=[];l=[];son=-2;bilgi.textContent="";akis.replaceChildren(el("p","Sözler yükleniyor…"));d.style.removeProperty("--vurus");yenile();
   // ritim: önizlemeden ölçülen tempo; ölçülemezse sözler nabız atmaz
@@ -41,8 +46,8 @@ function canliSoz(d){const ses=$("ses"),kutu_=el("div","",{id:"canlisoz"}),bilgi
   try{const s=await getir(p);if(id!==p.id||!d.isConnected)return;
    if(!s)akis.replaceChildren(el("p","Bu şarkının sözleri bulunamadı."));else if(s.enstrumantal)akis.replaceChildren(el("p","Bu şarkı enstrümantal, sözü yok."));
    else if(!s.zamanli.length){akis.replaceChildren(el("pre",s.metin,{translate:false,dir:"auto"}));bilgi.textContent="Bu şarkıda zamanlı söz yok; sözler akmıyor."}
-   else{satirlar=s.zamanli;l=satirlar.map(x=>dg(x.s,()=>{kaymalar.set(id,x.t-ses.currentTime);bilgi.textContent="Eşlendi. Kayarsa başka bir satıra dokun.";son=-2;ilerle();yenile()},{translate:false,dir:"auto",className:"ksatir"}));
-    akis.replaceChildren(...l);bilgi.textContent=kaymalar.has(id)?"Eşlendi. Kayarsa başka bir satıra dokun.":"Sözler tahmini yerden akıyor. Kayıyorsa duyduğun satıra dokun.";ilerle()}}
+   else{satirlar=s.zamanli;l=satirlar.map(x=>dg(x.s,()=>{const q=konum();kaymalar.set(q.k,x.t-q.t);bilgi.textContent="Eşlendi. Kayarsa başka bir satıra dokun.";son=-2;ilerle();yenile()},{translate:false,dir:"auto",className:"ksatir"}));
+    akis.replaceChildren(...l);bilgi.textContent=not_();ilerle()}}
   catch{if(id===p.id)akis.replaceChildren(el("p","Sözler alınamadı."),dg("↻ Tekrar dene",()=>yukle_(p)))}yenile()}
  const sayac=setInterval(ilerle,150);d.addEventListener("close",()=>clearInterval(sayac));ilerle()}
 let boy=17;
