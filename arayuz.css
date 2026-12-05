@@ -159,3 +159,10 @@ html:not([data-tema=acik]) #f>*:not(button,span){background-color:transparent}
 #tamcalar .tamdugme{margin:0;min-height:48px;background:#6b34ff;font-weight:700}.ytdurum{display:flex;flex-direction:column;align-items:center;gap:6px}.ytdurum:empty{display:none}
 .ytalan{width:100%;aspect-ratio:16/9;min-height:200px;border-radius:12px;overflow:hidden;background:#000}.ytalan[hidden]{display:none}.ytalan iframe{width:100%;height:100%;border:0}
 #tamcalar.tamsarkida>img,#tamcalar.tamsarkida>input[type=range],#tamcalar.tamsarkida>input[type=range]+small,#tamcalar.tamsarkida>.tamkontrol,#tamcalar.tamsarkida>.sessatir{display:none}
+/* düzenlenebilir profil */
+#benkimlik{display:flex!important;flex-direction:column;align-items:center;gap:10px;padding:16px;border-radius:18px;border:1px solid var(--prenk,#6b34ff);background:linear-gradient(180deg,color-mix(in srgb,var(--prenk,#6b34ff) 35%,transparent),transparent 70%);margin-bottom:10px}
+#benavatar{width:104px;height:104px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:48px;border:3px solid var(--prenk,#6b34ff);background:#1d0b45}#benavatar img{width:100%;height:100%;object-fit:cover}
+#benkimlik #benad,#benkimlik #benhakkinda{width:100%;box-sizing:border-box;margin:0;text-align:center;flex:none}#benhakkinda{resize:none;font:inherit;font-size:16px;border-radius:12px;padding:10px;background:#0004;color:inherit;border:1px solid #4b1d99}
+.benduzen{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.benduzen button{margin:0;min-height:44px}#benkimlik .benduzen #bensimge{width:48px;height:44px;border-radius:12px;font-size:22px}.benduzen [hidden]{display:none!important}
+#benrenkler{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}#benkimlik #benrenkler button{width:36px;height:36px;min-height:36px;padding:0;margin:0;border-radius:50%;border:2px solid transparent}#benkimlik #benrenkler button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px #0008}
+#profil{position:relative;overflow:hidden}#profil img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

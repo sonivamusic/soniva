@@ -32,22 +32,23 @@ const dizi=v=>Array.isArray(v)?v:[];
 const birlestir=(a,b)=>[...new Map([...a,...b].map(x=>[x.id,x])).values()];
 const yerel=()=>({fav:fav.slice(0,500),listeler,son:dizi(oku("son")).slice(0,30)});
 const temiz=v=>JSON.parse(JSON.stringify(v)); // undefined alanlar Firestore'a gitmez
-function uygulaVeri(v){uygulaniyor=true;fav=dizi(v.fav);listeler=dizi(v.listeler);yaz("fav",fav);yaz("listeler",listeler);yaz("son",dizi(v.son));uygulaniyor=false}
+function benKur(b){uygulaniyor=true;yaz("ben",b&&typeof b=="object"?b:{});uygulaniyor=false;dispatchEvent(new Event("sonivaben"))}
+function uygulaVeri(v){if(!v.fav&&!v.listeler&&!v.son)benKur(null);uygulaniyor=true;fav=dizi(v.fav);listeler=dizi(v.listeler);yaz("fav",fav);yaz("listeler",listeler);yaz("son",dizi(v.son));uygulaniyor=false}
 const profil=v=>temiz({uid:kim.uid,fav:tercih.favAcik?v.fav:[],son:tercih.sonAcik?v.son:[],listeler:v.listeler.filter(x=>tercih.acikListeler.includes(x.id))});
 async function gonder(){clearTimeout(bekleyen);if(!kim||!veriAdi)return;const v=yerel(),isaret=bayrak("kirli");const b=db.batch();
-b.set(db.doc("users/"+kim.uid),temiz({kullanici:veriAdi,...v,tercih}));b.set(db.doc("profiles/"+veriAdi),profil(v));await b.commit();if(bayrak("kirli")===isaret)bayrak("kirli",null)}
-const asilYaz=yaz;yaz=(k,v)=>{asilYaz(k,v);if(!uygulaniyor&&["fav","listeler","son"].includes(k)){bayrak("kirli",String(Date.now()+Math.random()));clearTimeout(bekleyen);bekleyen=setTimeout(()=>gonder().catch(()=>durum("Eşitlenemedi. İnternetini kontrol et.")),2000)}};
+tercih={...tercih,ben:oku("ben")||{}};b.set(db.doc("users/"+kim.uid),temiz({kullanici:veriAdi,...v,tercih}));b.set(db.doc("profiles/"+veriAdi),profil(v));await b.commit();if(bayrak("kirli")===isaret)bayrak("kirli",null)}
+const asilYaz=yaz;yaz=(k,v)=>{asilYaz(k,v);if(!uygulaniyor&&["fav","listeler","son","ben"].includes(k)){bayrak("kirli",String(Date.now()+Math.random()));clearTimeout(bekleyen);bekleyen=setTimeout(()=>gonder().catch(()=>durum("Eşitlenemedi. İnternetini kontrol et.")),2000)}};
 
 async function yukleHesap(u){kim=u;veriAdi=null;if(!u)return;const d=await db.doc("users/"+u.uid).get();if(!d.exists)return;
 const v=d.data();veriAdi=v.kullanici;tercih={favAcik:false,sonAcik:false,acikListeler:[],...v.tercih};
 const sahip=bayrak("sahip");
-if(sahip===u.uid){if(!bayrak("kirli"))uygulaVeri(v);else await gonder()}
-else{const y=yerel(),bos=sahip?{fav:[],listeler:[],son:[]}:y;uygulaVeri({fav:birlestir(dizi(v.fav),bos.fav),listeler:birlestir(dizi(v.listeler),bos.listeler),son:birlestir(bos.son,dizi(v.son)).slice(0,30)});bayrak("sahip",u.uid);await gonder()}
+if(sahip===u.uid){if(!bayrak("kirli")){uygulaVeri(v);if(v.tercih?.ben)benKur(v.tercih.ben)}else await gonder()}
+else{const y=yerel(),bos=sahip?{fav:[],listeler:[],son:[]}:y;uygulaVeri({fav:birlestir(dizi(v.fav),bos.fav),listeler:birlestir(dizi(v.listeler),bos.listeler),son:birlestir(bos.son,dizi(v.son)).slice(0,30)});if(v.tercih?.ben&&Object.keys(v.tercih.ben).length)benKur(v.tercih.ben);else if(sahip)benKur(null);bayrak("sahip",u.uid);await gonder()}
 durum("Eşitlendi.")}
 
 async function hesapAc(ad){const adRef=db.doc("usernames/"+ad);if((await adRef.get()).exists){durum("Bu kullanıcı adı alınmış.");return false}
 const sahip=bayrak("sahip");if(sahip&&sahip!==kim.uid)uygulaVeri({});tercih={favAcik:false,sonAcik:false,acikListeler:[]};
-const v=yerel(),b=db.batch();b.set(adRef,{uid:kim.uid});b.set(db.doc("users/"+kim.uid),temiz({kullanici:ad,...v,tercih}));b.set(db.doc("profiles/"+ad),profil(v));await b.commit();veriAdi=ad;bayrak("sahip",kim.uid);bayrak("kirli",null);return true}
+tercih.ben=oku("ben")||{};const v=yerel(),b=db.batch();b.set(adRef,{uid:kim.uid});b.set(db.doc("users/"+kim.uid),temiz({kullanici:ad,...v,tercih}));b.set(db.doc("profiles/"+ad),profil(v));await b.commit();veriAdi=ad;bayrak("sahip",kim.uid);bayrak("kirli",null);return true}
 
 // başkasının verisi: yalnızca beklenen alanlar alınır, resimler yalnızca Deezer'dan
 const resim=u=>typeof u=="string"&&/^https:\/\/[a-z0-9.-]+\.dzcdn\.net\//.test(u)?u:"";

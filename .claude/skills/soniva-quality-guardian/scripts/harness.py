@@ -62,8 +62,8 @@ def app(viewport=(390, 844), tutorial=False, previews=None, sw="block", device=N
                 user = "null" if account == "out" else "{uid:'u1'}"
                 js = ("window.SONIVA_FIREBASE={};(()=>{let f,u=" + user + ";window.sahteCikis=()=>f(u=null);"
                       "const doc=()=>({get:async()=>({exists:true,data:()=>({kullanici:'deneme',fav:[],listeler:[],son:[]})})});"
-                      "const batch=()=>({set(){},delete(){},commit:async()=>{}});"
-                      "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){f=g;setTimeout(()=>g(u),0)}}),firestore:()=>({doc,batch})}})();")
+                      "const batch=()=>({set(r,v){(window.yazilanlar||=[]).push(v)},delete(){},commit:async()=>{}});"
+                      "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){f=g;setTimeout(()=>g(u),0)},async signOut(){f(u=null)}}),firestore:()=>({doc,batch})}})();")
             route.fulfill(content_type="application/javascript", body=js)
         def api(route):
             u = urlparse(route.request.url); cb = parse_qs(u.query).get("callback", [None])[0]
