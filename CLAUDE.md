@@ -17,6 +17,11 @@ Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıl
 | `oyun.js` | Oyunlar: tür seçimi, tahmin modları, puan/seri, sonuç ekranı |
 | `liste.js` | Playlist ekranı: şarkı ekleme, listede arama, sıralama, karışık çalma, geri alma, öneri, kopyalama |
 | `benim.js` | Keşfet'teki "Benim" bölümü: özet, favoriler/son dinlenenler ekranları, rekorlar |
+| `kesif.js` | Analiz ve API önbelleği, dinleme istatistiği, öneri nedenleri, hata/yükleme ekranları |
+| `tarif.js` | Yazılı tariften anahtar kelimeyle playlist (yapay zekâ servisi yok) |
+| `liste-ek.js` | Liste açıklaması, sürükle-bırak, CSV/metin indirme, liste analizi |
+| `calar.js` | Tam ekran oynatıcı, kuyruk, ses, klavye kısayolları |
+| `profil.js` | Müzik profili, gizlilik ayarı, günlük meydan okuma |
 | `firebase-config.js` | `window.SONIVA_FIREBASE`; `null` iken hesap düğmesi gizli |
 | `firestore.rules` | Firebase konsoluna elle yapıştırılan güvenlik kuralları |
 | `gizlilik.html` | Gizlilik bilgisi |
@@ -28,7 +33,7 @@ Derleme adımı ve paket bağımlılığı yok.
 
 - Müzik verisi Deezer API'den JSONP ile gelir (`api()`). İstek sınırı: 5 saniyede en fazla 45.
 - Benzerlik 30 saniyelik önizlemeden tarayıcıda hesaplanır: `analiz()` ve `puan()`.
-- Veriler `localStorage`'da: `fav`, `listeler`, `son`, `gec`, `sevdi`, `sevmedi`, `dil`, `tema`, `ton`, `gunun`, `rekor_*`, `tanitildi`. Hesapla ilgili: `sahip`, `kirli`.
+- Veriler `localStorage`'da: `fav`, `listeler`, `son`, `gec`, `sevdi`, `sevmedi`, `dil`, `tema`, `ton`, `gunun`, `rekor_*`, `tanitildi`, `istatistik`, `gecmis_kapali`, `analiz2`, `gunluk`. Hesapla ilgili: `sahip`, `kirli`.
 - Sonraki script blokları `kart`, `cal`, `sec`, `ciz`, `sekmeSec` gibi fonksiyonları yeniden atayarak genişletir. Bir fonksiyonu değiştirmeden önce tüm yeniden atamalarını ara. Sıra önemlidir.
 - `hesap.js`, `yaz()` fonksiyonunu sararak değişiklikleri buluta gönderir.
 
@@ -57,7 +62,9 @@ Derleme adımı ve paket bağımlılığı yok.
 - Beceri dökümü: `SONIVA_SKILLS_REPORT.md`.
 - Yayınlama: `main` dalına gönderim siteyi günceller.
 
-## Durum (4 Aralık 2026)
+## Durum (5 Aralık 2026)
+
+- Kapsamlı geliştirme turu yapıldı; eksikler: Firebase projesi, Spotify/YouTube Client ID, gerçek yapay zekâ için güvenli arka uç. Firestore kuralları güncellendi, konsola yeniden yapıştırılmalı (emülatörde denenmedi).
 
 - Özellikler yalnızca sahte verilerle denendi. Gerçek Deezer yanıtları, önizleme indirme (CORS), gerçek telefon ve öneri isabeti geliştirme sırasında doğrulanmadı.
 - Hesap özelliği kapalı: Firebase projesi henüz kurulmadı. Gerçek Firebase, Google girişi ve kurallar denenmedi.

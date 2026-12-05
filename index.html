@@ -126,6 +126,8 @@ for(let k=1;k<N/2;k++){const g=Math.hypot(re[k],im[k]),hz=k*sr/N;f+=Math.max(0,M
 akis.push(f);if(c%100==0)await new Promise(z=>setTimeout(z))}
 const ort=akis.reduce((a,b)=>a+b,0)/akis.length,o=akis.map(v=>v-ort),fps=sr/H;let bpm=0,en=-Infinity;
 for(let t=70;t<=180;t++){const g=fps*60/t,a=Math.floor(g),w=g-a;let s=0;for(let i=a+1;i<o.length;i++)s+=o[i]*(o[i-a]*(1-w)+o[i-a-1]*w);s/=o.length-a;if(s>en){en=s;bpm=t}}
+// yarım tempo düzeltmesi: yavaş görünen sonuçta iki katı da güçlü bir periyotsa onu seç
+if(bpm<90){let cift=0,g2=-Infinity;for(let t=bpm*2-4;t<=Math.min(180,bpm*2+4);t++){const g=fps*60/t,a=Math.floor(g),w=g-a;let s=0;for(let i=a+1;i<o.length;i++)s+=o[i]*(o[i-a]*(1-w)+o[i-a-1]*w);s/=o.length-a;if(s>g2){g2=s;cift=t}}if(g2>.55*en)bpm=cift}
 const ac=g=>{const a=Math.floor(g),w=g-a;let s=0;for(let i=a+1;i<o.length;i++)s+=o[i]*(o[i-a]*(1-w)+o[i-a-1]*w);return s/(o.length-a)};
 const sifir=o.reduce((t,v)=>t+v*v,0)/o.length||1,vurus=fps*60/bpm;
 const ritim=Array.from({length:32},(_,i)=>ac(vurus*(i+1)/8)/sifir),ro=ritim.reduce((a,b)=>a+b,0)/32;
@@ -428,7 +430,7 @@ const dosya=el("input","",{type:"file",accept:".json,application/json",hidden:tr
 dosya.onchange=async()=>{const f=dosya.files[0];dosya.value="";if(!f)return;try{const v=JSON.parse(await f.text());if(v.soniva!==1||!Array.isArray(v.fav)||!Array.isArray(v.listeler))throw 0;
 // mevcut veriler silinmez, yedektekiler eklenir
 fav=[...new Map([...fav,...v.fav.filter(gecerli).map(sade)].map(p=>[p.id,p])).values()];yaz("fav",fav);
-for(const x of v.listeler){if(!x||typeof x.ad!="string"||!Array.isArray(x.l))continue;const l=x.l.filter(gecerli).map(sade),var_=listeler.find(y=>y.id===x.id);if(var_)var_.l=[...new Map([...var_.l,...l].map(p=>[p.id,p])).values()];else listeler.push({id:x.id,ad:x.ad,l,simge:typeof x.simge=="string"?x.simge.slice(0,4):undefined,renk:typeof x.renk=="string"?x.renk:undefined})}listeYaz();
+for(const x of v.listeler){if(!x||typeof x.ad!="string"||!Array.isArray(x.l))continue;const l=x.l.filter(gecerli).map(sade),var_=listeler.find(y=>y.id===x.id);if(var_)var_.l=[...new Map([...var_.l,...l].map(p=>[p.id,p])).values()];else listeler.push({id:x.id,ad:x.ad,l,simge:typeof x.simge=="string"?x.simge.slice(0,4):undefined,renk:typeof x.renk=="string"?x.renk:undefined,aciklama:typeof x.aciklama=="string"?x.aciklama.slice(0,300):undefined})}listeYaz();
 if(Array.isArray(v.sevmedi)){sevmedi=[...new Set([...sevmedi,...v.sevmedi.filter(Number.isFinite)])];yaz("sevmedi",sevmedi)}if(Array.isArray(v.sevdi)){sevdi=[...new Map([...sevdi,...v.sevdi.filter(x=>x&&Number.isFinite(x.id)&&Number.isFinite(x.a))].map(x=>[x.id,x])).values()];yaz("sevdi",sevdi)}durum("Yedek yüklendi.")}catch{durum("Geçersiz yedek dosyası.")}};
 
 // 9) oyun modları
@@ -540,7 +542,7 @@ SOZ.en["Genel benzerlik"]="Overall";SOZ.de["Genel benzerlik"]="Gesamt";SOZ.fr["G
 $("mod").append(el("option","Enerji",{value:"enerji"}),el("option","Tını",{value:"tini"}));
 const oyOku=k=>{const v=oku(k);return Array.isArray(v)?v:[]};
 let sevmedi=oyOku("sevmedi"),sevdi=oyOku("sevdi");
-const sirala=p=>p.s[$("mod").value]+(sevdi.some(x=>x.a==p.artist.id)?.05:0);
+const sirala=p=>p.s[$("mod").value]+(sevdi.some(x=>x.a==p.artist.id)?.05:0)+(window.aliskanlik?aliskanlik(p):0);
 const yuzde=v=>Math.round(v*100);
 ciz=()=>{let l=[];if(favGor)l=fav.map(p=>kart(p,"favori"));else if(secili){const f=sonuc.filter(p=>(!$("tur").checked||!secili.tur||!p.tur||p.tur===secili.tur)&&!sevmedi.includes(p.id));
 l=[kart(secili,"bulunan şarkı"+(secili.a?" · ~"+secili.a.bpm+" BPM":"")),...f.sort((a,b)=>sirala(b)-sirala(a)).map(p=>kart(p,"~"+p.a.bpm+" BPM · %"+yuzde(p.s[$("mod").value])))]}
@@ -616,5 +618,5 @@ const sonDugme=dg("🕘 Son dinlenenler",()=>{sonlar();sonucaGit()});bOzel.befor
 yenile();paylasilan();
 </script>
 <script src="firebase-config.js"></script><script src="hesap.js"></script>
-<script src="aktarim-config.js"></script><script src="aktarim.js"></script><script src="arayuz.js"></script><script src="oyun.js"></script><script src="liste.js"></script><script src="benim.js"></script>
+<script src="aktarim-config.js"></script><script src="aktarim.js"></script><script src="arayuz.js"></script><script src="oyun.js"></script><script src="liste.js"></script><script src="benim.js"></script><script src="kesif.js"></script><script src="tarif.js"></script><script src="liste-ek.js"></script><script src="calar.js"></script><script src="profil.js"></script>
 </body></html>

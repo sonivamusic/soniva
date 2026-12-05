@@ -18,11 +18,19 @@ service cloud.firestore {
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }
 
+    // Boyut ve alan sınırları
+    function dizi(d, alan, en) { return !(alan in d) || (d[alan] is list && d[alan].size() <= en); }
+    function olculu(d) { return dizi(d, 'fav', 500) && dizi(d, 'listeler', 200) && dizi(d, 'son', 30); }
+    function kullaniciVerisi() {
+      return request.resource.data.keys().hasOnly(['kullanici', 'fav', 'listeler', 'son', 'tercih'])
+        && olculu(request.resource.data);
+    }
+
     // Özel veriler: yalnızca sahibi
     match /users/{uid} {
       allow get, delete: if ben(uid);
-      allow create: if ben(uid) && adSahibi(request.resource.data.kullanici);
-      allow update: if ben(uid) && request.resource.data.kullanici == resource.data.kullanici;
+      allow create: if ben(uid) && kullaniciVerisi() && adSahibi(request.resource.data.kullanici);
+      allow update: if ben(uid) && kullaniciVerisi() && request.resource.data.kullanici == resource.data.kullanici;
     }
 
     // Herkese açık profil: giriş yapanlar adını bilerek okuyabilir
@@ -30,7 +38,8 @@ service cloud.firestore {
       allow get: if giris();
       allow create, update: if giris() && adSahibi(ad)
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'fav', 'son', 'listeler']);
+        && request.resource.data.keys().hasOnly(['uid', 'fav', 'son', 'listeler'])
+        && olculu(request.resource.data);
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }
   }
