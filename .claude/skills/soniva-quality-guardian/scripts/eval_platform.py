@@ -50,7 +50,7 @@ with app(previews=prev) as (p, err, calls):
     b("Kapat").click(); p.evaluate("document.activeElement.blur()"); p.keyboard.press("Space"); p.wait_for_timeout(200); r.check("klavye: boşluk duraklatır", p.evaluate("$('ses').paused"))
     p.keyboard.press("n"); p.wait_for_timeout(400); r.check("klavye: N sonraki", p.evaluate("sirada") == 2)
     p.wait_for_function("Object.keys(istatistik().t).length>0", timeout=30000)
-    p.evaluate("sekmeSec('kesfet')"); p.click("#profilac"); s = p.inner_text(".profil")
+    p.evaluate("sekmeSec('benim')"); p.click("#profilac"); s = p.inner_text(".profil")
     r.check("profil gerçek dinlemeden", "1 dinleme · 1 farklı şarkı" in s and "Pop" in s, s[:200])
     if S: p.screenshot(path=S + "profil.png")
     p.uncheck("#gecmisac"); p.evaluate("yaz('son',[{id:9}])"); r.check("geçmiş kapatılınca kaydedilmiyor", p.evaluate("oku('son').every(x=>x.id!=9)"))

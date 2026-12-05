@@ -1,11 +1,11 @@
-"""Keşfet 'Benim' bölümü: sayılar, favoriler/son ekranı, sanatçılar, rekorlar. Deezer taklit."""
+"""'Benim' sayfası: sayılar, favoriler/son ekranı, sanatçılar, rekorlar. Deezer taklit."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from harness import *
 r = Report("benim bölümü")
 with app() as (p, err, calls):
-    p.evaluate("sekmeSec('kesfet')")
+    p.evaluate("sekmeSec('benim')")
     n = lambda: p.locator(".sayikutu b").all_inner_texts()
     r.check("boş durumda sayılar sıfır", n() == ["0", "0", "0"], str(n()))
     p.evaluate("const t=i=>({id:i,title:'Şarkı '+i,preview:'https://p.test/'+i,artist:{id:i,name:'Sanatçı '+(i%2)},album:{id:i,cover_small:'',cover_medium:''}});fav=[t(1),t(2),t(3)];yaz('fav',fav);yaz('son',[t(4)]);yaz('rekor_kapak',7);yaz('rekor_puan',900)")

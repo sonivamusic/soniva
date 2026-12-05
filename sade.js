@@ -25,6 +25,10 @@ const pg=plGoster;plGoster=(ad,l)=>{pg(ad,l);const u=$("izgara").querySelector("
 // Benim kutusu
 const kutu_=$("benozet").closest(".bolumkutu"),az=[...kutu_.querySelectorAll("button")].filter(b=>/^(💾 Yedekle|📂 Yedeği yükle|Nasıl kullanılır\?)$/.test(b.textContent));
 if(az.length)kutu_.append(diger(...az));
+// Benim ayrı bir sayfa: Keşfet'ten çıkarılır, profil düğmesiyle açılır
+const benimSayfa=el("section","",{id:"benimsayfa",hidden:true});benimSayfa.append(kutu_);$("arasayfa").before(benimSayfa);
+saklanan.benim={n:[],d:[],m:""};
+const sb=sekmeSec;sekmeSec=y=>{sb(y);benimSayfa.hidden=y!="benim";$("profil")?.setAttribute("aria-current",y=="benim"?"page":"false")};
 // oyun menüsü iki sütun
 const om=oyunMenu;oyunMenu=()=>{om();$("izgara").querySelector(".oyun")?.classList.add("oyunmenu")};
 yenile();

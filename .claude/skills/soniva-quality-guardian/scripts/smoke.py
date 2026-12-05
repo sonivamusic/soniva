@@ -34,9 +34,9 @@ with app() as (p, err, calls):
     r.check("YouTube Music metinleri çevriliyor", "choose YouTube Music" in p.inner_text("#izgara .aktar") and p.locator("button", has_text="Export to YouTube Music").count() == 1)
     p.set_viewport_size({"width": 360, "height": 740}); r.check("aktarım paneli mobilde taşmıyor", overflow(p) <= 1)
     p.screenshot(path="/tmp/aktar.png"); p.select_option("#dil", "tr"); p.set_viewport_size({"width": 390, "height": 844})
-    p.click("#s-kesfet")
-    p.locator("#kesfet summary", has_text="Diğer").click()
-    with p.expect_download() as dl: p.locator("#kesfet button", has_text="Yedekle").click()
+    p.click("#profil")
+    p.locator("#benimsayfa summary", has_text="Diğer").click()
+    with p.expect_download() as dl: p.locator("#benimsayfa button", has_text="Yedekle").click()
     y = json.loads(Path(dl.value.path()).read_text(encoding="utf-8"))
     r.check("yedek dosyası", y.get("soniva") == 1 and len(y["fav"]) == 1 and len(y["listeler"]) == 1)
     p.evaluate("location.hash='liste='+kodla({a:'Paylaşılan',t:[1,2]})")
@@ -67,7 +67,8 @@ with app(viewport=(1440, 900)) as (p, err, calls):
     p.click("#acikkoyu"); a = p.evaluate("document.documentElement.dataset.tema"); p.click("#acikkoyu")
     r.check("açık/koyu düğmesi", a == "acik" and p.evaluate("tema.value") == "mor")
     p.select_option("#dil", "ar"); p.wait_for_timeout(200); r.check("Arapça yan menü taşmıyor", overflow(p) <= 1 and p.locator("#yan").bounding_box()["x"] > 700); p.select_option("#dil", "tr")
-    p.click("#profil"); r.check("profil düğmesi", p.locator("#kesfet").is_visible()); r.check("sayfa hatası yok (menü)", not err, str(err[:2]))
+    p.click("#profil"); r.check("profil düğmesi Benim sayfasını açıyor", p.locator("#benimsayfa #benozet").is_visible() and not p.locator("#kesfet").is_visible())
+    p.locator("#yan nav button", has_text="Keşfet").click(); r.check("Keşfet'te Benim yok", p.locator("#kesfet").is_visible() and not p.locator("#benozet").is_visible() and p.locator("#kesfet #benozet").count() == 0); r.check("sayfa hatası yok (menü)", not err, str(err[:2]))
 with app(viewport=(390, 844)) as (p, err, calls):
     r.check("telefonda sol menü gizli", not p.locator("#yan").is_visible())
 with app(tutorial=True) as (p, err, calls):

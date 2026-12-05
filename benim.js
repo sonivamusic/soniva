@@ -1,4 +1,4 @@
-// Keşfet'teki "Benim" bölümü: özet, favoriler ve son dinlenenler ekranları, sevilen sanatçılar, oyun rekorları.
+// "Benim" sayfası: özet, favoriler ve son dinlenenler ekranları, sevilen sanatçılar, oyun rekorları.
 (()=>{
 `❤️ Favoriler|❤️ Favourites|❤️ Favoriten|❤️ Favoris|❤️ Favoritos|❤️ المفضلة
 🎧 Listelerim|🎧 My lists|🎧 Meine Listen|🎧 Mes listes|🎧 Mis listas|🎧 قوائمي
@@ -38,7 +38,7 @@ function ciz_(){const son=dizi("son");
  ozet.replaceChildren(...ic)}
 let bekliyor=false;const tazele=()=>{if(bekliyor)return;bekliyor=true;queueMicrotask(()=>{bekliyor=false;ciz_()})};
 const yaz0=yaz;yaz=(a,v)=>{yaz0(a,v);if(/^(fav|listeler|son|sevmedi|rekor_)/.test(a))tazele()};
-const sk=sekmeSec;sekmeSec=y=>{sk(y);if(y=="kesfet")ciz_()};
+const sk=sekmeSec;sekmeSec=y=>{sk(y);if(y=="benim")ciz_()};
 sonDugme.remove();bOzel.closest(".bolumkutu").querySelector("h3").after(ozet);
 ciz_();yenile();
 })();

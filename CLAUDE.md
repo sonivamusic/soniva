@@ -16,7 +16,7 @@ Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıl
 | `arayuz.js`, `arayuz.css` | Cihaza uyumlu görünüm: bilgisayarda sol menü (≥1000px), tablet ölçüleri, profil düğmesi, ses dalgası |
 | `oyun.js` | Oyunlar: tür seçimi, tahmin modları, puan/seri, sonuç ekranı |
 | `liste.js` | Playlist ekranı: şarkı ekleme, listede arama, sıralama, karışık çalma, geri alma, öneri, kopyalama |
-| `benim.js` | Keşfet'teki "Benim" bölümü: özet, favoriler/son dinlenenler ekranları, rekorlar |
+| `benim.js` | Profil düğmesiyle açılan ayrı "Benim" sayfası (sayfa `sade.js` içinde kurulur): özet, favoriler/son dinlenenler ekranları, rekorlar |
 | `kesif.js` | Analiz ve API önbelleği, dinleme istatistiği, öneri nedenleri, hata/yükleme ekranları |
 | `tarif.js` | Yazılı tariften anahtar kelimeyle playlist (yapay zekâ servisi yok) |
 | `liste-ek.js` | Liste açıklaması, sürükle-bırak, CSV/metin indirme, liste analizi |
@@ -53,7 +53,8 @@ Derleme adımı ve paket bağımlılığı yok.
 ## Özellikler
 
 - **Ara:** şarkı/sanatçı arama, otomatik öneri, sesli arama, sanatçı sayfası, tarza göre sanatçılar, benzer şarkı analizi (durdurma, kalan süre, 👍/👎).
-- **Keşfet:** günün şarkısı, popüler, yeni çıkanlar, kaydırarak keşfet, ruh hali ve tarz seçimi, oyunlar, sana özel, son dinlenenler, yedekle/yükle.
+- **Keşfet:** günün şarkısı, popüler, yeni çıkanlar, kaydırarak keşfet, ruh hali ve tarz seçimi, oyunlar.
+- **Benim (profil düğmesi):** sana özel, favoriler, son dinlenenler, müzik profili, yedekle/yükle.
 - **Playlist:** otomatik liste oluşturma, birden fazla liste, sıralama, kapak, paylaşım linki (`#liste=`), Spotify ve YouTube Music aktarımı (resmi API; YouTube Client ID girildi (Google Cloud projesi soniva-516807, test modu), Spotify Client ID girildi (geliştirme modu); gerçek aktarım henüz denenmedi).
 - Alt oynatıcı (karıştır, tekrar, uyku zamanlayıcısı), 6 dil, temalar, tanıtım ekranı.
 

@@ -21,8 +21,8 @@ for(const[i,v]of[["s-ara","ara"],["s-kesfet","kesfet"],["s-pl","pl"]])$(i).addEv
 let koyu=tema.value=="acik"?"mor":tema.value;
 const anahtar=dg("☀️ / 🌙",()=>{if(tema.value=="acik")tema.value=koyu;else{koyu=tema.value;tema.value="acik"}temaKur()},{id:"acikkoyu",title:"Açık / koyu tema",ariaLabel:"Açık / koyu tema"});
 yan.append(marka,menu,anahtar);document.body.append(yan);isaretle("ara");
-// profil: hesap açıksa hesap penceresi, değilse Keşfet'teki kişisel bölüm
-const profil=dg("",()=>{const h=$("hesapbtn");if(h)return h.click();git_("kesfet");[...document.querySelectorAll(".bolumkutu")].pop()?.scrollIntoView({block:"center"})},{id:"profil",title:"Profil",ariaLabel:"Profil"});
+// profil: kişisel "Benim" sayfası
+const profil=dg("",()=>git_("benim"),{id:"profil",title:"Profil",ariaLabel:"Profil"});
 profil.append(ikon(I.kisi));$("dilkutu").querySelector("#dil").after(profil);
 // ortası yüksek ses dalgası
 $("dalga").replaceChildren(...Array.from({length:39},(_,i)=>{const u=Math.abs(i-19)/19,y=Math.round(6+70*Math.pow(1-u,1.6)*(i%2?.7:1)),c=el("i");c.style.height=y+"px";c.style.animationDelay=-(i*.11).toFixed(2)+"s";return c}));

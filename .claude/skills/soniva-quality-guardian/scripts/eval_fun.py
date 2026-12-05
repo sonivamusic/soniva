@@ -35,7 +35,7 @@ with app(previews=prev) as (p, err, calls):
     k.locator(".daha").click(); m = p.inner_text("#sarkimenu")
     r.check("şarkı menüsü yazılı seçeneklerle", all(x in m for x in ("Listeye ekle", "Sözler", "Paylaş", "Spotify'da aç", "Beğendim", "Beat %")), m)
     if S: p.screenshot(path=S + "menu.png")
-    b("Beğendim").click(); r.check("menüden beğenme çalışıyor", p.evaluate("sevdi.length") == 1 and p.locator("#sarkimenu").count() == 0)
+    b("Beğendim").click(); p.wait_for_selector("#sarkimenu", state="detached", timeout=5000); r.check("menüden beğenme çalışıyor", p.evaluate("sevdi.length") == 1 and p.locator("#sarkimenu").count() == 0)
     p.evaluate("sekmeSec('kesfet');populer()"); p.wait_for_selector("#izgara .k"); p.evaluate("plGoster('d',[1,2].map(i=>({id:i,title:'Ş'+i,preview:'x',artist:{id:i,name:'S'},album:{id:i}})))")
     p.evaluate("sekmeSec('pl')") if False else None
     r.check("hazır listede az düğme", p.locator("#izgara>.plust:not(.aktarsatir)>button").count() == 2)

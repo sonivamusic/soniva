@@ -120,6 +120,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .oyun.oyunmenu>button.genis{grid-column:1/-1}.oyun p{margin:2px 0}
 /* bilgisayarda gezinme yalnızca sol menüde: alttaki sekmeler tekrar olmasın */
 @media(min-width:1000px){#alt #sekmeler{display:none}#alt:has(>#calar[hidden]){border:0;background:none;padding:0}}
+#profil[aria-current=page]{outline:2px solid #8a4dff;outline-offset:2px}#benimsayfa .bolumkutu{margin-top:12px}
 /* koyu görünüm: daha sade siyah zemin; mor yalnızca vurgularda */
 html:not([data-tema=acik]),html:not([data-tema=acik]) body{background-color:#030106}
 html:not([data-tema=acik]) body::before,html:not([data-tema=acik]) body::after{opacity:.2}
