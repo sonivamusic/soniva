@@ -27,6 +27,7 @@ Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıl
 | `sade.js` | ⋯ şarkı menüsü (alttan pencere), "Diğer" grupları, iki sütunlu oyun menüsü |
 | `ayarlar.js` | Ayarlar sayfası: tema, dil, benzerlik, gizlilik ve veriler, yedek, yardım |
 | `tamsarki.js`, `youtube-config.js` | Tam ekran oynatıcıda "Tam şarkı": YouTube araması + resmi gömülü oynatıcı. Anahtar siteye ve YouTube Data API v3'e kısıtlı (kullanıcı onayıyla kodda); arama kotası günde yaklaşık 100 |
+| `yeni/` | React + TypeScript ile baştan yazılan **deneme sürümü** (`…/soniva/yeni/`). Kaynak `yeni/src`, derleme `sh yeni/derle.sh` (çıktı `app.js` depoya eklenir). Kendi verisi `y_veri`; klasik anahtarları yalnızca ilk açılışta okur. Hesap, benzer şarkı analizi, aktarım, oyunlar ve çeviriler henüz yok. Premium sayfası "henüz satışta değil"; ödeme yok |
 | `firebase-config.js` | `window.SONIVA_FIREBASE` (proje soniva-a34a4); `null` iken hesap düğmesi gizli |
 | `firestore.rules` | Firebase konsoluna elle yapıştırılan güvenlik kuralları |
 | `gizlilik.html` | Gizlilik bilgisi |
