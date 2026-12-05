@@ -33,20 +33,23 @@ Akustik|Acoustic|Akustisch|Acoustique|Acústico|أكوستيك`,[[/^(\d{4})'lar$
 const K=[[/huzun|uzgun|efkar|sad|melankoli/,"Hüzünlü","sad","ruh"],[/enerjik|hareketli|coskulu|energetic/,"Enerjik","energy","ruh"],[/sakin|huzur|dingin|calm|chill|yavas/,"Sakin","chill","ruh"],[/mutlu|neseli|happy/,"Mutlu","happy","ruh"],[/romantik|ask |sevgili|love/,"Romantik","love","ruh"],
 [/araba|surus|yolculuk|yolda|drive/,"Gece sürüşü","night drive","is"],[/spor|antrenman|kosu|gym|workout/,"Spor","workout","is"],[/yagmur|rain/,"Yağmurlu hava","rainy day","is"],[/ders|calis|odak|study/,"Ders çalışma","study focus","is"],[/parti|dans|party/,"Parti","party","is"],[/uyku|uyurken|sleep/,"Uyku","sleep","is"],
 [/alternatif|alternative/,"Alternatif rock","alternative rock","tur"],[/rock/,"Rock","rock","tur"],[/\bpop/,"Pop","pop","tur"],[/\brap\b|hip ?hop/,"Rap","rap","tur"],[/arabesk/,"Arabesk","arabesk","tur"],[/turku/,"Türkü","türkü","tur"],[/elektronik|electronic|techno|house/,"Elektronik","electronic","tur"],[/\bjazz|\bcaz\b/,"Jazz","jazz","tur"],[/klasik|classical/,"Klasik","classical","tur"],[/akustik|acoustic/,"Akustik","acoustic","tur"]];
+const TR={sad:"hüzünlü",energy:"hareketli",chill:"sakin",happy:"neşeli",love:"aşk","night drive":"yol şarkıları",workout:"spor","rainy day":"yağmur","study focus":"ders çalışma",party:"parti",sleep:"uyku","alternative rock":"alternatif rock",electronic:"elektronik",classical:"klasik",acoustic:"akustik"};
 const sadelestir=t=>t.toLocaleLowerCase("tr").replace(/ı/g,"i").normalize("NFD").replace(/\p{M}/gu,"")+" ";
 window.tarifCozumle=metin=>{const t=sadelestir(metin),bulunan=K.filter(k=>k[0].test(t));
  if(bulunan.some(k=>k[1]=="Alternatif rock"))bulunan.splice(bulunan.findIndex(k=>k[1]=="Rock"),bulunan.some(k=>k[1]=="Rock")?1:0);
  const y=t.match(/\b(19[6-9]0|20[0-2]0|[6-9]0)\s*['’]?\s*(l[ae]r|s\b)/),yil=y?(y[1].length==2?"19"+y[1]:y[1]):null;
  const dil=/turkce|turkish/.test(t)||bulunan.some(k=>["Arabesk","Türkü"].includes(k[1]))?"Türkçe":/yabanci|ingilizce|english/.test(t)?"Yabancı":null;
- const al=g=>bulunan.filter(k=>k[3]==g).map(k=>k[2]),tur=al("tur")[0],ruh=al("ruh")[0],is_=al("is")[0],d=dil=="Türkçe"?"türkçe":"",n=yil?(yil<"2000"?yil.slice(2)+"s":yil+"s"):"";
+ const turkce=dil=="Türkçe",al=g=>bulunan.filter(k=>k[3]==g).map(k=>turkce?TR[k[2]]||k[2]:k[2]),tur=al("tur")[0],ruh=al("ruh")[0],is_=al("is")[0],d=turkce?"türkçe":"",n=yil?(turkce?yil+"'ler":yil<"2000"?yil.slice(2)+"s":yil+"s"):"";
  const birles=(...a)=>[...new Set(a.filter(Boolean))].join(" ");let q=[];
- if(bulunan.length||yil||dil){q=[birles(d,n,ruh,tur,is_),birles(d,n,tur||ruh||is_||"hits"),birles(d,ruh||is_||n,tur&&(ruh||is_)?"":"pop")];if(dil=="Yabancı")q=q.map(x=>x||"international hits")}
- return{etiketler:[dil,yil&&yil+"'lar",...bulunan.map(k=>k[1])].filter(Boolean),sorgular:[...new Set(q.filter(Boolean))],turkce:dil=="Türkçe"}};
+ if(bulunan.length||yil||dil){const ana=tur||is_||ruh;
+  q=[birles(d,n,ruh,tur,is_),birles(d,n,ana||(turkce?"pop":"hits")),birles(d,n,is_&&!tur?is_+" "+(turkce?TR.acoustic:"acoustic"):tur||ruh||"pop")];
+  if(dil=="Yabancı")q=q.map(x=>x||"international hits")}
+ return{etiketler:[dil,yil&&yil+"'lar",...bulunan.map(k=>k[1])].filter(Boolean),sorgular:[...new Set(q.filter(Boolean))],turkce:turkce}};
 async function olustur(metin,n){const c=tarifCozumle(metin),bu=temizle();durum("Playlist hazırlanıyor…");
  try{const sorgular=c.sorgular.length?c.sorgular:[metin];const havuz=[];
   for(const q of sorgular){if(havuz.length>=n*2)break;const pl=(await api("search/playlist?limit=3&q="+encodeURIComponent(q))).data;if(bu!=is)return;
    for(const x of pl.slice(0,2)){try{havuz.push(...(await api("playlist/"+x.id+"/tracks?limit=50")).data.filter(t=>t.preview))}catch{}if(bu!=is)return}}
-  const say=new Map(),gorulen=new Set(),secilen=[];for(const t of karistir(havuz)){const a=duz(t.artist.name)+"|"+duz(t.title);if(gorulen.has(a)||(say.get(t.artist.id)||0)>=2)continue;gorulen.add(a);say.set(t.artist.id,(say.get(t.artist.id)||0)+1);secilen.push(t);if(secilen.length==n)break}
+  const say=new Map(),gorulen=new Set(),secilen=[];for(const t of [...karistir(havuz.slice(0,n*2)),...karistir(havuz.slice(n*2))]){const a=duz(t.artist.name)+"|"+duz(t.title);if(gorulen.has(a)||(say.get(t.artist.id)||0)>=2)continue;gorulen.add(a);say.set(t.artist.id,(say.get(t.artist.id)||0)+1);secilen.push(t);if(secilen.length==n)break}
   if(!secilen.length){durum("Playlist için şarkı bulunamadı.");return}plGoster(metin.slice(0,60),secilen);
   const b=el("div","",{className:"anlasilan"});b.append(...(c.etiketler.length?[el("b","Anladığım:"),...c.etiketler.map(e=>el("span",e))]:[el("small","Anahtar kelime tanıyamadım; cümlenle doğrudan arıyorum.")]));$("izgara").prepend(b)}catch(h){if(bu==is)durum("Hata: "+h.message)}}
 const kutu_=el("details","",{id:"tarifkutu"}),form=el("form"),alan=el("textarea","",{rows:2,maxLength:200,placeholder:"Örn. yağmurlu havaya uygun sakin şarkılar",ariaLabel:"Örn. yağmurlu havaya uygun sakin şarkılar"});
