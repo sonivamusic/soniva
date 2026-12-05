@@ -19,7 +19,7 @@ def dz(path):
     last = p[-1]
     if last in ("playlists", "playlist"): return {"data": [pl]}
     if last in ("artists", "artist"): return {"data": [art]}
-    if last in ("albums", "album", "releases"): return {"data": [alb]}
+    if last in ("albums", "album", "selection"): return {"data": [alb]}
     return {"data": t}
 
 def hazirla(page):

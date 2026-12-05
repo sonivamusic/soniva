@@ -16,7 +16,7 @@ export function Ara_Kutusu({ ilk = "", yaz }: { ilk?: string; yaz?: (v: string) 
 }
 export function Ana() {
   const d = useDurum();
-  const sarki = useVeri(() => veri<Sarki>("chart/0/tracks?limit=8"), "a-s"), listeler = useVeri(() => veri<Liste>("chart/0/playlists?limit=12"), "a-l"), sanatci = useVeri(() => veri<Sanatci>("chart/0/artists?limit=12"), "a-a"), album = useVeri(() => veri<Album>("chart/0/albums?limit=12"), "a-al"), yeni = useVeri(() => veri<Album>("editorial/0/releases?limit=12"), "a-y");
+  const sarki = useVeri(() => veri<Sarki>("chart/0/tracks?limit=8"), "a-s"), listeler = useVeri(() => veri<Liste>("chart/0/playlists?limit=12"), "a-l"), sanatci = useVeri(() => veri<Sanatci>("chart/0/artists?limit=12"), "a-a"), album = useVeri(() => veri<Album>("chart/0/albums?limit=12"), "a-al"), yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y");
   const saat = new Date().getHours(), selam = saat < 6 ? "İyi geceler" : saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar";
   const kisa = [["#/kesfet", "kesif", "Keşfet"], ["#/listelerim", "liste", "Playlist"], ["#/favoriler", "kalp", "Favoriler"], ["#/gecmis", "saat", "Geçmiş"]];
   return <>
@@ -28,7 +28,7 @@ export function Ana() {
     <Bolum baslik="Trend playlist'ler"><Yukle s={listeler}>{l => <div className="serit">{l.map(x => <ListeKart key={x.id} l={x} />)}</div>}</Yukle></Bolum>
     <Bolum baslik="Popüler sanatçılar"><Yukle s={sanatci}>{l => <div className="serit">{l.map(x => <SanatciKart key={x.id} s={x} />)}</div>}</Yukle></Bolum>
     <Bolum baslik="Önerilen albümler"><Yukle s={album}>{l => <div className="serit">{l.map(x => <AlbumKart key={x.id} a={x} />)}</div>}</Yukle></Bolum>
-    <Bolum baslik="Yeni çıkanlar"><Yukle s={yeni} bos={l => !l.length}>{l => <div className="serit">{l.map(x => <AlbumKart key={x.id} a={x} />)}</div>}</Yukle></Bolum>
+    <Bolum baslik="Editörün seçtikleri"><Yukle s={yeni} bos={l => !l.length}>{l => <div className="serit">{l.map(x => <AlbumKart key={x.id} a={x} />)}</div>}</Yukle></Bolum>
   </>;
 }
 const FILTRE = [["hepsi", "Tümü"], ["sarki", "Şarkılar"], ["sanatci", "Sanatçılar"], ["album", "Albümler"], ["liste", "Playlist'ler"]];
@@ -55,9 +55,9 @@ export function AraSayfa({ q }: { q: string }) {
   </>;
 }
 export function Kesfet() {
-  const yeni = useVeri(() => veri<Album>("editorial/0/releases?limit=12"), "a-y"), pop = useVeri(() => veri<Sarki>("chart/0/tracks?limit=15"), "k-p");
+  const yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y"), pop = useVeri(() => veri<Sarki>("chart/0/tracks?limit=15"), "k-p");
   return <><h1>Keşfet</h1><Bolum baslik="Türlere ve ruh haline göre"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
-    <Bolum baslik="Yeni çıkanlar"><Yukle s={yeni} bos={l => !l.length}>{l => <div className="serit">{l.map(x => <AlbumKart key={x.id} a={x} />)}</div>}</Yukle></Bolum>
+    <Bolum baslik="Editörün seçtikleri"><Yukle s={yeni} bos={l => !l.length}>{l => <div className="serit">{l.map(x => <AlbumKart key={x.id} a={x} />)}</div>}</Yukle></Bolum>
     <Bolum baslik="Popüler"><Yukle s={pop}>{l => <Satirlar l={l} numara />}</Yukle></Bolum></>;
 }
 export function Tur({ q }: { q: string }) {
