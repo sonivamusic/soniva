@@ -7,7 +7,7 @@ JOBS = ["quality-guardian/scripts/check_syntax.py", "security-guardian/scripts/s
         "security-guardian/scripts/check_security.py", "quality-guardian/scripts/smoke.py",
         "music-analysis/scripts/eval_analysis.py", "similarity-engine/scripts/eval_similarity.py",
         "recommendation-engine/scripts/eval_ranking.py", "recommendation-engine/scripts/metrics.py --selftest",
-        "playlist-intelligence/scripts/eval_playlist.py", "playlist-intelligence/scripts/eval_export.py", "quality-guardian/scripts/eval_games.py", "quality-guardian/scripts/eval_lists.py", "quality-guardian/scripts/eval_profile.py", "quality-guardian/scripts/eval_platform.py", "quality-guardian/scripts/eval_lyrics.py",
+        "playlist-intelligence/scripts/eval_playlist.py", "playlist-intelligence/scripts/eval_export.py", "quality-guardian/scripts/eval_games.py", "quality-guardian/scripts/eval_lists.py", "quality-guardian/scripts/eval_profile.py", "quality-guardian/scripts/eval_platform.py", "quality-guardian/scripts/eval_lyrics.py", "quality-guardian/scripts/eval_fun.py",
         "playlist-intelligence/scripts/order.py --selftest",
         "api-integrator/scripts/check_api.py", "pwa-specialist/scripts/check_pwa.py"]
 bad = []

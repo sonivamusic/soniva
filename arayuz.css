@@ -103,3 +103,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .sozalt{display:flex;gap:8px}.sozalt button:first-child{flex:1}.sozgovde{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;text-align:center;line-height:1.7}
 .sozgovde pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}#sozpencere>small{color:#aaa5c8;text-align:center;font-size:11px}
 .sozust>div{flex:1}.sozust>button{flex:0 0 auto;width:auto!important}.sozalt button{flex:0 0 60px;width:auto!important}.sozalt button:first-child{flex:1}
+/* karaoke, benzerlik ayarı, iki şarkının ortası, paylaşım kartı */
+.ksatir{display:block;width:100%!important;background:transparent!important;border:0!important;color:#a99cc9;font:inherit;margin:2px 0;min-height:40px;text-align:center}.ksatir.simdi{color:#fff;font-weight:700;background:#2b1568!important;border-radius:12px}
+.kbilgi{font-size:13px;color:#c9a8ff}#sozpencere .karaokedugme{flex:0 0 auto}.karaokedugme[aria-pressed=true]{background:#6a35ff}
+#agirlikkutu{max-width:520px;margin:6px auto;text-align:center}#agirlikkutu[hidden]{display:none}#agirlikkutu summary{cursor:pointer;min-height:40px;line-height:40px;color:#c9a8ff;font-size:14px}
+#agirlikkutu label{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;text-align:start}#agirlikkutu input{width:100%;min-height:36px;accent-color:#a06bff}
+.orta{grid-column:1/-1;display:flex;flex-direction:column;gap:14px;width:100%;max-width:640px;justify-self:center}.orta .onerilist button{min-height:44px;margin:0;white-space:normal}.orta .secildi{border-color:#c99bff;background:#2b1568}.orta .ana{min-height:50px;background:#6a35ff;color:#fff}
+#kartpencere{width:min(420px,94%);max-height:94dvh;box-sizing:border-box;background:#0d0620;color:#fff;border:1px solid #4b1d99;border-radius:20px;padding:14px;overflow:auto}#kartpencere[open]{display:flex;flex-direction:column;gap:8px}#kartpencere img{width:100%;border-radius:12px}#kartpencere button{min-height:46px;margin:0}
