@@ -21,6 +21,8 @@ Hesabın ve buluttaki verilerin silinsin mi?|Delete your account and cloud data?
 Gizlilik|Privacy|Datenschutz|Confidentialité|Privacidad|الخصوصية
 Eşitlendi.|Synced.|Synchronisiert.|Synchronisé.|Sincronizado.|تمت المزامنة.
 Eşitlenemedi. İnternetini kontrol et.|Sync failed. Check your connection.|Synchronisierung fehlgeschlagen.|Échec de synchronisation.|Error al sincronizar.|فشلت المزامنة.
+Benim sayfasını görmek için giriş yap.|Sign in to see your page.|Melde dich an, um deine Seite zu sehen.|Connecte-toi pour voir ta page.|Inicia sesión para ver tu página.|سجّل الدخول لرؤية صفحتك.
+Hesap servisine ulaşılamadı. İnternetini kontrol et.|Account service unreachable. Check your connection.|Kontodienst nicht erreichbar. Prüfe deine Verbindung.|Service de compte injoignable. Vérifie ta connexion.|No se pudo acceder al servicio de cuentas. Revisa tu conexión.|تعذر الوصول إلى خدمة الحساب. تحقق من الإنترنت.
 İşlem tamamlanamadı.|Something went wrong.|Vorgang fehlgeschlagen.|Échec de l'opération.|No se pudo completar.|تعذر إكمال العملية.`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
 
 let auth,db,kim=null,veriAdi=null,tercih={favAcik:false,sonAcik:false,acikListeler:[]},bekleyen,uygulaniyor=false;
@@ -69,9 +71,12 @@ dg("Çıkış yap",dene(async()=>{await gonder();await auth.signOut();uygulaVeri
 dg("Hesabımı sil",dene(async()=>{if(!confirm(cevir("Hesabın ve buluttaki verilerin silinsin mi?")))return;await kim.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());clearTimeout(bekleyen);const b=db.batch();for(const y of["profiles/"+veriAdi,"usernames/"+veriAdi,"users/"+kim.uid])b.delete(db.doc(y));await b.commit();veriAdi=null;bayrak("sahip",null);bayrak("kirli",null);await kim.delete();d.close()})))}
 ekle_(mesaj,el("a","Gizlilik",{href:"gizlilik.html",target:"_blank",rel:"noopener"}),dg("Kapat",()=>d.close()));document.body.append(d);yenile();d.showModal()}
 
+// Benim sayfası (sade.js) giriş durumunu buradan okur
+const hesapDurumu=window.sonivaHesap={durum:"bekliyor",ac:()=>pencere()};
+const bildir=d=>{hesapDurumu.durum=d;dispatchEvent(new Event("sonivahesap"))};
 const betik=ad=>new Promise((ok,no)=>document.head.append(el("script","",{src:"https://www.gstatic.com/firebasejs/10.12.2/firebase-"+ad+"-compat.js",onload:ok,onerror:no})));
 (async()=>{if(!window.firebase){await betik("app");await Promise.all([betik("auth"),betik("firestore")])}
 firebase.initializeApp(ayar);auth=firebase.auth();db=firebase.firestore();
 $("dilkutu").append(dg("👤 Hesap",pencere,{id:"hesapbtn"}));yenile();
-auth.onAuthStateChanged(u=>yukleHesap(u).then(()=>{if(u&&!veriAdi)pencere()}).catch(()=>durum("Eşitlenemedi. İnternetini kontrol et.")))})().catch(()=>{});
+auth.onAuthStateChanged(u=>(bildir(u?"acik":"kapali"),yukleHesap(u)).then(()=>{if(u&&!veriAdi)pencere()}).catch(()=>durum("Eşitlenemedi. İnternetini kontrol et.")))})().catch(()=>bildir("hata"));
 })();

@@ -20,6 +20,10 @@ for f in git("ls-files", "-co", "--exclude-standard").splitlines():
     p = ROOT / f
     if p.is_file(): found += scan(f, p.read_text(errors="ignore"))
     if re.search(r"(^|/)(\.env|.*serviceaccount.*\.json|.*\.pem)$", f, re.I): found.append(f"{f}: hassas dosya adı")
-if "--history" in sys.argv: found += scan("git geçmişi", git("log", "-p", "--all"))
+if "--history" in sys.argv:
+    # aynı kural geçmişte de dosyaya göre uygulanır: istisna yalnız firebase-config.js için
+    found += scan("git geçmişi", git("log", "-p", "--all", "--", ".", ":(exclude)firebase-config.js"))
+    eski = scan("firebase-config.js", git("log", "-p", "--all", "--", "firebase-config.js"))
+    found += ["git geçmişi / " + x for x in eski]
 for x in found: print("KALDI", x)
 print("== gizli bilgi taraması:", "TEMİZ" if not found else f"{len(found)} bulgu"); sys.exit(1 if found else 0)

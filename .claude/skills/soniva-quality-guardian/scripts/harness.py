@@ -38,7 +38,7 @@ def deezer(path):
     return {"data": [track(i) for i in ids]}
 
 @contextmanager
-def app(viewport=(390, 844), tutorial=False, previews=None, sw="block", device=None):
+def app(viewport=(390, 844), tutorial=False, previews=None, sw="block", device=None, account=None):
     """(page, errors, calls) verir. errors: sayfa hataları, calls: istenen Deezer yolları."""
     previews = previews or {i: synth(bpm=120 if i < 4 else 90, seed=i,
                             freqs=(220, 277.18, 329.63) if i < 4 else (1500, 2100)) for i in range(1, 7)}
@@ -55,6 +55,16 @@ def app(viewport=(390, 844), tutorial=False, previews=None, sw="block", device=N
                          ".json": "application/json", ".png": "image/png"}
                 route.fulfill(body=f.read_bytes(), content_type=types.get(f.suffix, "text/plain"))
             else: route.fulfill(status=404, body="")
+        def config(route):
+            # varsayılan: hesap kapalı. account="out"/"in" ise sahte Firebase ile açık
+            js = "window.SONIVA_FIREBASE=null;"
+            if account:
+                user = "null" if account == "out" else "{uid:'u1'}"
+                js = ("window.SONIVA_FIREBASE={};(()=>{let f,u=" + user + ";window.sahteCikis=()=>f(u=null);"
+                      "const doc=()=>({get:async()=>({exists:true,data:()=>({kullanici:'deneme',fav:[],listeler:[],son:[]})})});"
+                      "const batch=()=>({set(){},delete(){},commit:async()=>{}});"
+                      "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){f=g;setTimeout(()=>g(u),0)}}),firestore:()=>({doc,batch})}})();")
+            route.fulfill(content_type="application/javascript", body=js)
         def api(route):
             u = urlparse(route.request.url); cb = parse_qs(u.query).get("callback", [None])[0]
             if not cb: return route.abort()
@@ -65,6 +75,7 @@ def app(viewport=(390, 844), tutorial=False, previews=None, sw="block", device=N
             route.fulfill(body=previews[i], content_type="audio/wav", headers={"access-control-allow-origin": "*"})
         ctx.route("**/*", lambda r: r.abort())
         ctx.route(SITE + "**", site)
+        ctx.route(SITE + "firebase-config.js*", config)
         ctx.route("https://api.deezer.com/**", api)
         ctx.route("https://p.test/**", preview)
         if not tutorial: ctx.add_init_script("try{localStorage.setItem('tanitildi','1')}catch{}")
