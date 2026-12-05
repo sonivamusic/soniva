@@ -42,7 +42,7 @@ window.tarifCozumle=metin=>{const t=sadelestir(metin),bulunan=K.filter(k=>k[0].t
  const turkce=dil=="Türkçe",al=g=>bulunan.filter(k=>k[3]==g).map(k=>turkce?TR[k[2]]||k[2]:k[2]),tur=al("tur")[0],ruh=al("ruh")[0],is_=al("is")[0],d=turkce?"türkçe":"",n=yil?(turkce?yil+"'ler":yil<"2000"?yil.slice(2)+"s":yil+"s"):"";
  const birles=(...a)=>[...new Set(a.filter(Boolean))].join(" ");let q=[];
  if(bulunan.length||yil||dil){const ana=tur||is_||ruh;
-  q=[birles(d,n,ruh,tur,is_),birles(d,n,ana||(turkce?"pop":"hits")),birles(d,n,is_&&!tur?is_+" "+(turkce?TR.acoustic:"acoustic"):tur||ruh||"pop")];
+  q=[birles(d,n,ruh,tur,is_),birles(d,n,ana||(turkce?"pop":"hits")),is_&&!tur&&bulunan.some(k=>["Sakin","Yağmurlu hava","Uyku"].includes(k[1]))?birles(d,n,is_,turkce?TR.acoustic:"acoustic"):birles(d,n,tur||ruh||is_||"pop")];
   if(dil=="Yabancı")q=q.map(x=>x||"international hits")}
  return{etiketler:[dil,yil&&yil+"'lar",...bulunan.map(k=>k[1])].filter(Boolean),sorgular:[...new Set(q.filter(Boolean))],turkce:turkce}};
 async function olustur(metin,n){const c=tarifCozumle(metin),bu=temizle();durum("Playlist hazırlanıyor…");
