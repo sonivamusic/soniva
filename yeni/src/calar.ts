@@ -2,12 +2,14 @@
 import { useSyncExternalStore } from "react";
 import { Sarki, al, api, bildir, degistir, sade } from "./veri";
 export const ses = new Audio(); ses.volume = al().ses;
-type C = { kuyruk: Sarki[]; i: number; caliyor: boolean; t: number; sure: number; karisik: boolean; tekrar: "yok" | "hepsi" | "bir"; tam: boolean; sirada: boolean };
-let c: C = { kuyruk: [], i: 0, caliyor: false, t: 0, sure: 0, karisik: false, tekrar: "yok", tam: false, sirada: false };
+type C = { kuyruk: Sarki[]; i: number; caliyor: boolean; t: number; sure: number; karisik: boolean; tekrar: "yok" | "hepsi" | "bir"; tam: boolean; sirada: boolean; uyku: number };
+let c: C = { kuyruk: [], i: 0, caliyor: false, t: 0, sure: 0, karisik: false, tekrar: "yok", tam: false, sirada: false, uyku: 0 };
 const dinleyen = new Set<() => void>();
 export const koy = (y: Partial<C>) => { c = { ...c, ...y }; dinleyen.forEach(f => f()); };
 export const useCalar = () => useSyncExternalStore(f => { dinleyen.add(f); return () => { dinleyen.delete(f); }; }, () => c);
 export const simdiki = () => c.kuyruk[c.i];
+let uykuS: any;
+export function uykuKur(dk: number) { clearTimeout(uykuS); koy({ uyku: dk }); if (dk) uykuS = setTimeout(() => { ses.pause(); koy({ uyku: 0, tam: false }); }, dk * 60000); }
 let istek = 0;
 async function yukle() {
   const p = simdiki(); if (!p) return; const n = ++istek; ses.pause(); koy({ t: 0, sure: 0 });

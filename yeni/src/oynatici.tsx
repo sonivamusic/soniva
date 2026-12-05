@@ -4,6 +4,8 @@ import { Sarki, favDegistir, sade, useDurum } from "./veri";
 import { atla, geri, ileri, koy, oynat, ses, sesAyar, siradanCikar, useCalar } from "./calar";
 import { Dalga, Resim, sure } from "./bilesen";
 import { Ikon } from "./ikon";
+import { TamSarki, tamKonum } from "./tamsarki";
+import { uykuKur } from "./calar";
 function Dugmeler({ tam }: { tam?: boolean }) {
   const c = useCalar();
   return <div className="kumanda">
@@ -40,7 +42,7 @@ async function sozGetir(p: Sarki): Promise<Soz> {
 function Sozler({ p }: { p: Sarki }) {
   const c = useCalar(); const [s, setS] = useState<Soz | "bekle" | "hata">("bekle"); const [kayma, setKayma] = useState<number | null>(null); const kutu = useRef<HTMLDivElement>(null);
   useEffect(() => { let iptal = false; setS("bekle"); setKayma(null); sozGetir(p).then(v => !iptal && setS(v), () => !iptal && setS("hata")); return () => { iptal = true; }; }, [p.id]);
-  const z = s && typeof s === "object" ? s.zaman : []; const t = c.t + (kayma ?? 30); let su = -1; while (su + 1 < z.length && z[su + 1].t <= t + 0.2) su++;
+  const z = s && typeof s === "object" ? s.zaman : []; const [, tik] = useState(0); useEffect(() => { const i = setInterval(() => tamKonum.f && tik(x => x + 1), 400); return () => clearInterval(i); }, []); const t = tamKonum.f ? tamKonum.f() : c.t + (kayma ?? 30); let su = -1; while (su + 1 < z.length && z[su + 1].t <= t + 0.2) su++;
   useEffect(() => { const k = kutu.current, e = k?.children[Math.max(su, 0)] as HTMLElement | undefined; if (k && e) k.scrollTo({ top: e.offsetTop - k.clientHeight / 2 + e.offsetHeight / 2, behavior: "smooth" }); }, [su]);
   if (s === "bekle") return <p className="soluk">Sözler yükleniyor…</p>; if (s === "hata") return <p className="soluk">Sözler alınamadı.</p>; if (!s) return <p className="soluk">Bu şarkının sözleri bulunamadı.</p>;
   if (!z.length) return <pre className="sozduz" translate="no">{s.metin}</pre>;
@@ -53,7 +55,7 @@ export function TamEkran() {
   return <dialog ref={r} className="tam" onClose={kapat}><div className="aurora" aria-hidden="true" />
     <header><button className="yuvar" aria-label="Kapat" onClick={kapat}><Ikon a="asagi" /></button><small>30 saniyelik önizleme</small><span /></header>
     <div className="tamgovde"><div className="tamsol"><div className={"kapak" + (c.caliyor ? " canli" : "")}><Resim src={p.album.cover_xl || p.album.cover_medium} ad={p.title} /></div>
-      <div className="tambas"><div translate="no"><h2>{p.title}</h2><a href={"#/sanatci/" + p.artist.id} onClick={kapat}>{p.artist.name}</a></div><Kalp p={p} /></div><Ilerleme /><Dugmeler tam /><Ses /></div>
+      <div className="tambas"><div translate="no"><h2>{p.title}</h2><a href={"#/sanatci/" + p.artist.id} onClick={kapat}>{p.artist.name}</a></div><Kalp p={p} /></div><Ilerleme /><Dugmeler tam /><Ses /><TamSarki p={p} /><div className="dugmeler"><a className="dugme ikincil" href={"#/benzer/" + p.id}>Benzer şarkılar</a><select aria-label="Uyku zamanlayıcısı" value={c.uyku} onChange={e => uykuKur(+e.target.value)}><option value={0}>Uyku: kapalı</option>{[15, 30, 45, 60].map(n => <option key={n} value={n}>Uyku: {n} dk</option>)}</select></div></div>
       <div className="tamsag"><div className="cipler"><button aria-pressed={sekme === "soz"} onClick={() => setSekme("soz")}>Sözler</button><button aria-pressed={sekme === "sira"} onClick={() => setSekme("sira")}>Sıra</button></div>{sekme === "soz" ? <Sozler p={p} /> : <SiraListesi />}</div></div>
   </dialog>;
 }

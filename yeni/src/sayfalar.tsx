@@ -56,7 +56,7 @@ export function AraSayfa({ q }: { q: string }) {
 }
 export function Kesfet() {
   const yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y"), pop = useVeri(() => veri<Sarki>("chart/0/tracks?limit=15"), "k-p");
-  return <><h1>Keşfet</h1><Bolum baslik="Türlere ve ruh haline göre"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
+  return <><h1>Keşfet</h1><div className="dugmeler"><a className="dugme ikincil" href="#/orta">İki şarkının ortası</a></div><Bolum baslik="Türlere ve ruh haline göre"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
     <Bolum baslik="Editörün seçtikleri"><Yukle s={yeni} bos={l => !l.length}>{l => <div className="serit">{l.map(x => <AlbumKart key={x.id} a={x} />)}</div>}</Yukle></Bolum>
     <Bolum baslik="Popüler"><Yukle s={pop}>{l => <Satirlar l={l} numara />}</Yukle></Bolum></>;
 }

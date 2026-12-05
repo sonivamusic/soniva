@@ -43,6 +43,7 @@ function SarkiMenu({ p, kapat, ek }: { p: Sarki; kapat: () => void; ek?: ReactNo
   const d = useDurum(); const [yeni, setYeni] = useState(false);
   if (yeni) return <YeniListe ekle={[p]} kapat={kapat} />;
   return <Pencere baslik={p.title} kapat={kapat}><div className="menu">
+    <a href={"#/benzer/" + p.id} onClick={kapat}>Benzer şarkıları bul</a>
     <button onClick={() => { sirayaEkle(p); kapat(); }}>Sıraya ekle</button>
     <a href={"#/sanatci/" + p.artist.id} onClick={kapat}>Sanatçıya git</a>
     {!!p.album?.id && <a href={"#/album/" + p.album.id} onClick={kapat}>Albüme git</a>}
@@ -52,11 +53,12 @@ function SarkiMenu({ p, kapat, ek }: { p: Sarki; kapat: () => void; ek?: ReactNo
     <button onClick={() => setYeni(true)}>＋ Yeni playlist</button>
   </div></Pencere>;
 }
-export function Satirlar({ l, numara, ek }: { l: Sarki[]; numara?: boolean; ek?: (p: Sarki, i: number) => ReactNode }) {
+export function Satirlar({ l, numara, ek, alt }: { l: Sarki[]; numara?: boolean; ek?: (p: Sarki, i: number) => ReactNode; alt?: (p: Sarki, i: number) => string }) {
   const d = useDurum(), c = useCalar(); const [menu, setMenu] = useState<number | null>(null); const su = c.kuyruk[c.i]?.id;
   return <ol className="satirlar">{l.map((p, i) => { const fav = d.fav.sarki.some(x => x.id === p.id); return <li key={p.id + "-" + i} className={su === p.id ? "etkin" : ""}>
-    <button className="satiric" onClick={() => cal(l, i)} aria-label={p.title + " çal"}>{numara ? <span className="sirano">{i + 1}</span> : <span className="kucuk"><Resim src={p.album?.cover_small || p.album?.cover_medium} ad={p.title} /></span>}<span className="metin" translate="no"><b>{p.title}</b><small>{p.artist.name}</small></span>{su === p.id && c.caliyor && <Dalga />}</button>
+    <button className="satiric" onClick={() => cal(l, i)} aria-label={p.title + " çal"}>{numara ? <span className="sirano">{i + 1}</span> : <span className="kucuk"><Resim src={p.album?.cover_small || p.album?.cover_medium} ad={p.title} /></span>}<span className="metin" translate="no"><b>{p.title}</b><small>{p.artist.name}{alt ? " · " + alt(p, i) : ""}</small></span>{su === p.id && c.caliyor && <Dalga />}</button>
     <button className={"yuvar" + (fav ? " secili" : "")} aria-label="Favori" aria-pressed={fav} onClick={() => favDegistir("sarki", sade(p))}><Ikon a="kalp" dolu={fav} /></button>
+    <a className="benzerd" href={"#/benzer/" + p.id}>Benzer</a>
     <button className="yuvar" aria-label="Diğer" onClick={() => setMenu(i)}><Ikon a="nokta" /></button>
     {menu === i && <SarkiMenu p={p} kapat={() => setMenu(null)} ek={ek?.(p, i)} />}
   </li>; })}</ol>;

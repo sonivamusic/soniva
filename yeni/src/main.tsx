@@ -6,12 +6,13 @@ import { AltCalar, SiraListesi, TamEkran } from "./oynatici";
 import { Bos } from "./bilesen";
 import { Ikon, Logo } from "./ikon";
 import * as S from "./sayfalar";
+import { BenzerSayfa, Orta } from "./benzer";
 import { Avatar, HesapPenceresi, Kilit, KullaniciSayfa, Profil, hesapBaslat, hesapPenceresi, useHesap } from "./hesap";
 const MENU = [["", "ev", "Ana Sayfa"], ["ara", "ara", "Ara"], ["kesfet", "kesif", "Keşfet"], ["listelerim", "liste", "Playlist"], ["favoriler", "kalp", "Favoriler"], ["gecmis", "saat", "Geçmiş"]];
 const oku = () => location.hash.replace(/^#\/?/, "").split("/").map(x => { try { return decodeURIComponent(x); } catch { return x; } });
 function Sayfa({ y }: { y: string[] }) {
   const [a, b = ""] = y, sayi = /^\d+$/.test(b);
-  if (!a) return <S.Ana />; if (a === "ara") return <S.AraSayfa q={b} />; if (a === "kesfet") return <S.Kesfet />; if (a === "tur" && b) return <S.Tur q={b} />;
+  if (!a) return <S.Ana />; if (a === "ara") return <S.AraSayfa q={b} />; if (a === "kesfet") return <S.Kesfet />; if (a === "benzer" && sayi) return <BenzerSayfa id={b} />; if (a === "orta") return <Orta />; if (a === "tur" && b) return <S.Tur q={b} />;
   if (a === "sanatci" && sayi) return <S.SanatciSayfa id={b} />; if (a === "album" && sayi) return <S.AlbumSayfa id={b} />; if (a === "liste" && sayi) return <S.ListeSayfa id={b} />;
   if (a === "listelerim") return <S.Listelerim />; if (a === "benim-liste") return <S.BenimListe id={b} />; if (a === "favoriler") return <S.Favoriler t={b || "sarki"} />;
   if (a === "gecmis") return <S.Gecmis />; if (a === "ayarlar") return <Kilit metin="Ayarları görmek için giriş yap."><S.Ayarlar /></Kilit>; if (a === "profil") return <Profil />; if (a === "u") return <KullaniciSayfa ad={b} />; if (a === "premium") return <S.Premium />;
