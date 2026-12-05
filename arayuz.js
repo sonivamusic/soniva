@@ -11,7 +11,7 @@ const ikon=d=>{const s=document.createElementNS(NS,"svg"),y=document.createEleme
 const I={ev:"M3 11.5 12 4l9 7.5M6 10v10h4v-6h4v6h4V10",pusula:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm3.5 5.5-2 5-5 2 2-5z",kulaklik:"M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zm16 0h-3v6h2a1 1 0 0 0 1-1z",kitap:"M5 4v16M10 4v16M14 5l5 15",cark:"M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",kisi:"M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"};
 const git_=y=>{sekmeSec(y);scrollTo({top:0})};
 const ogeler=[["Ana Sayfa",I.ev,"ara",()=>git_("ara")],["Keşfet",I.pusula,"kesfet",()=>git_("kesfet")],["Playlist",I.kulaklik,"pl",()=>git_("pl")],
-["Kitaplığım",I.kitap,"kitap",()=>{git_("pl");listelerim()}],["Ayarlar",I.cark,"ayar",()=>{git_("ara");$("ayar").hidden=false;$("ayar").scrollIntoView({block:"center"})}]];
+["Ayarlar",I.cark,"ayar",()=>{git_("ara");$("ayar").hidden=false;$("ayar").scrollIntoView({block:"center"})}]];
 const yan=el("aside","",{id:"yan"}),marka=el("div","",{className:"marka",translate:false});marka.append(el("span","♫"),el("b","SONİVA"));
 const menu=el("nav");const dugmeler=ogeler.map(([ad,d,anahtar,f])=>{const b=dg("",()=>{f();isaretle(anahtar)});b.dataset.y=anahtar;b.append(ikon(d),el("span",ad));return b});menu.append(...dugmeler);
 const isaretle=a=>dugmeler.forEach(b=>b.setAttribute("aria-current",b.dataset.y==a?"page":"false"));

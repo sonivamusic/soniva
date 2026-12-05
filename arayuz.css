@@ -118,3 +118,5 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 #sarkimenu>a{border:1px solid #3b2275;color:inherit}#sarkimenu>[aria-pressed=true]{background:#6a35ff}.menuayrinti{text-align:center;color:#aaa5c8}
 .oyun.oyunmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.oyun.oyunmenu>*{grid-column:1/-1;margin:0}.oyun.oyunmenu>button:not(.ana){grid-column:auto;white-space:normal}
 .oyun.oyunmenu>button.genis{grid-column:1/-1}.oyun p{margin:2px 0}
+/* bilgisayarda gezinme yalnızca sol menüde: alttaki sekmeler tekrar olmasın */
+@media(min-width:1000px){#alt #sekmeler{display:none}#alt:has(>#calar[hidden]){border:0;background:none;padding:0}}
