@@ -30,10 +30,11 @@ with app() as (p, err, calls):
         p.locator("#izgara .plust button", has_text=ad).click()
         href = p.locator("#izgara .aktar a").get_attribute("href")
         r.check(f"aktarım: {ad}", href.endswith(yol) and l[0]["l"][0]["title"] in p.input_value("#izgara .aktar textarea"), href)
-    p.select_option("#dil", "en"); p.wait_for_timeout(150)
+    r.check("üstte tema ve dil seçimi yok", not p.locator("#dil").is_visible() and not p.locator("#dilkutu select:visible").count())
+    p.select_option("#dil", "en", force=True); p.wait_for_timeout(150)
     r.check("YouTube Music metinleri çevriliyor", "choose YouTube Music" in p.inner_text("#izgara .aktar") and p.locator("button", has_text="Export to YouTube Music").count() == 1)
     p.set_viewport_size({"width": 360, "height": 740}); r.check("aktarım paneli mobilde taşmıyor", overflow(p) <= 1)
-    p.screenshot(path="/tmp/aktar.png"); p.select_option("#dil", "tr"); p.set_viewport_size({"width": 390, "height": 844})
+    p.screenshot(path="/tmp/aktar.png"); p.select_option("#dil", "tr", force=True); p.set_viewport_size({"width": 390, "height": 844})
     p.click("#profil")
     p.locator("#benimsayfa summary", has_text="Diğer").click()
     with p.expect_download() as dl: p.locator("#benimsayfa button", has_text="Yedekle").click()
@@ -44,7 +45,7 @@ with app() as (p, err, calls):
     r.check("paylaşım linki açılıyor", "Paylaşılan" in p.inner_text("#durum"))
     r.check("paylaşılan liste kendiliğinden kaydedilmiyor", p.evaluate(LS, "listeler") == l)
     for d in ["en", "de", "fr", "es", "ar", "tr"]:
-        p.select_option("#dil", d); p.wait_for_timeout(150)
+        p.select_option("#dil", d, force=True); p.wait_for_timeout(150)
         r.check(f"dil {d}: görünüm taşmıyor", overflow(p) <= 1, str(overflow(p)))
     missing = p.evaluate("""()=>{const all=new Set(DILLER.flatMap(d=>Object.keys(SOZ[d])));
       return [...all].flatMap(k=>DILLER.filter(d=>!SOZ[d][k]).map(d=>d+':'+k))}""")
@@ -73,7 +74,7 @@ with app(viewport=(1440, 900)) as (p, err, calls):
     p.locator("#yan nav button", has_text="Ana Sayfa").click(); r.check("ayarlar sayfası kapanıyor", not p.locator("#ayarsayfa").is_visible()); p.click("#profil"); p.click("#ayarac"); r.check("Benim sayfasından ayarlar", p.locator("#ayarsayfa").is_visible()); p.locator("#yan nav button", has_text="Ayarlar").click()
     p.click("#acikkoyu"); a = p.evaluate("document.documentElement.dataset.tema"); p.click("#acikkoyu")
     r.check("açık/koyu düğmesi", a == "acik" and p.evaluate("tema.value") == "mor")
-    p.select_option("#dil", "ar"); p.wait_for_timeout(200); r.check("Arapça yan menü taşmıyor", overflow(p) <= 1 and p.locator("#yan").bounding_box()["x"] > 700); p.select_option("#dil", "tr")
+    p.select_option("#dil", "ar", force=True); p.wait_for_timeout(200); r.check("Arapça yan menü taşmıyor", overflow(p) <= 1 and p.locator("#yan").bounding_box()["x"] > 700); p.select_option("#dil", "tr", force=True)
     p.click("#profil"); r.check("profil düğmesi Benim sayfasını açıyor", p.locator("#benimsayfa #benozet").is_visible() and not p.locator("#kesfet").is_visible())
     p.locator("#yan nav button", has_text="Keşfet").click(); r.check("Keşfet'te Benim yok", p.locator("#kesfet").is_visible() and not p.locator("#benozet").is_visible() and p.locator("#kesfet #benozet").count() == 0); r.check("sayfa hatası yok (menü)", not err, str(err[:2]))
 with app(viewport=(390, 844)) as (p, err, calls):

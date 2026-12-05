@@ -61,7 +61,7 @@ with app(previews=prev) as (p, err, calls):
     state["fail"] = True; p.evaluate("sekmeSec('ara');ara('yepyeni')"); p.wait_for_selector(".hatakutu")
     state["fail"] = False; b("Tekrar dene").click(); p.wait_for_function("!document.querySelector('.hatakutu')&&document.querySelectorAll('#izgara .k').length>0")
     r.check("hata ekranı ve tekrar dene", True)
-    p.select_option("#dil", "en"); p.evaluate("sekmeSec('kesfet');oyunMenu()"); p.wait_for_timeout(200)
+    p.select_option("#dil", "en", force=True); p.evaluate("sekmeSec('kesfet');oyunMenu()"); p.wait_for_timeout(200)
     r.check("İngilizce", "Daily challenge" in p.inner_text(".oyun"))
     p.set_viewport_size({"width": 360, "height": 740}); r.check("mobilde taşma yok", p.evaluate("document.documentElement.scrollWidth-innerWidth") <= 1)
     r.check("sayfa hatası yok", not err, "; ".join(err[:3]))

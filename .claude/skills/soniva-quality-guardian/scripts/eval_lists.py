@@ -36,7 +36,7 @@ with app() as (p, err, calls):
     r.check("liste içinden ad değiştirme", p.inner_text(".listebas h2") == "Yeni Ad")
     p.locator(".listearac summary").click(); p.once("dialog", lambda d: d.accept()); b("Listeyi sil").click()
     r.check("liste içinden silme", p.evaluate("listeler.length") == 1)
-    p.select_option("#dil", "en"); p.evaluate("listeAc(listeler[0])"); p.wait_for_timeout(200); s = p.inner_text(".listearac") + p.inner_text(".listebas")
+    p.select_option("#dil", "en", force=True); p.evaluate("listeAc(listeler[0])"); p.wait_for_timeout(200); s = p.inner_text(".listearac") + p.inner_text(".listebas")
     r.check("İngilizce", "Add songs" in s and "3 songs" in s, s)
     r.check("sayfa hatası yok", not err, "; ".join(err[:3]))
 r.done()

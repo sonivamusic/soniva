@@ -134,8 +134,23 @@ html:not([data-tema=acik]) :is(#yan,#alt){background:#07050d;border-color:#1d143
 html:not([data-tema=acik]) :is(.menu select,.menu [aria-pressed=true],#dalga i){box-shadow:none}
 html:not([data-tema=acik]) #f input{background:transparent!important;border-color:transparent}
 html:not([data-tema=acik]) #f>*:not(button,span){background-color:transparent}
-/* telefonda hesap düğmesi sığsın */
-#hesapbtn{white-space:nowrap}
-@media(max-width:480px){#dilkutu:has(#hesapbtn){font-size:0}#dilkutu:has(#hesapbtn)>span{display:none}#dilkutu:has(#hesapbtn) select{max-width:30vw}#dilkutu:has(#hesapbtn) select{min-width:0}#hesapbtn{font-size:13px;flex:none;min-height:44px;padding:0 10px;margin:0}}
-@media(max-width:340px){#dilkutu:has(#hesapbtn){gap:3px}#dilkutu:has(#hesapbtn) select{max-width:27vw}}
+/* tema ve dil yalnızca Ayarlar sayfasında: üstte profil ve hesap düğmesi kalır (seçiciler kodda kullanıldığı için DOM'da durur) */
+#dilkutu{font-size:0}#dilkutu>:not(#profil,#hesapbtn){display:none!important}#hesapbtn{white-space:nowrap;font-size:13px;min-height:44px;margin:0}
 #benimsayfa>[hidden],.girkilit [hidden]{display:none!important}.girkilit button,.girkilit a{margin:4px 10px 0 0;min-height:44px;display:inline-flex;align-items:center}
+/* tam ekran oynatıcı */
+#tamcalar .kapat{align-self:flex-start;width:auto;flex:0 0 auto;padding:6px 18px;border-radius:99px;font-size:14px}
+#tamcalar>img{width:min(240px,56vw,28dvh)}#tamcalar>*{flex-shrink:0}#tamcalar h2{font-size:22px}
+#tamcalar .tamkontrol{align-items:center;gap:12px}#tamcalar .tamkontrol button{width:52px;height:52px;padding:0;display:grid;place-items:center}#tamcalar .tamkontrol .buyukdugme{width:68px;height:68px;background:#6b34ff}
+#tamcalar .tamkontrol svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#tamcalar .tamkontrol svg.dolu{fill:currentColor}
+#tamcalar .tamkontrol button[aria-pressed=true]{background:#4b1d99;border-color:#a06bff}
+#canlisoz{display:flex;flex-direction:column;gap:6px}
+.cakis{position:relative;height:190px;overflow:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent)}
+.cakis>.ksatir{display:block;width:100%;margin:0;padding:8px;min-height:44px;background:none!important;border:0;font-size:17px;opacity:.45;transform:scale(.94);transition:opacity .35s,transform .35s}
+.cakis>.ksatir.gecti{opacity:.22}.cakis>.ksatir.simdi{opacity:1;transform:scale(1.08);font-weight:700;font-size:20px}
+.cakis>pre{white-space:pre-wrap;font:inherit;margin:0;padding:30px 0}
+#tamcalar.ritimli .ksatir.simdi{animation:vurus var(--vurus) ease-out infinite}#tamcalar.duruyor .ksatir.simdi{animation-play-state:paused}
+@keyframes vurus{0%{text-shadow:0 0 18px #b98aff;filter:brightness(1.35)}60%,100%{text-shadow:0 0 4px #7b3cff;filter:none}}
+@media(prefers-reduced-motion:reduce){#tamcalar .ksatir{animation:none!important;transition:none}}
+#tamcalar input[type=range]{margin:0}
+#tamcalar .ikili{display:flex;gap:10px}#tamcalar .ikili button{flex:1;margin:0;min-height:44px}
+#tamcalar>img{width:min(220px,52vw,25dvh)}.cakis{height:max(130px,20dvh)}

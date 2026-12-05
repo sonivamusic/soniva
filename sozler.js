@@ -5,6 +5,9 @@ Bu şarkının sözleri bulunamadı.|No lyrics found for this song.|Kein Songtex
 Bu şarkı enstrümantal, sözü yok.|This track is instrumental.|Instrumental, kein Text.|Morceau instrumental.|Es instrumental.|مقطوعة موسيقية بلا كلمات.
 Sözler alınamadı.|Couldn't load the lyrics.|Songtext konnte nicht geladen werden.|Impossible de charger les paroles.|No se pudo cargar la letra.|تعذر تحميل الكلمات.
 Kaynak: LRCLIB (topluluk veritabanı). Sözlerin hakları sahiplerine aittir; hata içerebilir.|Source: LRCLIB (community database). Lyrics belong to their owners and may contain errors.|Quelle: LRCLIB (Community). Rechte bei den Inhabern; Fehler möglich.|Source : LRCLIB (communauté). Droits aux ayants droit ; erreurs possibles.|Fuente: LRCLIB (comunidad). Derechos de sus autores; puede haber errores.|المصدر: LRCLIB (قاعدة مجتمعية). الحقوق لأصحابها وقد تحتوي أخطاء.
+Sözler tahmini yerden akıyor. Kayıyorsa duyduğun satıra dokun.|Position is estimated. If it drifts, tap the line you hear.|Position geschätzt. Tippe auf die gehörte Zeile.|Position estimée. Touche la ligne que tu entends.|Posición estimada. Toca la línea que oyes.|الموضع تقديري. المس السطر الذي تسمعه.
+Eşlendi. Kayarsa başka bir satıra dokun.|Aligned. Tap another line if it drifts.|Abgeglichen. Bei Abweichung andere Zeile antippen.|Aligné. Touche une autre ligne si besoin.|Alineado. Toca otra línea si se desvía.|تمت المزامنة. المس سطرًا آخر إن انزاح.
+Bu şarkıda zamanlı söz yok; sözler akmıyor.|No timed lyrics for this song.|Keine zeitlich markierten Zeilen.|Pas de paroles synchronisées.|No hay letra sincronizada.|لا كلمات موقّتة لهذه الأغنية.
 A− / A+|A− / A+|A− / A+|A− / A+|A− / A+|A− / A+
 Yazıyı küçült|Smaller text|Kleinere Schrift|Texte plus petit|Texto más pequeño|تصغير الخط
 Yazıyı büyüt|Larger text|Größere Schrift|Texte plus grand|Texto más grande|تكبير الخط`);
@@ -24,6 +27,24 @@ function karaoke(p,satirlar,govde,d){const ses=$("ses");let kayma=null,son=-1;
  const l=satirlar.map(x=>{const b=dg(x.s,()=>{if(window.calanSarki?.id!==p.id||ses.paused){kuyruk=[];cal(p);bilgi.textContent="Şarkı başlayınca duyduğun satıra tekrar dokun.";return}kayma=x.t-ses.currentTime;bilgi.textContent="Hizalandı. Kayarsa başka bir satıra dokun.";ciz_();yenile()},{translate:false,dir:"auto",className:"ksatir"});return b});
  function ciz_(){if(kayma===null||window.calanSarki?.id!==p.id)return;const t=ses.currentTime+kayma;let i=-1;while(i+1<satirlar.length&&satirlar[i+1].t<=t+.25)i++;if(i===son)return;l[son]?.classList.remove("simdi");son=i;if(l[i]){l[i].classList.add("simdi");l[i].scrollIntoView({block:"center",behavior:"smooth"})}}
  ses.addEventListener("timeupdate",ciz_);d.addEventListener("close",()=>ses.removeEventListener("timeupdate",ciz_));govde.replaceChildren(bilgi,...l)}
+// Tam ekran oynatıcıdaki akan sözler. Önizlemenin şarkıdaki yeri bilinmediği için başlangıç tahminidir.
+const TAHMIN=30,kaymalar=new Map();
+function canliSoz(d){const ses=$("ses"),kutu_=el("div","",{id:"canlisoz"}),bilgi=el("small","",{className:"kbilgi"}),akis=el("div","",{className:"cakis"});kutu_.append(akis,bilgi);d.append(kutu_);
+ let id=null,satirlar=[],l=[],son=-2;
+ function ilerle(){const p=window.calanSarki;if(!p)return;if(p.id!==id){yukle_(p);return}if(!l.length)return;
+  const t=ses.currentTime+(kaymalar.get(id)??TAHMIN);let i=-1;while(i+1<satirlar.length&&satirlar[i+1].t<=t+.2)i++;if(i===son)return;son=i;
+  l.forEach((b,j)=>{b.classList.toggle("simdi",j===i);b.classList.toggle("gecti",j<i)});const h=l[Math.max(i,0)];akis.scrollTo({top:h.offsetTop-(akis.clientHeight-h.offsetHeight)/2,behavior:"smooth"})}
+ async function yukle_(p){id=p.id;satirlar=[];l=[];son=-2;bilgi.textContent="";akis.replaceChildren(el("p","Sözler yükleniyor…"));d.style.removeProperty("--vurus");yenile();
+  // ritim: önizlemeden ölçülen tempo; ölçülemezse sözler nabız atmaz
+  if(typeof ozellik=="function")ozellik(p).then(a=>{if(id===p.id&&a?.bpm)d.style.setProperty("--vurus",(60/a.bpm).toFixed(3)+"s");d.classList.toggle("ritimli",id===p.id&&!!a?.bpm)}).catch(()=>{});
+  d.classList.remove("ritimli");
+  try{const s=await getir(p);if(id!==p.id||!d.isConnected)return;
+   if(!s)akis.replaceChildren(el("p","Bu şarkının sözleri bulunamadı."));else if(s.enstrumantal)akis.replaceChildren(el("p","Bu şarkı enstrümantal, sözü yok."));
+   else if(!s.zamanli.length){akis.replaceChildren(el("pre",s.metin,{translate:false,dir:"auto"}));bilgi.textContent="Bu şarkıda zamanlı söz yok; sözler akmıyor."}
+   else{satirlar=s.zamanli;l=satirlar.map(x=>dg(x.s,()=>{kaymalar.set(id,x.t-ses.currentTime);bilgi.textContent="Eşlendi. Kayarsa başka bir satıra dokun.";son=-2;ilerle();yenile()},{translate:false,dir:"auto",className:"ksatir"}));
+    akis.replaceChildren(...l);bilgi.textContent=kaymalar.has(id)?"Eşlendi. Kayarsa başka bir satıra dokun.":"Sözler tahmini yerden akıyor. Kayıyorsa duyduğun satıra dokun.";ilerle()}}
+  catch{if(id===p.id)akis.replaceChildren(el("p","Sözler alınamadı."),dg("↻ Tekrar dene",()=>yukle_(p)))}yenile()}
+ const sayac=setInterval(ilerle,150);d.addEventListener("close",()=>clearInterval(sayac));ilerle()}
 let boy=17;
 window.sozAc=p=>{const d=el("dialog","",{id:"sozpencere"}),yeniGovde=()=>{const g=el("div","",{className:"sozgovde"});g.style.fontSize=boy+"px";return g};let govde=el("div","",{className:"sozgovde"});const ust=el("div","",{className:"sozust"}),yazi=el("div");
  yazi.append(el("h2",p.title,{translate:false}),el("small",p.artist.name,{translate:false}));ust.append(yazi,dg("Kapat",()=>d.close()));
@@ -37,5 +58,5 @@ window.sozAc=p=>{const d=el("dialog","",{id:"sozpencere"}),yeniGovde=()=>{const 
   catch{if(d.isConnected)govde.replaceChildren(el("p","Sözler alınamadı."),dg("↻ Tekrar dene",yukle_))}yenile()};
  yenile();yukle_()};
 // tam ekran oynatıcıya da Sözler düğmesi
-new MutationObserver(()=>{const d=$("tamcalar");if(d&&!d.querySelector(".sozdugme")){const b=dg("Sözler",()=>{const p=window.calanSarki;d.close();sozAc(p)},{className:"sozdugme"});d.querySelector(".tamkontrol").after(b);yenile()}}).observe(document.body,{childList:true});
+new MutationObserver(()=>{const d=$("tamcalar");if(d&&!d.querySelector(".sozdugme")){const b=dg("Sözler",()=>{const p=window.calanSarki;d.close();sozAc(p)},{className:"sozdugme"});d.querySelector(".ikili").prepend(b);canliSoz(d);yenile()}}).observe(document.body,{childList:true});
 })();

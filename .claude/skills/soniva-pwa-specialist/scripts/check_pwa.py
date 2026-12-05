@@ -20,7 +20,7 @@ for cihaz, d in cihazlar.items():
         p.click("#s-pl"); p.evaluate("plGoster('Deneme',[1,2,3,4].map(i=>({id:i,title:'Ş'+i,preview:'',artist:{id:i,name:'A'+i},album:{id:i}})))"); p.wait_for_timeout(200)
         tasma = p.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth")
         kucuk = p.evaluate("[...document.querySelectorAll('.plust button,#sekmeler button')].filter(b=>b.offsetParent&&b.getBoundingClientRect().height<44).length")
-        yazi = p.evaluate("parseFloat(getComputedStyle(document.querySelector('#dil')).fontSize)")
+        yazi = p.evaluate("sekmeSec('ayar'),parseFloat(getComputedStyle(document.querySelector('#ayardil')).fontSize)")
         r.check(f"{cihaz}: taşma yok, düğmeler en az 44px, seçim yazısı 16px", tasma <= 1 and kucuk == 0 and yazi >= 16 and not err, f"{tasma} {kucuk} {yazi} {err[:2]}")
         if len(sys.argv) > 1: p.screenshot(path=f"{sys.argv[1]}/{cihaz.replace(' ', '_')}.png")
 sw = (ROOT / "sw.js").read_text()

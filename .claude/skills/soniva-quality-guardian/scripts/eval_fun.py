@@ -68,7 +68,7 @@ with app(previews=prev) as (p, err, calls):
     c = play(); r.check("iki oyuncu aynı soruları aynı sırayla görüyor", a == c); r.check("sonuç karşılaştırması ve geri gönderme", "Berabere" in p.inner_text("#izgara") and "Sonucu arkadaşına gönder" in p.inner_text("#izgara"))
     for bad in ["abc", base64.urlsafe_b64encode(b'{"i":[1,2,3,4],"s":99}').decode().rstrip("=")]:
         p.evaluate("h=>location.hash=h", "yaris=" + bad); p.wait_for_timeout(200); r.check("bozuk link reddediliyor", "Geçersiz" in p.inner_text("#durum"))
-    p.select_option("#dil", "en"); p.evaluate("oyunMenu()"); p.wait_for_timeout(200); r.check("İngilizce", "Challenge a friend" in p.inner_text(".oyun"))
+    p.select_option("#dil", "en", force=True); p.evaluate("oyunMenu()"); p.wait_for_timeout(200); r.check("İngilizce", "Challenge a friend" in p.inner_text(".oyun"))
     p.set_viewport_size({"width": 360, "height": 740}); r.check("mobilde taşma yok", p.evaluate("document.documentElement.scrollWidth-innerWidth") <= 1)
     r.check("sayfa hatası yok", not err, "; ".join(err[:3]))
 r.done()

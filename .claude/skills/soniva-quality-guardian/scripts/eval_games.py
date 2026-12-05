@@ -42,7 +42,7 @@ with app(previews=prev) as (p, err, calls):
     r.check("favori yetersizse uyarı", "en az 4" in p.inner_text("#durum"))
     p.evaluate("oyunMenu()"); p.select_option("#oyuntur", "pop"); p.check("#sureli"); p.locator(".oyun button", has_text="Şarkıyı").click(); p.wait_for_selector(".oyun .sik")
     answer(p); p.wait_for_timeout(1100); r.check("süreli modda kendiliğinden sonraki soru", p.locator(".oyun .dogru").count() == 0 and "1 / 1" in p.inner_text("#izgara"))
-    p.select_option("#dil", "en"); p.evaluate("oyunMenu()"); p.wait_for_timeout(200); t = p.inner_text(".oyun")
+    p.select_option("#dil", "en", force=True); p.evaluate("oyunMenu()"); p.wait_for_timeout(200); t = p.inner_text(".oyun")
     r.check("oyun menüsü İngilizce", "Three lives" in t and "Guess the cover" in t and "Turkish rap" in p.locator("#oyuntur").text_content(), t[:200])
     p.set_viewport_size({"width": 360, "height": 740}); r.check("mobilde taşma yok", p.evaluate("document.documentElement.scrollWidth-innerWidth") <= 1)
     if len(sys.argv) > 1: p.screenshot(path=sys.argv[1])

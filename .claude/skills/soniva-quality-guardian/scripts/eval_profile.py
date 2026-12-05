@@ -25,7 +25,7 @@ with app() as (p, err, calls):
     r.check("en çok dinlenenler gerçek sayımdan", p.locator(".encok button").count() == 2 and "×4" in p.inner_text(".encok") and "Son 7 günde 1 farklı şarkı" in p.inner_text("#benozet"))
     p.set_viewport_size({"width": 360, "height": 740}); r.check("mobilde taşma yok", p.evaluate("document.documentElement.scrollWidth-innerWidth") <= 1)
     if len(sys.argv) > 1: p.set_viewport_size({"width": 390, "height": 844}); p.locator("#benozet").evaluate("e=>e.closest('.bolumkutu').scrollIntoView()"); p.wait_for_timeout(900); p.screenshot(path=sys.argv[1])
-    p.select_option("#dil", "en"); p.wait_for_timeout(200); s = p.inner_text("#benozet")
+    p.select_option("#dil", "en", force=True); p.wait_for_timeout(200); s = p.inner_text("#benozet")
     r.check("İngilizce", "Your artists" in s and "Favourites" in s and "Best points: 900" in s, s)
     p.locator("#benozet .satir button").first.click(); p.wait_for_timeout(500)
     r.check("sanatçıya dokununca arama", p.input_value("#q").startswith("Sanatçı") and p.locator("#arasayfa").is_visible())
