@@ -26,7 +26,7 @@ Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıl
 | `eglence.js` | İki şarkının ortası, benzerlik ayarı, paylaşım kartı, linkle arkadaş yarışı |
 | `sade.js` | ⋯ şarkı menüsü (alttan pencere), "Diğer" grupları, iki sütunlu oyun menüsü |
 | `ayarlar.js` | Ayarlar sayfası: tema, dil, benzerlik, gizlilik ve veriler, yedek, yardım |
-| `firebase-config.js` | `window.SONIVA_FIREBASE`; `null` iken hesap düğmesi gizli |
+| `firebase-config.js` | `window.SONIVA_FIREBASE` (proje soniva-a34a4); `null` iken hesap düğmesi gizli |
 | `firestore.rules` | Firebase konsoluna elle yapıştırılan güvenlik kuralları |
 | `gizlilik.html` | Gizlilik bilgisi |
 | `manifest.json`, `sw.js`, `icon-*.png`, `logo.png` | Ana ekrana ekleme ve görseller |
@@ -56,7 +56,7 @@ Derleme adımı ve paket bağımlılığı yok.
 - **Ara:** şarkı/sanatçı arama, otomatik öneri, sesli arama, sanatçı sayfası, tarza göre sanatçılar, benzer şarkı analizi (durdurma, kalan süre, 👍/👎).
 - **Keşfet:** günün şarkısı, popüler, yeni çıkanlar, kaydırarak keşfet, ruh hali ve tarz seçimi, oyunlar.
 - **Benim (profil düğmesi):** sana özel, favoriler, son dinlenenler, müzik profili, yedekle/yükle.
-- **Playlist:** otomatik liste oluşturma, birden fazla liste, sıralama, kapak, paylaşım linki (`#liste=`), Spotify ve YouTube Music aktarımı (resmi API; YouTube Client ID girildi (Google Cloud projesi soniva-516807, test modu), Spotify Client ID girildi (geliştirme modu); gerçek aktarım henüz denenmedi).
+- **Playlist:** otomatik liste oluşturma, birden fazla liste, sıralama, kapak, paylaşım linki (`#liste=`), Spotify ve YouTube Music aktarımı (resmi API; YouTube Client ID girildi (Google Cloud projesi soniva-516807, test modu), Spotify Client ID girildi (geliştirme modu); Spotify gerçek aktarımı denendi ve çalıştı, YouTube henüz denenmedi).
 - Alt oynatıcı (karıştır, tekrar, uyku zamanlayıcısı), 6 dil, temalar, tanıtım ekranı.
 
 ## Çalıştırma ve test
@@ -69,8 +69,8 @@ Derleme adımı ve paket bağımlılığı yok.
 
 ## Durum (5 Aralık 2026)
 
-- Kapsamlı geliştirme turu yapıldı; eksikler: Firebase projesi, gerçek yapay zekâ için güvenli arka uç. Firestore kuralları güncellendi, konsola yeniden yapıştırılmalı (emülatörde denenmedi).
+- Kapsamlı geliştirme turu yapıldı; eksik: gerçek yapay zekâ için güvenli arka uç.
 
 - Özellikler yalnızca sahte verilerle denendi. Gerçek Deezer yanıtları, önizleme indirme (CORS), gerçek telefon ve öneri isabeti geliştirme sırasında doğrulanmadı.
-- Hesap özelliği kapalı: Firebase projesi henüz kurulmadı. Gerçek Firebase, Google girişi ve kurallar denenmedi.
+- Hesap açık: Firebase (soniva-a34a4, ücretsiz Spark), Google girişi etkin, Firestore eur3, `firestore.rules` yayınlandı (emülatörde denenmedi). Gerçek giriş ve eşitleme henüz denenmedi.
 - Fikir: `index.html` içindeki üst üste eklenen blokları modüllere ayırıp sadeleştirmek.

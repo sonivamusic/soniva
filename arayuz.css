@@ -134,3 +134,7 @@ html:not([data-tema=acik]) :is(#yan,#alt){background:#07050d;border-color:#1d143
 html:not([data-tema=acik]) :is(.menu select,.menu [aria-pressed=true],#dalga i){box-shadow:none}
 html:not([data-tema=acik]) #f input{background:transparent!important;border-color:transparent}
 html:not([data-tema=acik]) #f>*:not(button,span){background-color:transparent}
+/* telefonda hesap düğmesi sığsın */
+#hesapbtn{white-space:nowrap}
+@media(max-width:480px){#dilkutu:has(#hesapbtn){font-size:0}#dilkutu:has(#hesapbtn)>span{display:none}#dilkutu:has(#hesapbtn) select{max-width:30vw}#dilkutu:has(#hesapbtn) select{min-width:0}#hesapbtn{font-size:13px;flex:none;min-height:44px;padding:0 10px;margin:0}}
+@media(max-width:340px){#dilkutu:has(#hesapbtn){gap:3px}#dilkutu:has(#hesapbtn) select{max-width:27vw}}
