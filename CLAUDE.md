@@ -54,7 +54,7 @@ Derleme adımı ve paket bağımlılığı yok.
 
 - **Ara:** şarkı/sanatçı arama, otomatik öneri, sesli arama, sanatçı sayfası, tarza göre sanatçılar, benzer şarkı analizi (durdurma, kalan süre, 👍/👎).
 - **Keşfet:** günün şarkısı, popüler, yeni çıkanlar, kaydırarak keşfet, ruh hali ve tarz seçimi, oyunlar, sana özel, son dinlenenler, yedekle/yükle.
-- **Playlist:** otomatik liste oluşturma, birden fazla liste, sıralama, kapak, paylaşım linki (`#liste=`), Spotify ve YouTube Music aktarımı (resmi API; Client ID henüz girilmedi, gerçek hesapla denenmedi).
+- **Playlist:** otomatik liste oluşturma, birden fazla liste, sıralama, kapak, paylaşım linki (`#liste=`), Spotify ve YouTube Music aktarımı (resmi API; YouTube Client ID girildi (Google Cloud projesi soniva-516807, test modu), Spotify ID yok; gerçek aktarım henüz denenmedi).
 - Alt oynatıcı (karıştır, tekrar, uyku zamanlayıcısı), 6 dil, temalar, tanıtım ekranı.
 
 ## Çalıştırma ve test
@@ -67,7 +67,7 @@ Derleme adımı ve paket bağımlılığı yok.
 
 ## Durum (5 Aralık 2026)
 
-- Kapsamlı geliştirme turu yapıldı; eksikler: Firebase projesi, Spotify/YouTube Client ID, gerçek yapay zekâ için güvenli arka uç. Firestore kuralları güncellendi, konsola yeniden yapıştırılmalı (emülatörde denenmedi).
+- Kapsamlı geliştirme turu yapıldı; eksikler: Firebase projesi, Spotify Client ID, gerçek yapay zekâ için güvenli arka uç. Firestore kuralları güncellendi, konsola yeniden yapıştırılmalı (emülatörde denenmedi).
 
 - Özellikler yalnızca sahte verilerle denendi. Gerçek Deezer yanıtları, önizleme indirme (CORS), gerçek telefon ve öneri isabeti geliştirme sırasında doğrulanmadı.
 - Hesap özelliği kapalı: Firebase projesi henüz kurulmadı. Gerçek Firebase, Google girişi ve kurallar denenmedi.

@@ -23,6 +23,7 @@ with app() as (p, err, calls):
     r.check("son dinlenenler kaydı", len(p.evaluate(LS, "son")) >= 1)
     p.reload()
     r.check("yenilemeden sonra veriler korunuyor", p.evaluate(LS, "fav") == fav and p.evaluate(LS, "listeler") == l)
+    p.evaluate("SONIVA_AKTARIM.spotifyClientId=SONIVA_AKTARIM.youtubeClientId=''")  # yedek (kimliksiz) aktarım yolu
     p.click("#s-pl"); p.click("#plbtn"); p.locator(".satirk button", has_text="Aç").click()
     r.check("playlist açma", p.locator("#izgara .k").count() == 1)
     for ad, yol in (("Spotify'a aktar", "freetext-to-spotify"), ("YouTube Music'e aktar", "freetext-to-youtube-music")):
