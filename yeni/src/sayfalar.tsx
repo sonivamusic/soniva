@@ -3,6 +3,7 @@ import { Album, Liste, Sanatci, Sarki, al, api, bildir, degistir, favDegistir, u
 import { cal, karisikCal, sesAyar } from "./calar";
 import { AlbumKart, Bolum, Bos, Kart, ListeKart, Resim, SanatciKart, Satirlar, Sor, YeniListe, Yukle, git, useVeri } from "./bilesen";
 import { Ikon, Logo } from "./ikon";
+import { aktarAc } from "./aktarim";
 const veri = <T,>(yol: string) => api<{ data: T[] }>(yol).then(r => r.data || []);
 export const KARISIMLAR = [["Günün Mix'i", "top hits", "k1"], ["Rahatlatan", "chill relax", "k2"], ["Enerji Yükle", "workout energy", "k3"], ["Odaklanma", "focus", "k4"]];
 export const TURLER = [["Trend", "trending", "k1"], ["Pop", "pop", "k2"], ["Rock", "rock", "k3"], ["Hip-Hop", "hip hop", "k4"], ["Elektronik", "electronic", "k1"], ["Caz", "jazz", "k2"], ["Klasik", "classical", "k3"], ["Ambient", "ambient", "k4"], ["Odak", "focus", "k1"], ["Spor", "workout", "k2"], ["Rahatlama", "relax", "k3"], ["Akustik", "acoustic", "k4"]];
@@ -56,7 +57,7 @@ export function AraSayfa({ q }: { q: string }) {
 }
 export function Kesfet() {
   const yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y"), pop = useVeri(() => veri<Sarki>("chart/0/tracks?limit=15"), "k-p");
-  return <><h1>Keşfet</h1><div className="dugmeler"><a className="dugme ikincil" href="#/orta">İki şarkının ortası</a></div><Bolum baslik="Türlere ve ruh haline göre"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
+  return <><h1>Keşfet</h1><div className="dugmeler"><a className="dugme" href="#/oyunlar">Oyunlar</a><a className="dugme ikincil" href="#/orta">İki şarkının ortası</a></div><Bolum baslik="Türlere ve ruh haline göre"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
     <Bolum baslik="Editörün seçtikleri"><Yukle s={yeni} bos={l => !l.length}>{l => <div className="serit">{l.map(x => <AlbumKart key={x.id} a={x} />)}</div>}</Yukle></Bolum>
     <Bolum baslik="Popüler"><Yukle s={pop}>{l => <Satirlar l={l} numara />}</Yukle></Bolum></>;
 }
@@ -65,7 +66,7 @@ export function Tur({ q }: { q: string }) {
   const s = useVeri(async () => ({ sarki: await veri<Sarki>(`search?q=${e}&limit=25`), liste: await veri<Liste>(`search/playlist?q=${e}&limit=12`) }), "tur" + q);
   return <><h1>{ad}</h1><Yukle s={s}>{v => <><Dugmeler l={v.sarki} /><Bolum baslik="Playlist'ler"><div className="serit">{v.liste.map(x => <ListeKart key={x.id} l={x} />)}</div></Bolum><Bolum baslik="Şarkılar"><Satirlar l={v.sarki} /></Bolum></>}</Yukle></>;
 }
-const Dugmeler = ({ l, children }: { l: Sarki[]; children?: React.ReactNode }) => <div className="dugmeler"><button className="dugme" disabled={!l.length} onClick={() => cal(l)}><Ikon a="cal" dolu /> Çal</button><button className="dugme ikincil" disabled={!l.length} onClick={() => karisikCal(l)}><Ikon a="kar" /> Karışık</button>{children}</div>;
+const Dugmeler = ({ l, children, ad }: { l: Sarki[]; children?: React.ReactNode; ad?: string }) => <div className="dugmeler">{ad && !!l.length && <button className="dugme ikincil" onClick={() => aktarAc(ad, l)}>Spotify / YouTube'a aktar</button>}<button className="dugme" disabled={!l.length} onClick={() => cal(l)}><Ikon a="cal" dolu /> Çal</button><button className="dugme ikincil" disabled={!l.length} onClick={() => karisikCal(l)}><Ikon a="kar" /> Karışık</button>{children}</div>;
 function Favla({ tur, o, ad = ["Kaydet", "Kaydedildi"] }: { tur: "sanatci" | "album" | "liste"; o: any; ad?: string[] }) { const v = useDurum().fav[tur].some((x: any) => x.id === o.id); return <button className="dugme ikincil" aria-pressed={v} onClick={() => favDegistir(tur, o)}><Ikon a="kalp" dolu={v} /> {ad[v ? 1 : 0]}</button>; }
 function Basi({ src, ust, ad, alt, yuvarlak }: { src?: string; ust: string; ad: string; alt?: React.ReactNode; yuvarlak?: boolean }) { return <div className="basi"><div className="aurora" aria-hidden="true" /><span className={"buyukgorsel" + (yuvarlak ? " yuvarlak" : "")}><Resim src={src} ad={ad} /></span><div><small>{ust}</small><h1 translate="no">{ad}</h1>{alt && <p>{alt}</p>}</div></div>; }
 export function SanatciSayfa({ id }: { id: string }) {
@@ -87,7 +88,7 @@ export function AlbumSayfa({ id }: { id: string }) {
 }
 export function ListeSayfa({ id }: { id: string }) {
   const s = useVeri(() => api<Liste>("playlist/" + id), "pl" + id);
-  return <Yukle s={s}>{a => { const l = a.tracks?.data || []; return <><Basi src={a.picture_xl || a.picture_medium} ust="Playlist" ad={a.title} alt={l.length + " şarkı · " + toplam(l)} /><Dugmeler l={l}><Favla tur="liste" o={{ id: a.id, title: a.title, picture_medium: a.picture_medium }} /></Dugmeler>{l.length ? <Satirlar l={l} numara /> : <Bos baslik="Bu playlist boş" />}</>; }}</Yukle>;
+  return <Yukle s={s}>{a => { const l = a.tracks?.data || []; return <><Basi src={a.picture_xl || a.picture_medium} ust="Playlist" ad={a.title} alt={l.length + " şarkı · " + toplam(l)} /><Dugmeler l={l} ad={a.title}><Favla tur="liste" o={{ id: a.id, title: a.title, picture_medium: a.picture_medium }} /></Dugmeler>{l.length ? <Satirlar l={l} numara /> : <Bos baslik="Bu playlist boş" />}</>; }}</Yukle>;
 }
 export function Listelerim() {
   const d = useDurum(); const [yeni, setYeni] = useState(false);
@@ -102,7 +103,7 @@ export function BenimListe({ id }: { id: string }) {
   const guncelle = (f: (l: Sarki[]) => Sarki[]) => degistir(s => ({ listeler: s.listeler.map(y => (y.id === x.id ? { ...y, l: f(y.l) } : y)) }));
   const tasi = (i: number, n: number) => guncelle(l => { const y = l.slice(), j = i + n; if (j < 0 || j >= y.length) return l; [y[i], y[j]] = [y[j], y[i]]; return y; });
   return <><Basi src={x.l[0]?.album.cover_medium} ust="Playlist'in" ad={x.ad} alt={x.l.length + " şarkı"} />
-    <Dugmeler l={x.l}><button className="dugme ikincil" aria-pressed={duzen} onClick={() => setDuzen(!duzen)}>{duzen ? "Bitti" : "Düzenle"}</button></Dugmeler>
+    <Dugmeler l={x.l} ad={x.ad}><button className="dugme ikincil" aria-pressed={duzen} onClick={() => setDuzen(!duzen)}>{duzen ? "Bitti" : "Düzenle"}</button></Dugmeler>
     {duzen && <div className="duzen"><input defaultValue={x.ad} aria-label="Playlist adı" maxLength={60} translate="no" onChange={e => { const v = e.target.value.trim(); if (v) degistir(s => ({ listeler: s.listeler.map(y => (y.id === x.id ? { ...y, ad: v } : y)) })); }} /><button className="dugme tehlike" onClick={() => setSil(true)}>Playlist'i sil</button>
       <ol className="satirlar">{x.l.map((p, i) => <li key={p.id}><span className="satiric"><span className="metin" translate="no"><b>{p.title}</b><small>{p.artist.name}</small></span></span><button className="yuvar" aria-label="Yukarı taşı" disabled={!i} onClick={() => tasi(i, -1)}><Ikon a="yukari" /></button><button className="yuvar" aria-label="Aşağı taşı" disabled={i === x.l.length - 1} onClick={() => tasi(i, 1)}><Ikon a="asagi" /></button><button className="yuvar" aria-label="Listeden çıkar" onClick={() => guncelle(l => l.filter(q => q.id !== p.id))}><Ikon a="kapat" /></button></li>)}</ol></div>}
     {!duzen && (x.l.length ? <Satirlar l={x.l} ek={p => <button onClick={() => guncelle(l => l.filter(q => q.id !== p.id))}>Bu listeden çıkar</button>} /> : <Bos baslik="Liste boş" metin="Şarkıların ⋯ menüsünden ekle." />)}
@@ -111,7 +112,7 @@ export function BenimListe({ id }: { id: string }) {
 export function Favoriler({ t = "sarki" }: { t?: string }) {
   const f = useDurum().fav; const sek = [["sarki", "Şarkılar"], ["sanatci", "Sanatçılar"], ["album", "Albümler"], ["liste", "Playlist'ler"]];
   return <><h1>Favoriler</h1><div className="cipler">{sek.map(x => <a key={x[0]} aria-current={t === x[0] ? "page" : undefined} href={"#/favoriler/" + x[0]}>{x[1]}</a>)}</div>
-    {!(f as any)[t]?.length ? <Bos baslik="Henüz favorin yok" metin="Kalp düğmesine dokunduklarını burada bulursun." /> : t === "sarki" ? <><Dugmeler l={f.sarki} /><Satirlar l={f.sarki} /></> : <div className="izgara">{t === "sanatci" ? f.sanatci.map(x => <SanatciKart key={x.id} s={x} />) : t === "album" ? f.album.map(x => <AlbumKart key={x.id} a={x} />) : f.liste.map(x => <ListeKart key={x.id} l={x} />)}</div>}</>;
+    {!(f as any)[t]?.length ? <Bos baslik="Henüz favorin yok" metin="Kalp düğmesine dokunduklarını burada bulursun." /> : t === "sarki" ? <><Dugmeler l={f.sarki} ad="SONİVA Favorilerim" /><Satirlar l={f.sarki} /></> : <div className="izgara">{t === "sanatci" ? f.sanatci.map(x => <SanatciKart key={x.id} s={x} />) : t === "album" ? f.album.map(x => <AlbumKart key={x.id} a={x} />) : f.liste.map(x => <ListeKart key={x.id} l={x} />)}</div>}</>;
 }
 export function Gecmis() {
   const d = useDurum(); const [sil, setSil] = useState(false); const tekil = <T extends { id: number }>(l: T[]) => [...new Map(l.map(x => [x.id, x])).values()].slice(0, 12);
