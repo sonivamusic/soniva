@@ -29,3 +29,8 @@ html[dir=rtl] #yan{left:auto;right:0;border-right:0;border-left:1px solid #2e1d5
 #izgara{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 }
 [data-tema=acik] :is(#yan,#profil,#acikkoyu){background:#fff!important;color:#1b1030!important}[data-tema=acik] #yan nav [aria-current=page]{background:#6a35ff!important;color:#fff!important}
+/* oyunlar */
+.oyun{max-width:520px;width:100%;justify-self:center}.oyun button{min-height:46px}.oyun .ana{background:#6a35ff}
+.oyunbilgi{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.k.oyun img{width:min(220px,70%);align-self:center}.k.oyun img.bulanik{filter:blur(14px)}
+.yanlis{background:#8a1f3d!important;opacity:1}

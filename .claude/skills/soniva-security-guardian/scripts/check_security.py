@@ -5,7 +5,7 @@ from harness import *
 """XSS ve gizlilik denetimi: tehlikeli DOM kullanımı, kötü niyetli veriyle deneme, güvenlik kuralı değişmezleri."""
 import harness
 r = Report("güvenlik")
-src = {f: (ROOT / f).read_text(encoding="utf-8") for f in ("index.html", "hesap.js", "aktarim.js", "arayuz.js")}
+src = {f: (ROOT / f).read_text(encoding="utf-8") for f in ("index.html", "hesap.js", "aktarim.js", "arayuz.js", "oyun.js")}
 for f, s in src.items():
     hits = re.findall(r"\.innerHTML|\.outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function\(", s)
     r.check(f"{f}: tehlikeli DOM/kod çalıştırma yok", not hits, str(hits[:5]))

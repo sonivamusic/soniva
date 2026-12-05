@@ -14,6 +14,7 @@ Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıl
 | `hesap.js` | İsteğe bağlı hesap: Google girişi, kullanıcı adı, eşitleme, profil |
 | `aktarim.js`, `aktarim-config.js` | Playlist'i resmi API ile Spotify / YouTube'a aktarma; sanatçıya göre playlist. Client ID boşsa TuneMyMusic yedeği. Kurulum: `AKTARIM-KURULUM.md` |
 | `arayuz.js`, `arayuz.css` | Cihaza uyumlu görünüm: bilgisayarda sol menü (≥1000px), tablet ölçüleri, profil düğmesi, ses dalgası |
+| `oyun.js` | Oyunlar: tür seçimi, tahmin modları, puan/seri, sonuç ekranı |
 | `firebase-config.js` | `window.SONIVA_FIREBASE`; `null` iken hesap düğmesi gizli |
 | `firestore.rules` | Firebase konsoluna elle yapıştırılan güvenlik kuralları |
 | `gizlilik.html` | Gizlilik bilgisi |
