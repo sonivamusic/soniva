@@ -16,6 +16,7 @@ Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıl
 | `arayuz.js`, `arayuz.css` | Cihaza uyumlu görünüm: bilgisayarda sol menü (≥1000px), tablet ölçüleri, profil düğmesi, ses dalgası |
 | `oyun.js` | Oyunlar: tür seçimi, tahmin modları, puan/seri, sonuç ekranı |
 | `liste.js` | Playlist ekranı: şarkı ekleme, listede arama, sıralama, karışık çalma, geri alma, öneri, kopyalama |
+| `benim.js` | Keşfet'teki "Benim" bölümü: özet, favoriler/son dinlenenler ekranları, rekorlar |
 | `firebase-config.js` | `window.SONIVA_FIREBASE`; `null` iken hesap düğmesi gizli |
 | `firestore.rules` | Firebase konsoluna elle yapıştırılan güvenlik kuralları |
 | `gizlilik.html` | Gizlilik bilgisi |
