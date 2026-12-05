@@ -62,7 +62,7 @@ for boy in [(320, 640), (390, 844), (820, 1180), (1280, 800), (1920, 1080)]:
             page.evaluate("location.hash='#/'"); page.click(".altcalar [aria-label='Çalma sırası']"); page.wait_for_selector(".sirapanel li"); page.wait_for_timeout(300)
             R.check(f"{boy} sıra paneli", page.evaluate(TASMA) <= 0)
             if shots and boy[0] == 1280: page.screenshot(path=f"{shots}/sira-1280.png")
-        R.check(f"{boy} klasik veri değişmedi", page.evaluate("JSON.stringify([localStorage.fav,localStorage.listeler,localStorage.son])") == once)
+        R.check(f"{boy} klasik favori ve listeler korunuyor", page.evaluate("[localStorage.fav,localStorage.listeler]") == __import__("json").loads(once)[:2])
         R.check(f"{boy} sayfa hatası yok", not errors, errors)
 
 with app(viewport=(390, 844)) as (page, errors, calls):
@@ -70,7 +70,7 @@ with app(viewport=(390, 844)) as (page, errors, calls):
     page.evaluate("v=>{for(const k in v)localStorage.setItem(k,JSON.stringify(v[k]))}", KLASIK)
     page.goto(SITE + "yeni/index.html#/favoriler"); page.wait_for_selector(".satirlar li")
     R.check("klasik favori kopyalandı", "Şarkı 2" in page.inner_text("main"))
-    veri = lambda: page.evaluate("JSON.parse(localStorage.y_veri)")
+    veri = lambda: page.evaluate("""(()=>{const o=k=>JSON.parse(localStorage.getItem(k)||'null'),v=o('y_veri')||{fav:{}};return{...v,listeler:o('listeler')||[],gecmis:o('son')||[],fav:{...v.fav,sarki:o('fav')||[]}}})()""")
     page.evaluate("location.hash='#/listelerim'"); page.click("text=Yeni playlist"); page.fill("dialog input", "Deneme"); page.click("dialog >> text=Oluştur")
     page.wait_for_selector("main >> text=Deneme")
     page.evaluate("location.hash='#/album/201'"); page.wait_for_selector(".satirlar li")
@@ -93,7 +93,7 @@ with app(viewport=(390, 844)) as (page, errors, calls):
     page.press(".arakutu input", "Enter"); page.wait_for_timeout(300); R.check("arama geçmişi", veri()["aramalar"] == ["şarkı"])
     page.evaluate("location.hash='#/album/201'"); page.click(".dugmeler >> text=Çal"); page.wait_for_selector(".altcalar")
     page.click(".altcalar [aria-label='Sonraki']"); page.wait_for_function("document.querySelector('.altcalar b').textContent==='Şarkı 2'")
-    page.wait_for_function("JSON.parse(localStorage.y_veri).gecmis[0].id===2"); R.check("sonraki ve geçmiş", True)
+    page.wait_for_function("JSON.parse(localStorage.son)[0].id===2"); R.check("sonraki ve geçmiş", True)
     page.evaluate("location.hash='#/ayarlar'"); page.click(".temalar [data-tema=altin]")
     R.check("tema", page.evaluate("document.documentElement.dataset.tema") == "altin")
     page.reload(); page.wait_for_selector(".temalar"); R.check("tema kalıcı", page.evaluate("document.documentElement.dataset.tema") == "altin")

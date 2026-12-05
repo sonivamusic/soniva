@@ -16,7 +16,7 @@ async function yukle() {
     let url = ""; try { url = (await api<Sarki>("track/" + p.id, true)).preview || ""; } catch { url = p.preview || ""; }
     if (n !== istek) return; if (!url) throw Error("yok");
     ses.src = url; await ses.play();
-    if (al().gecmisAcik) degistir(d => ({ gecmis: [sade(p), ...d.gecmis.filter(x => x.id !== p.id)].slice(0, 100) }));
+    if (al().gecmisAcik) degistir(d => ({ gecmis: [sade(p), ...d.gecmis.filter(x => x.id !== p.id)].slice(0, 30) }));
     if ("mediaSession" in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: p.title, artist: p.artist.name, artwork: p.album.cover_medium ? [{ src: p.album.cover_medium }] : [] }); navigator.mediaSession.setActionHandler("nexttrack", () => ileri()); navigator.mediaSession.setActionHandler("previoustrack", geri); }
   } catch (e: any) { if (n === istek && e?.name !== "AbortError") bildir(e?.name === "NotAllowedError" ? "Çalmak için oynat düğmesine dokun" : "Bu şarkı çalınamadı"); }
 }
