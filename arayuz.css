@@ -120,3 +120,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .oyun.oyunmenu>button.genis{grid-column:1/-1}.oyun p{margin:2px 0}
 /* bilgisayarda gezinme yalnızca sol menüde: alttaki sekmeler tekrar olmasın */
 @media(min-width:1000px){#alt #sekmeler{display:none}#alt:has(>#calar[hidden]){border:0;background:none;padding:0}}
+/* koyu görünüm: daha sade siyah zemin; mor yalnızca vurgularda */
+html:not([data-tema=acik]),html:not([data-tema=acik]) body{background-color:#030106}
+html:not([data-tema=acik]) body::before,html:not([data-tema=acik]) body::after{opacity:.2}
+html:not([data-tema=acik]){background-image:none}
+html:not([data-tema=acik]) :is(.k,#calar,.sanatci,#plsoru,#sansoru,.aktar){background:#0c0914;border-color:#271a42;box-shadow:none}
+html:not([data-tema=acik]) :is(#f,#q,#pl,#tarz,.menu button,.menu select,#sekmeler button,select,.d>*,#oneri button){background-color:#0f0b1a;border-color:#2a1c48}
+html:not([data-tema=acik]) #q{background:none}
+html:not([data-tema=acik]) :is(#yan,#alt){background:#07050d;border-color:#1d1432}
+html:not([data-tema=acik]) :is(.menu select,.menu [aria-pressed=true],#dalga i){box-shadow:none}
+html:not([data-tema=acik]) #f input{background:transparent!important;border-color:transparent}
+html:not([data-tema=acik]) #f>*:not(button,span){background-color:transparent}
