@@ -397,7 +397,7 @@ const baslik=m=>el("h3",m,{className:"bolum"});
 async function yukle(ad,is_){const bu=temizle();durum("Yükleniyor…");try{const l=await is_(bu);if(bu!=is)return;durum(l.length?ad:"Sonuç bulunamadı.");$("izgara").replaceChildren(...l)}catch(h){if(bu==is)durum("Hata: "+h.message)}}
 
 // 1) şarkı sözleri
-const kart1=kart;kart=(p,ek)=>{const k=kart1(p,ek);k.querySelector(".d").append(el("a","Sözler",{className:"l",target:"_blank",rel:"noopener",href:"https://genius.com/search?q="+encodeURIComponent(p.artist.name+" "+p.title)}));return k};
+const kart1=kart;kart=(p,ek)=>{const k=kart1(p,ek);k.querySelector(".d").append(dg("Sözler",()=>sozAc(p)));return k};
 
 // 2) sanatçı sayfası, 3) yeni çıkanlar
 async function albumAc(a,sanatciAd){await yukle(a.title,async()=>(await api("album/"+a.id+"/tracks?limit=50")).data.map(t=>kart({...t,artist:t.artist||sanatciAd,album:{id:a.id,cover_small:a.cover_small,cover_medium:a.cover_medium}},"")))}
@@ -618,5 +618,5 @@ const sonDugme=dg("🕘 Son dinlenenler",()=>{sonlar();sonucaGit()});bOzel.befor
 yenile();paylasilan();
 </script>
 <script src="firebase-config.js"></script><script src="hesap.js"></script>
-<script src="aktarim-config.js"></script><script src="aktarim.js"></script><script src="arayuz.js"></script><script src="oyun.js"></script><script src="liste.js"></script><script src="benim.js"></script><script src="kesif.js"></script><script src="tarif.js"></script><script src="liste-ek.js"></script><script src="calar.js"></script><script src="profil.js"></script>
+<script src="aktarim-config.js"></script><script src="aktarim.js"></script><script src="arayuz.js"></script><script src="oyun.js"></script><script src="liste.js"></script><script src="benim.js"></script><script src="kesif.js"></script><script src="tarif.js"></script><script src="liste-ek.js"></script><script src="calar.js"></script><script src="profil.js"></script><script src="sozler.js"></script>
 </body></html>

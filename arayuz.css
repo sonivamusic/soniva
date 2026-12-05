@@ -95,3 +95,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .onerisatir>button{flex:0 0 auto;width:auto!important}
 #alt #calar #calarust{width:100%;flex-basis:100%}
 #profilac{display:block;margin:0 auto 8px}
+/* şarkı sözleri */
+#sozpencere{width:min(640px,100%);max-width:100%;height:min(90dvh,900px);max-height:100dvh;box-sizing:border-box;border:1px solid #4b1d99;border-radius:20px;background:#0d0620;color:#fff;padding:16px}
+#sozpencere[open]{display:flex;flex-direction:column;gap:10px}#sozpencere::backdrop{background:#000c}
+@media(max-width:600px){#sozpencere{width:100%;height:100dvh;margin:0;border-radius:0;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+.sozust{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.sozust>div{min-width:0;overflow-wrap:anywhere}.sozust h2{margin:0 0 4px;font-size:19px}.sozust button,.sozalt button{margin:0;min-height:44px;min-width:48px}
+.sozalt{display:flex;gap:8px}.sozalt button:first-child{flex:1}.sozgovde{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;text-align:center;line-height:1.7}
+.sozgovde pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}#sozpencere>small{color:#aaa5c8;text-align:center;font-size:11px}
+.sozust>div{flex:1}.sozust>button{flex:0 0 auto;width:auto!important}.sozalt button{flex:0 0 60px;width:auto!important}.sozalt button:first-child{flex:1}

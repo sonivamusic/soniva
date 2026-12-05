@@ -22,6 +22,7 @@ Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıl
 | `liste-ek.js` | Liste açıklaması, sürükle-bırak, CSV/metin indirme, liste analizi |
 | `calar.js` | Tam ekran oynatıcı, kuyruk, ses, klavye kısayolları |
 | `profil.js` | Müzik profili, gizlilik ayarı, günlük meydan okuma |
+| `sozler.js` | Şarkı sözleri penceresi (kaynak LRCLIB; kalıcı saklanmaz) |
 | `firebase-config.js` | `window.SONIVA_FIREBASE`; `null` iken hesap düğmesi gizli |
 | `firestore.rules` | Firebase konsoluna elle yapıştırılan güvenlik kuralları |
 | `gizlilik.html` | Gizlilik bilgisi |
