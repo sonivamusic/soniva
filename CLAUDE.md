@@ -12,7 +12,7 @@ Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıl
 |---|---|
 | `index.html` | Uygulamanın tamamı (CSS + birbiri üstüne eklenen birkaç `<script>` bloğu) |
 | `hesap.js` | İsteğe bağlı hesap: Google girişi, kullanıcı adı, eşitleme, profil |
-| `aktarim.js`, `aktarim-config.js` | Playlist'i resmi API ile Spotify / YouTube'a aktarma; sanatçıya göre playlist. Client ID boşsa TuneMyMusic yedeği. Kurulum: `AKTARIM-KURULUM.md` |
+| `aktarim.js`, `aktarim-config.js` | Playlist'i resmi API ile Spotify / YouTube'a aktarma; sanatçıya göre playlist. Client ID boşsa veya resmi aktarım tamamlanmazsa TuneMyMusic yedeği (kullanıcı listesinde olmayanlar için). Kurulum: `AKTARIM-KURULUM.md` |
 | `arayuz.js`, `arayuz.css` | Cihaza uyumlu görünüm: bilgisayarda sol menü (≥1000px), tablet ölçüleri, profil düğmesi, ses dalgası |
 | `oyun.js` | Oyunlar: tür seçimi, tahmin modları, puan/seri, sonuç ekranı |
 | `liste.js` | Playlist ekranı: şarkı ekleme, listede arama, sıralama, karışık çalma, geri alma, öneri, kopyalama |

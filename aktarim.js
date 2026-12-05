@@ -21,6 +21,7 @@ Spotify bu hesaba izin vermedi. Hesap uygulamanın kullanıcı listesinde olmal�
 YouTube günlük kotası doldu. Yarın tekrar dene.|YouTube's daily quota is used up. Try again tomorrow.|YouTube-Tageskontingent erschöpft. Morgen erneut versuchen.|Quota YouTube épuisé. Réessaie demain.|Cuota de YouTube agotada. Inténtalo mañana.|نفدت حصة YouTube اليومية. حاول غدًا.
 Önce bu Google hesabında bir YouTube kanalı oluşturmalısın.|First create a YouTube channel on this Google account.|Erstelle zuerst einen YouTube-Kanal für dieses Konto.|Crée d'abord une chaîne YouTube sur ce compte.|Primero crea un canal de YouTube en esta cuenta.|أنشئ أولًا قناة YouTube على هذا الحساب.
 İnternet bağlantısı kurulamadı.|Could not connect.|Keine Verbindung.|Connexion impossible.|No se pudo conectar.|تعذر الاتصال.
+Listeyi kopyalayıp TuneMyMusic ile aktar|Copy the list and transfer with TuneMyMusic|Liste kopieren und mit TuneMyMusic übertragen|Copier la liste et transférer avec TuneMyMusic|Copiar la lista y transferir con TuneMyMusic|انسخ القائمة وانقلها عبر TuneMyMusic
 Aktarım tamamlanamadı.|The export could not be completed.|Übertragung nicht abgeschlossen.|L'export n'a pas abouti.|No se completó la exportación.|تعذر إكمال التصدير.`.split("\n").forEach(x=>{const p=x.split("|");DILLER.forEach((l,i)=>SOZ[l][p[0]]=p[i+1])});
 KALIP.push([/^Şarkılar aranıyor: (\d+)\/(\d+)$/,["Searching songs: $1/$2","Suche Songs: $1/$2","Recherche : $1/$2","Buscando: $1/$2","جارٍ البحث: $1/$2"]],
 [/^Şarkılar ekleniyor: (\d+)\/(\d+)$/,["Adding songs: $1/$2","Füge hinzu: $1/$2","Ajout : $1/$2","Añadiendo: $1/$2","جارٍ الإضافة: $1/$2"]],
@@ -84,7 +85,10 @@ youtube:{
  parti:1,ekle:(id,u,t)=>iste(YT+"/playlistItems?part=snippet",t,{snippet:{playlistId:id,resourceId:{kind:"youtube#video",videoId:u[0]}}})}};
 
 // ---- ilerleme paneli ve aktarım ----
-function panel(k){k.querySelector(".aktar")?.remove();const kutu=el("div","",{className:"aktar"}),yazi=el("p","",{role:"status"}),cubuk=el("progress","",{hidden:true}),ek=el("div");cubuk.style.width="100%";kutu.append(yazi,cubuk,ek);k.append(kutu);kutu.scrollIntoView({block:"nearest"});
+function panel(k,l,ytm){k.querySelector(".aktar")?.remove();const kutu=el("div","",{className:"aktar"}),yazi=el("p","",{role:"status"}),cubuk=el("progress","",{hidden:true}),ek=el("div");cubuk.style.width="100%";kutu.append(yazi,cubuk,ek);
+// kullanıcı listesinde olmayanlar için yedek yol; resmi aktarım tamamlanınca kaldırılır
+if(l?.length)kutu.append(dg("Listeyi kopyalayıp TuneMyMusic ile aktar",()=>elle(k,l,ytm),{className:"yedek"}));
+k.append(kutu);kutu.scrollIntoView({block:"nearest"});
 return{kutu,ek,yaz:m=>{yazi.textContent=m},ilerle:(i,n)=>{cubuk.hidden=false;cubuk.max=n;cubuk.value=i},bitti:()=>{cubuk.hidden=true}}}
 let calisiyor=false;
 // is_ yarıda kalırsa saklanır: tekrar denemede aynı playlist kullanılır, eklenen şarkı yeniden eklenmez
@@ -102,7 +106,7 @@ try{
  else{if(!j.liste){p.yaz("Playlist oluşturuluyor…");j.liste=await P.olustur(ad.slice(0,100).replace(/[<>]/g,"")||"SONİVA",belirtec)}
   const kalan=uri.filter(u=>!j.eklenen.has(u));
   for(let i=0;i<kalan.length;i+=P.parti){const g=kalan.slice(i,i+P.parti);p.yaz("Şarkılar ekleniyor: "+j.eklenen.size+"/"+uri.length);p.ilerle(j.eklenen.size,uri.length);await P.ekle(j.liste.id,g,belirtec);g.forEach(u=>j.eklenen.add(u))}
-  p.bitti();if(sorun){p.yaz(sorun.message)}else{p.yaz("Playlist hazır!");isler.delete(anahtar)}
+  p.bitti();if(sorun){p.yaz(sorun.message)}else{p.yaz("Playlist hazır!");p.kutu.querySelector(".yedek")?.remove();isler.delete(anahtar)}
   sonuc_(p,j,liste.length)}
 }catch(e){p.bitti();p.yaz(e instanceof Hata?e.message:"Aktarım tamamlanamadı.");if(j.liste)sonuc_(p,j,liste.length);sorun=e}
 if(sorun&&sorun.tur!="oturum")p.ek.append(dg("Tekrar dene",()=>aktarimYap(h,ad,sarkilar,belirtec,p)));
@@ -125,7 +129,7 @@ let b=null;try{b=JSON.parse(localStorage.getItem(BEKLEYEN));localStorage.removeI
 $("tanitim")?.close();sekmeSec("pl");
 const gecerli=b&&b.durum===q.get("state")&&Date.now()-b.t<6e5&&Array.isArray(b.l);
 if(gecerli)plGoster(b.ad,b.l);else temizle();
-const p=panel($("izgara").querySelector(".aktarsatir")||$("izgara"));
+const p=panel($("izgara").querySelector(".aktarsatir")||$("izgara"),gecerli?b.l:null,false);
 if(!gecerli){p.yaz("Oturum doğrulanamadı. Aktarma düğmesine tekrar bas.");return}
 if(q.has("error")){p.yaz("Bağlantı izni verilmedi.");return}
 try{const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({grant_type:"authorization_code",code:q.get("code"),redirect_uri:donus(),client_id:kimlik("spotify"),code_verifier:b.dogrulayici})});
@@ -144,7 +148,7 @@ const d=dg("Google hesabına bağlan ve aktar",baglan,{className:"ana"});p.ek.re
 baglan()}
 
 const elle=aktar;aktar=(k,l,ytm)=>{const h=ytm?"youtube":"spotify";if(!kimlik(h))return elle(k,l,ytm);if(calisiyor)return;
-const p=panel(k),ad=k.dataset.ad||"SONİVA";if(!l.length){p.yaz("Aktarılacak şarkı yok.");return}
+const p=panel(k,l,ytm),ad=k.dataset.ad||"SONİVA";if(!l.length){p.yaz("Aktarılacak şarkı yok.");return}
 if(ytm)youtubePanel(ad,l,p);else spotifyBaglan(ad,l,p)};
 yenile();spotifyDonus();
 })();
