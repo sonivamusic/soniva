@@ -16,7 +16,7 @@ with app() as (p, err, calls):
     p.evaluate("sekmeSec('kesfet');populer()"); p.wait_for_selector("#izgara .k")
     k = p.locator("#izgara .k").first; k.locator("button", has_text="⋯").click()
     r.check("dış söz bağlantısı kalmadı", p.locator("a[href*='genius']").count() == 0)
-    before = len(p.context.pages); k.locator("button", has_text="Sözler").click(); p.wait_for_selector("#sozpencere pre")
+    before = len(p.context.pages); p.locator("#sarkimenu button", has_text="Sözler").click(); p.wait_for_selector("#sozpencere pre")
     t = p.inner_text("#sozpencere pre")
     r.check("sözler uygulama içinde, yeni sekme yok", "deneme satırı bir" in t and len(p.context.pages) == before)
     r.check("yanlış sanatçının sözü seçilmiyor", "yanlış" not in t)

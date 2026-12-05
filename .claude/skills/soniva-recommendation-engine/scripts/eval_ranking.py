@@ -13,7 +13,7 @@ with app() as (p, err, calls):
     p.evaluate("()=>{sevmedi=[2];ciz()}"); r.check("gizlenen şarkı listede yok", "T2" not in p.evaluate(names))
     p.evaluate("()=>{sevmedi=[];sevdi=[];$('tur').checked=false;ciz()}"); r.check("tür süzgeci kapalıyken hepsi", len(p.evaluate(names)) == 3)
     p.evaluate("()=>{$('tur').checked=true;ciz()}"); r.check("tür süzgeci farklı türü eliyor", "T3" not in p.evaluate(names))
-    c = p.locator('#izgara .k').nth(1); c.locator('.daha').click(); c.locator('[title="👎"]').click()
+    c = p.locator('#izgara .k').nth(1); c.locator('.daha').click(); p.locator('#sarkimenu button', has_text="Bunu önerme").click()
     p.reload(); r.check("👎 tercihi kalıcı", p.evaluate("sevmedi.length") == 1)
     r.check("sayfa hatası yok", not err, "; ".join(err[:3]))
 r.done()

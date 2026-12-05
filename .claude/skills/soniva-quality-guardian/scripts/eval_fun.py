@@ -25,11 +25,22 @@ with app(previews=prev) as (p, err, calls):
     if S: p.screenshot(path=S + "karaoke.png")
     b("Karaoke").click(); r.check("düz söze dönüş", p.locator("#sozpencere pre").count() == 1); p.locator("#sozpencere .sozust button").click()
     p.fill("#q", "x"); p.press("#q", "Enter"); p.wait_for_function("$('durum').textContent.startsWith('Hazır')", timeout=60000)
-    p.click("#agirlikkutu summary")
+    r.check("ayar varsayılan olarak gizli", not p.locator("#agirlikkutu").is_visible())
+    p.click("#ayarbtn"); p.select_option("#mod", "ozel")
     p.evaluate("for(const i of document.querySelectorAll('#agirlikkutu input')){i.value=i.dataset.k=='tini'?100:0;i.dispatchEvent(new Event('input'))}")
     r.check("benzerlik ayarı sıralamayı belirliyor", p.evaluate("$('mod').value=='ozel'&&sonuc.every(x=>Math.abs(x.s.ozel-x.s.tini)<1e-9)") and p.evaluate("oku('agirlik').tini") == 100)
     if S: p.screenshot(path=S + "ayar.png")
     p.evaluate("sekmeSec('kesfet')"); r.check("ayar yalnızca Ara sayfasında", not p.locator("#agirlikkutu").is_visible())
+    p.evaluate("sekmeSec('ara')"); k = p.locator("#izgara .k").nth(1); r.check("karttaki yüzde satırı gizli", not k.locator(".ayrinti").is_visible())
+    k.locator(".daha").click(); m = p.inner_text("#sarkimenu")
+    r.check("şarkı menüsü yazılı seçeneklerle", all(x in m for x in ("Listeye ekle", "Sözler", "Paylaş", "Spotify'da aç", "Beğendim", "Beat %")), m)
+    if S: p.screenshot(path=S + "menu.png")
+    b("Beğendim").click(); r.check("menüden beğenme çalışıyor", p.evaluate("sevdi.length") == 1 and p.locator("#sarkimenu").count() == 0)
+    p.evaluate("sekmeSec('kesfet');populer()"); p.wait_for_selector("#izgara .k"); p.evaluate("plGoster('d',[1,2].map(i=>({id:i,title:'Ş'+i,preview:'x',artist:{id:i,name:'S'},album:{id:i}})))")
+    p.evaluate("sekmeSec('pl')") if False else None
+    r.check("hazır listede az düğme", p.locator("#izgara>.plust:not(.aktarsatir)>button").count() == 2)
+    p.evaluate("sekmeSec('kesfet');oyunMenu()"); p.wait_for_timeout(200)
+    if S: p.screenshot(path=S + "oyunmenu.png")
     p.click("#ortadugme")
     for i in range(2):
         f = p.locator(".orta form").nth(i); f.locator("input").fill("a"); f.locator("button").click()
@@ -43,7 +54,7 @@ with app(previews=prev) as (p, err, calls):
     with p.expect_download() as dl: b("Paylaş veya indir").click()
     r.check("paylaşım kartı PNG", Path(dl.value.path()).read_bytes()[:4] == b"\x89PNG")
     b("Kapat").click()
-    p.evaluate("navigator.share=undefined;navigator.clipboard.writeText=async t=>{window.link=t};sekmeSec('kesfet');oyunMenu()"); b("Arkadaşınla yarış").click()
+    p.evaluate("navigator.share=undefined;navigator.clipboard.writeText=async t=>{window.link=t};sekmeSec('kesfet');oyunMenu()"); b("Arkadaşınla yarış").click(); r.check("yarış açıklaması", "Nasıl oynanır" in p.inner_text("#izgara")); b("Başla").click()
     def play():
         seen = []
         for n in range(8):
@@ -54,7 +65,7 @@ with app(previews=prev) as (p, err, calls):
     link = p.evaluate("window.link"); p.evaluate("h=>location.hash=h", link.split("#")[1]); p.wait_for_selector("#izgara button.ana")
     r.check("linkten açılınca gönderenin skoru", "8/8" in p.inner_text("#izgara"))
     b("▶ Çal").last.click() if False else p.locator("#izgara .oyun button.ana").click()
-    c = play(); r.check("iki oyuncu aynı soruları aynı sırayla görüyor", a == c); r.check("sonuç karşılaştırması", "Berabere" in p.inner_text("#izgara"))
+    c = play(); r.check("iki oyuncu aynı soruları aynı sırayla görüyor", a == c); r.check("sonuç karşılaştırması ve geri gönderme", "Berabere" in p.inner_text("#izgara") and "Sonucu arkadaşına gönder" in p.inner_text("#izgara"))
     for bad in ["abc", base64.urlsafe_b64encode(b'{"i":[1,2,3,4],"s":99}').decode().rstrip("=")]:
         p.evaluate("h=>location.hash=h", "yaris=" + bad); p.wait_for_timeout(200); r.check("bozuk link reddediliyor", "Geçersiz" in p.inner_text("#durum"))
     p.select_option("#dil", "en"); p.evaluate("oyunMenu()"); p.wait_for_timeout(200); r.check("İngilizce", "Challenge a friend" in p.inner_text(".oyun"))

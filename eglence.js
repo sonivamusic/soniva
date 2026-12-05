@@ -1,6 +1,17 @@
 // İki şarkının ortası, kişisel benzerlik ayarı, paylaşım kartı, arkadaşla yarış.
 (()=>{
-cevirEkle(`🎤 Karaoke|🎤 Karaoke|🎤 Karaoke|🎤 Karaoké|🎤 Karaoke|🎤 كاريوكي
+cevirEkle(`Aynı soruları çözeceksin; sonunda kimin kazandığını göreceksin.|You get the same questions and see who won at the end.|Du bekommst dieselben Fragen und siehst am Ende den Sieger.|Mêmes questions ; tu verras le gagnant à la fin.|Responderás las mismas preguntas y verás quién gana.|ستجيب عن الأسئلة نفسها وترى الفائز في النهاية.
+Nasıl oynanır?|How to play|So geht's|Comment jouer|Cómo jugar|كيف تلعب
+1. Önce 8 soruyu sen çöz.|1. First you answer 8 questions.|1. Zuerst beantwortest du 8 Fragen.|1. Réponds d'abord à 8 questions.|1. Primero responde 8 preguntas.|1. أجب أولًا عن 8 أسئلة.
+2. Sonunda çıkan linki arkadaşına gönder.|2. Send the link at the end to your friend.|2. Sende den Link am Ende an deinen Freund.|2. Envoie le lien final à ton ami.|2. Envía el enlace final a tu amigo.|2. أرسل الرابط في النهاية لصديقك.
+3. Arkadaşın aynı soruları çözer ve kimin kazandığını görür.|3. Your friend gets the same questions and sees who won.|3. Dein Freund bekommt dieselben Fragen und sieht, wer gewonnen hat.|3. Ton ami répond aux mêmes questions et voit le gagnant.|3. Tu amigo responde las mismas y ve quién ganó.|3. يجيب صديقك عن الأسئلة نفسها ويرى الفائز.
+Aynı anda oynamanız gerekmez.|You don't need to play at the same time.|Ihr müsst nicht gleichzeitig spielen.|Pas besoin de jouer en même temps.|No hace falta jugar a la vez.|لا يلزم اللعب في الوقت نفسه.
+▶ Başla|▶ Start|▶ Start|▶ Commencer|▶ Empezar|▶ ابدأ
+Şimdi linki arkadaşına gönder; o da aynı soruları çözsün.|Now send the link so your friend gets the same questions.|Sende jetzt den Link an deinen Freund.|Envoie maintenant le lien à ton ami.|Ahora envía el enlace a tu amigo.|أرسل الرابط الآن لصديقك.
+💬 Sonucu arkadaşına gönder|💬 Send the result to your friend|💬 Ergebnis senden|💬 Envoyer le résultat|💬 Enviar resultado|💬 أرسل النتيجة
+Ben|Me|Ich|Moi|Yo|أنا
+Sen|You|Du|Toi|Tú|أنت
+🎤 Karaoke|🎤 Karaoke|🎤 Karaoke|🎤 Karaoké|🎤 Karaoke|🎤 كاريوكي
 Şarkıyı çal, duyduğun satıra dokun; sözler oradan kaymaya başlar.|Play the song and tap the line you hear; lyrics scroll from there.|Spiel den Song und tippe die gehörte Zeile an.|Lance le titre et touche la ligne entendue.|Reproduce y toca la línea que oyes.|شغّل الأغنية والمس السطر الذي تسمعه.
 Şarkı başlayınca duyduğun satıra tekrar dokun.|When it starts, tap the line you hear again.|Tippe nach dem Start die gehörte Zeile erneut an.|Au démarrage, retouche la ligne entendue.|Cuando empiece, toca de nuevo la línea.|عند البدء المس السطر مرة أخرى.
 Hizalandı. Kayarsa başka bir satıra dokun.|Aligned. If it drifts, tap another line.|Ausgerichtet. Bei Abweichung andere Zeile antippen.|Calé. Si ça décale, touche une autre ligne.|Alineado. Si se desvía, toca otra línea.|تمت المزامنة. إن اختلّت المس سطرًا آخر.
@@ -39,11 +50,11 @@ const agirlik=Object.assign({beat:50,melodi:50,enerji:50,tini:50},(()=>{const v=
 const ozelPuan=s=>{const t=AGIRLIK.reduce((a,[k])=>a+agirlik[k],0);return t?AGIRLIK.reduce((a,[k])=>a+agirlik[k]*s[k],0)/t:s.ikisi};
 const puanE=puan;puan=(a,b)=>{const s=puanE(a,b);s.ozel=ozelPuan(s);return s};
 $("mod").append(el("option","Özel ayar",{value:"ozel"}));
-const ayarKutu=el("details","",{id:"agirlikkutu"}),ic=el("div");ayarKutu.append(el("summary","🎚️ Benzerlik ayarı"),ic);
+const ayarKutu=el("div","",{id:"agirlikkutu"}),ic=el("div");ayarKutu.append(el("small","🎚️ Benzerlik ayarı"),ic);
 ic.append(...AGIRLIK.map(([k,ad])=>{const e=el("label"),r=el("input","",{type:"range",min:0,max:100,step:5,value:agirlik[k],ariaLabel:ad});r.dataset.k=k;
  r.oninput=()=>{agirlik[k]=+r.value;yaz("agirlik",agirlik);$("mod").value="ozel";sonuc.forEach(p=>p.s.ozel=ozelPuan(p.s));if(secili&&!favGor)ciz()};e.append(el("span",ad),r);return e}));
-$("diger").before(ayarKutu);
-const gorunurluk=()=>ayarKutu.hidden=sekme!="ara";const sk=sekmeSec;sekmeSec=y=>{sk(y);gorunurluk()};
+$("ayar").append(ayarKutu);
+const gorunurluk=()=>ayarKutu.hidden=$("mod").value!="ozel";$("mod").addEventListener("change",gorunurluk);
 
 // ---- iki şarkının ortası ----
 function ortaAc(){const bu=temizle(),secilen=[null,null];durum("🔀 İki şarkının ortası");const k=el("div","",{className:"orta"});
@@ -90,12 +101,16 @@ function oynaYaris(l,rakip){const bu=temizle();$("ses").pause();$("calar").hidde
  const bitir=()=>{oyunSes.pause();durum("Oyun bitti!");const k=el("div","",{className:"k oyun"});k.append(el("h2",skor+"/"+l.length,{dir:"ltr"}));
   if(rakip!=null)k.append(el("b","Arkadaşının skoru: "+rakip+"/"+l.length),el("h3",skor>rakip?"Sen kazandın! 🎉":skor<rakip?"Arkadaşın kazandı.":"Berabere!"));
   const url=location.origin+location.pathname+"#yaris="+kodla_({i:ids,s:skor});
+  if(rakip!=null)k.append(dg("💬 Sonucu arkadaşına gönder",async e=>{const b=e.target,m="SONİVA 🤝 "+cevir("Ben")+": "+skor+"/"+l.length+" · "+cevir("Sen")+": "+rakip+"/"+l.length;try{if(navigator.share)await navigator.share({text:m});else{await navigator.clipboard.writeText(m);b.textContent="Kopyalandı"}}catch(h){if(h.name!="AbortError")prompt("SONİVA",m)}},{className:"ana"}));
+  else k.append(el("p","Şimdi linki arkadaşına gönder; o da aynı soruları çözsün."));
   k.append(dg("📤 Yarış linkini gönder",async e=>{const b=e.target;try{if(navigator.share)await navigator.share({title:"SONİVA",url});else{await navigator.clipboard.writeText(url);b.textContent="Link kopyalandı"}}catch(h){if(h.name!="AbortError")prompt("URL",url)}},{className:"ana"}),dg("Oyun menüsü",oyunMenu));$("izgara").replaceChildren(k);yenile()};
  const soru=()=>{if(bu!=is)return;oyunSes.pause();if(n==l.length){bitir();return}const d=l[n],s=[d,...l.filter(t=>t!==d).sort((a,b)=>karma(tohum+n+a.id)-karma(tohum+n+b.id)).slice(0,3)].sort((a,b)=>karma("s"+n+a.id)-karma("s"+n+b.id));
   oyunSes=new Audio(d.preview);durum("Hangi şarkı?");const k=el("div","",{className:"k oyun"}),ileri=dg("Sonraki soru",soru,{className:"ana",hidden:true});
   const b=s.map(t=>dg(t.title+" · "+t.artist.name,()=>{if(bu!=is)return;oyunSes.pause();n++;if(t===d)skor++;durum(t===d?"Doğru!":"Yanlış.");b.forEach((x,i)=>{x.disabled=true;if(s[i]===d)x.classList.add("dogru");else if(s[i]===t)x.classList.add("yanlis")});if(n==l.length)ileri.textContent="Sonucu gör";ileri.hidden=false;yenile()},{translate:false,className:"sik"}));
   k.append(el("h3","Soru "+(n+1)+"/"+l.length),...(rakip!=null?[el("small","Arkadaşının skoru: "+rakip+"/"+l.length)]:[]),dg("▶ Dinle",()=>{oyunSes.currentTime=0;oyunSes.play().catch(()=>{})}),...b,ileri);$("izgara").replaceChildren(k);yenile();oyunSes.play().catch(()=>{})};
  soru()}
+function yarisAnlat(){temizle();$("ses").pause();durum("🤝 Arkadaşınla yarış");const k=el("div","",{className:"k oyun"});
+ k.append(el("b","Nasıl oynanır?"),el("p","1. Önce 8 soruyu sen çöz."),el("p","2. Sonunda çıkan linki arkadaşına gönder."),el("p","3. Arkadaşın aynı soruları çözer ve kimin kazandığını görür."),el("small","Aynı anda oynamanız gerekmez."),dg("▶ Başla",yarisBaslat,{className:"ana"}),dg("Oyun menüsü",oyunMenu));$("izgara").replaceChildren(k);yenile();sonucaGit()}
 async function yarisBaslat(){const bu=temizle();$("ses").pause();durum("Yükleniyor…");try{const l=karistir((await api("chart/0/tracks?limit=50")).data.filter(t=>t.preview));const u=[...new Map(l.map(t=>[t.title+"|"+t.artist.name,t])).values()].slice(0,8);if(bu!=is)return;if(u.length<4){durum("Sonuç bulunamadı.");return}oynaYaris(u,null)}catch(h){if(bu==is)durum("Hata: "+h.message)}}
 async function linktenYaris(){if(!location.hash.startsWith("#yaris="))return;const kod=location.hash.slice(7);history.replaceState(null,"",location.pathname+location.search);sekmeSec("kesfet");const bu=temizle();
  let v;try{v=JSON.parse(atob(kod.replace(/-/g,"+").replace(/_/g,"/")));if(!Array.isArray(v.i)||v.i.length<4||v.i.length>8||!v.i.every(x=>Number.isSafeInteger(x)&&x>0)||new Set(v.i).size!=v.i.length||!Number.isInteger(v.s)||v.s<0||v.s>v.i.length)throw 0}catch{durum("Geçersiz yarış linki.");return}
@@ -103,7 +118,7 @@ async function linktenYaris(){if(!location.hash.startsWith("#yaris="))return;con
  if(g.some(r=>r.status!="fulfilled"||!r.value.preview)){durum("Hata: "+cevir("Geçersiz yarış linki."));return}
  const l=g.map(r=>r.value),k=el("div","",{className:"k oyun"});durum("🤝 Arkadaş yarışı");
  // ses ancak kullanıcı dokununca çalabildiği için oyun düğmeyle başlar
- k.append(el("b","Arkadaşının skoru: "+v.s+"/"+l.length),dg("▶ Çal",()=>oynaYaris(l,v.s),{className:"ana"}));$("izgara").replaceChildren(k);yenile();sonucaGit()}
-const menu=oyunMenu;oyunMenu=()=>{menu();$("izgara").querySelector(".oyun").append(dg("🤝 Arkadaşınla yarış",yarisBaslat))};
+ k.append(el("b","Arkadaşının skoru: "+v.s+"/"+l.length),el("p","Aynı soruları çözeceksin; sonunda kimin kazandığını göreceksin."),dg("▶ Çal",()=>oynaYaris(l,v.s),{className:"ana"}));$("izgara").replaceChildren(k);yenile();sonucaGit()}
+const menu=oyunMenu;oyunMenu=()=>{menu();const k=$("izgara").querySelector(".oyun"),b=dg("🤝 Arkadaşınla yarış",yarisAnlat,{className:"genis"}),ilk=k.querySelector(":scope>small:nth-last-of-type(3)");ilk?ilk.before(b):k.append(b)};
 addEventListener("hashchange",linktenYaris);gorunurluk();yenile();linktenYaris();
 })();

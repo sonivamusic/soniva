@@ -106,7 +106,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 /* karaoke, benzerlik ayarı, iki şarkının ortası, paylaşım kartı */
 .ksatir{display:block;width:100%!important;background:transparent!important;border:0!important;color:#a99cc9;font:inherit;margin:2px 0;min-height:40px;text-align:center}.ksatir.simdi{color:#fff;font-weight:700;background:#2b1568!important;border-radius:12px}
 .kbilgi{font-size:13px;color:#c9a8ff}#sozpencere .karaokedugme{flex:0 0 auto}.karaokedugme[aria-pressed=true]{background:#6a35ff}
-#agirlikkutu{max-width:520px;margin:6px auto;text-align:center}#agirlikkutu[hidden]{display:none}#agirlikkutu summary{cursor:pointer;min-height:40px;line-height:40px;color:#c9a8ff;font-size:14px}
+#agirlikkutu{flex-basis:100%;width:100%;max-width:520px;margin:6px auto;text-align:center}#agirlikkutu[hidden]{display:none}#agirlikkutu small{color:#c9a8ff}
 #agirlikkutu label{display:grid;grid-template-columns:90px 1fr;align-items:center;gap:10px;text-align:start}#agirlikkutu input{width:100%;min-height:36px;accent-color:#a06bff}
 .orta{grid-column:1/-1;display:flex;flex-direction:column;gap:14px;width:100%;max-width:640px;justify-self:center}.orta .onerilist button{min-height:44px;margin:0;white-space:normal}.orta .secildi{border-color:#c99bff;background:#2b1568}.orta .ana{min-height:50px;background:#6a35ff;color:#fff}
 #kartpencere{width:min(420px,94%);max-height:94dvh;box-sizing:border-box;background:#0d0620;color:#fff;border:1px solid #4b1d99;border-radius:20px;padding:14px;overflow:auto}#kartpencere[open]{display:flex;flex-direction:column;gap:8px}#kartpencere img{width:100%;border-radius:12px}#kartpencere button{min-height:46px;margin:0}
+/* sade ekranlar */
+.k .ayrinti{display:none}
+#sarkimenu{width:min(460px,100%);max-width:100%;max-height:85dvh;box-sizing:border-box;margin:auto auto 0;border:1px solid #4b1d99;border-radius:20px 20px 0 0;background:#12082b;color:#fff;padding:14px 14px max(14px,env(safe-area-inset-bottom));overflow:auto}
+#sarkimenu[open]{display:flex;flex-direction:column;gap:6px}#sarkimenu::backdrop{background:#000a}#sarkimenu>div{display:flex;flex-direction:column;text-align:center;overflow-wrap:anywhere}
+#sarkimenu>button,#sarkimenu>a{display:block;box-sizing:border-box;width:100%;min-height:46px;margin:0;padding:12px;border-radius:12px;text-align:center;font-size:15px;text-decoration:none}
+#sarkimenu>a{border:1px solid #3b2275;color:inherit}#sarkimenu>[aria-pressed=true]{background:#6a35ff}.menuayrinti{text-align:center;color:#aaa5c8}
+.oyun.oyunmenu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.oyun.oyunmenu>*{grid-column:1/-1;margin:0}.oyun.oyunmenu>button:not(.ana){grid-column:auto;white-space:normal}
+.oyun.oyunmenu>button.genis{grid-column:1/-1}.oyun p{margin:2px 0}
