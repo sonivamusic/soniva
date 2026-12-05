@@ -25,6 +25,7 @@ Seçilen şarkıya beat, melodi, enerji ve tını bakımından benzeyen şarkıl
 | `sozler.js` | Şarkı sözleri penceresi (kaynak LRCLIB; kalıcı saklanmaz) |
 | `eglence.js` | İki şarkının ortası, benzerlik ayarı, paylaşım kartı, linkle arkadaş yarışı |
 | `sade.js` | ⋯ şarkı menüsü (alttan pencere), "Diğer" grupları, iki sütunlu oyun menüsü |
+| `ayarlar.js` | Ayarlar sayfası: tema, dil, benzerlik, gizlilik ve veriler, yedek, yardım |
 | `firebase-config.js` | `window.SONIVA_FIREBASE`; `null` iken hesap düğmesi gizli |
 | `firestore.rules` | Firebase konsoluna elle yapıştırılan güvenlik kuralları |
 | `gizlilik.html` | Gizlilik bilgisi |
