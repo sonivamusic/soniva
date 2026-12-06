@@ -4,6 +4,7 @@ import { cal, karisikCal, sesAyar } from "./calar";
 import { AlbumKart, Bolum, Bos, Kart, ListeKart, Resim, SanatciKart, Satirlar, Sor, Yukle, git, useVeri } from "./bilesen";
 import { Ikon, Logo } from "./ikon";
 import { SeninIcinOneri } from "./kisisel";
+import { useHesap } from "./hesap";
 import { DilSec, sesDili } from "./dil";
 import { BenzerlikAyari } from "./benzer";
 import { aktarAc } from "./aktarim";
@@ -25,7 +26,7 @@ export function Ana() {
   const d = useDurum();
   const sarki = useVeri(() => veri<Sarki>("chart/0/tracks?limit=8"), "a-s", true), listeler = useVeri(() => veri<Liste>("chart/0/playlists?limit=12"), "a-l", true), sanatci = useVeri(() => veri<Sanatci>("chart/0/artists?limit=12"), "a-a", true), album = useVeri(() => veri<Album>("chart/0/albums?limit=12"), "a-al", true), yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y", true);
   const saat = new Date().getHours(), selam = saat < 6 ? "İyi geceler" : saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar";
-  const kisa = [["#/kesfet", "kesif", "Keşfet"], ["#/listelerim", "liste", "Playlist"], ["#/favoriler", "kalp", "Favoriler"], ["#/gecmis", "saat", "Geçmiş"]];
+  const hs = useHesap(), kisa = [["#/kesfet", "kesif", "Keşfet"], ["#/listelerim", "liste", "Playlist"], ["#/favoriler", "kalp", "Favoriler"], ["#/gecmis", "saat", "Geçmiş"]].filter((k, i) => !i || hs.durum === "yok" || hs.durum === "acik");
   return <>
     <div className="vitrin"><div className="aurora" aria-hidden="true" /><div className="buyuks"><Logo boy={128} /></div><small>{selam}</small><h1>Müziğin Yeni Hâli</h1><p>Aradığın şarkı, sanatçı ve playlist'leri keşfet.</p><Ara_Kutusu /></div>
     <nav className="kisayol">{kisa.map(k => <a key={k[0]} href={k[0]}><Ikon a={k[1]} /><b>{k[2]}</b></a>)}</nav>
