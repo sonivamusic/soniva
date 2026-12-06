@@ -127,3 +127,17 @@ main{overflow-x:clip}
 .arkadaslar>.cipler button[aria-pressed=true]{border-color:var(--ana)}
 .ozet ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:100%}.ozet li{display:flex;align-items:center;gap:8px}.ozet li span{flex:1;min-width:0;overflow-wrap:anywhere}
 .akis{list-style:none;padding:0;margin:0;display:grid;gap:8px}.akis li.olay{display:grid;gap:2px;padding:10px 14px}
+/* Profil sayfası: kapak + büyük avatar */
+.panel.profil.pheroi{padding:0;overflow:hidden;max-width:640px;width:100%;margin:0 auto 14px;align-items:stretch;gap:0}
+.pheroi .pkapak{height:120px;background:linear-gradient(135deg,var(--pr),color-mix(in srgb,var(--pr) 35%,#000))}
+.pheroi .pbilgi{display:flex;gap:16px;align-items:flex-end;padding:0 20px;margin-top:-48px;flex-wrap:wrap}
+.pheroi .pbilgi .avatar{border:4px solid var(--panel,#16161c);flex:none}
+.pheroi .pad{min-width:0;flex:1 1 200px;padding-bottom:4px}
+.pheroi .pad h2{margin:0;font-size:1.5rem;overflow-wrap:anywhere}
+.pheroi .pad small{opacity:.7;display:block}
+.pheroi .pad p{margin:6px 0 0;opacity:.85;overflow-wrap:anywhere}
+.pheroi>.dugmeler{padding:14px 20px 18px;display:flex;gap:8px;flex-wrap:wrap}
+.sayilar{max-width:640px;margin:0 auto 14px}
+.pduzenle{max-width:640px;margin:0 auto 14px;display:flex;flex-direction:column;gap:10px}
+.pduzenle summary{cursor:pointer;font-weight:700}
+.pduzenle .renkler{justify-content:flex-start}
