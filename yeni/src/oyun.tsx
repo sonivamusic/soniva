@@ -4,13 +4,14 @@ import { Sarki, al, api, bildir, oku } from "./veri";
 import { Bos, Resim, Satirlar, git } from "./bilesen";
 import { ses } from "./calar";
 import { karistir } from "./benzer";
-const TUR = [["pop", "Popüler", ""], ["tpop", "Türkçe pop", "türkçe pop"], ["trap", "Türkçe rap", "türkçe rap"], ["rock", "Rock", "rock classics"], ["90", "90'lar", "90s hits"], ["fav", "Favorilerim", ""]];
+const TUR: [string, string, string, string][] = [["pop", "Popüler", "", "🔥"], ["mix", "Tümü karışık", "", "🎲"], ["tpop", "Türkçe pop", "türkçe pop", "🇹🇷"], ["trap", "Türkçe rap", "türkçe rap", "🎤"], ["arabesk", "Arabesk", "arabesk", "🌙"], ["hiphop", "Hip-Hop", "hip hop hits", "🧢"], ["rb", "R&B", "r&b hits", "💜"], ["rock", "Rock", "rock classics", "🎸"], ["metal", "Metal", "metal classics", "🤘"], ["indie", "Indie", "indie hits", "🌿"], ["dans", "Dans", "dance hits", "🪩"], ["elektro", "Elektronik", "electronic", "🎛️"], ["latin", "Latin", "latin hits", "💃"], ["kpop", "K-pop", "k-pop hits", "🌸"], ["caz", "Caz", "jazz classics", "🎷"], ["80", "80'ler", "80s hits", "📼"], ["90", "90'lar", "90s hits", "💿"], ["2000", "2000'ler", "2000s hits", "📀"], ["fav", "Favorilerim", "", "❤️"]];
 const MOD: [string, string][] = [["klasik", "Şarkıyı tahmin et"], ["sanatci", "Sanatçıyı tahmin et"], ["kisa", "İlk saniyeler"], ["kapak", "Kapaktan tahmin"], ["can", "Üç can"]];
 const ACIKLAMA: Record<string, [string, string]> = { klasik: ["🎵", "Çalan şarkıyı dört seçenekten bul"], sanatci: ["🎤", "Şarkıyı kimin söylediğini bul"], kisa: ["⏱️", "2 saniyeden başla, az dinleyip bil"], kapak: ["🖼️", "Bulanık kapaktan albümü tahmin et"], can: ["❤️", "3 yanlışa kadar hakkın var"] };
 const rekor = (a: string) => Number(oku("rekor_" + a)) || 0;
 const yazK = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const anahtar = (m: string, s: boolean) => (s ? (m == "klasik" ? "sureli" : m + "_sureli") : m);
 async function sarkilar(tur: string): Promise<Sarki[]> {
+  if (tur == "mix") { const k = TUR.filter(t => t[2]); tur = k[Math.floor(Math.random() * k.length)][0]; }
   if (tur == "fav") return al().fav.sarki; if (tur == "pop") return (await api("chart/0/tracks?limit=100")).data;
   const pl = (await api("search/playlist?limit=3&q=" + encodeURIComponent(TUR.find(t => t[0] == tur)![2]))).data; return pl.length ? (await api("playlist/" + pl[0].id + "/tracks?limit=100")).data : [];
 }
@@ -80,8 +81,8 @@ export function Oyunlar({ yaris }: { yaris?: string }) {
     {davet && <div className="panel oyundavet"><p>Arkadaşının skoru: {davet.rakip}/{davet.liste.length}. Aynı soruları çözeceksin.</p><button className="dugme" onClick={() => baslat({ tip: "yaris", liste: davet.liste, rakip: davet.rakip })}>Yarışa başla</button></div>}
     <p className="soluk">Dinle, tahmin et, rekor kır. Arkadaşınla yarışabilirsin.</p>
     <div className="oyunozet"><span><b>{rekor("puan")}</b><small>En yüksek puan</small></span><span><b>{g?.seri || 0}</b><small>Günlük seri</small></span><span><b>{Math.max(...MOD.map(m => rekor(anahtar(m[0], false))))}</b><small>En iyi skor</small></span></div>
-    <h2 className="oyunbaslik">Müzik türü</h2>
-    <div className="cipler" role="group" aria-label="Müzik türü">{TUR.map(t => <button key={t[0]} aria-pressed={tur === t[0]} onClick={() => setT(t[0])}>{t[1]}</button>)}</div>
+    <h2 className="oyunbaslik">Müzik türü</h2><small className="soluk">{tur === "mix" ? "Her soru rastgele bir türden gelir." : tur === "fav" ? "Beğendiğin şarkılardan sorulur." : `Sorular ${TUR.find(t => t[0] === tur)![1]} şarkılarından gelir.`}</small>
+    <div className="cipler" role="group" aria-label="Müzik türü">{TUR.map(t => <button key={t[0]} aria-pressed={tur === t[0]} onClick={() => setT(t[0])}><span aria-hidden="true">{t[3]}</span> {t[1]}</button>)}</div>
     <label className="sureli"><input type="checkbox" checked={sureli} onChange={e => setS(e.target.checked)} /> Süreli (60 sn): zamana karşı oyna</label>
     <h2 className="oyunbaslik">Tek başına</h2>
     <div className="oyunmenu">{MOD.map((m, i) => <button key={m[0]} className={"turkart k" + ((i % 4) + 1)} onClick={() => baslat({ mod: m[0], sureli, tur })}><span className="oyunsimge" aria-hidden="true">{ACIKLAMA[m[0]][0]}</span><b>{m[1]}</b><small>{ACIKLAMA[m[0]][1]}</small><small className="rekoretiket">Rekor: {rekor(anahtar(m[0], sureli))}</small></button>)}
