@@ -2,6 +2,8 @@
 import { SevilenSanatcilar } from "./kisisel";
 import { paylas } from "./oyun";
 import { cal } from "./calar";
+import { listeEkle } from "./ek";
+import { aktarAc } from "./aktarim";
 import { Ikon } from "./ikon";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Ben, Sarki, al, bildir, degistir, dizi, oku, resimUygun, sarkilar, useDurum, yerelDegisti } from "./veri";
@@ -51,7 +53,7 @@ function useCanli(yol: string) {
 }
 // arkadaş listesi başka cihazdan değişirse burada da güncellenir
 let izleKapat: any;
-function izle(uid: string) { izleKapat?.(); izleKapat = db.doc("users/" + uid).onSnapshot?.((d: any) => { if (!d.exists || d.metadata?.hasPendingWrites || kim?.uid !== uid || !h.ad) return; const yeni = arkadaslar(d.data().tercih); if (yeni.join() !== arkadaslar(h.tercih).join()) koy({ tercih: { ...h.tercih, arkadaslar: yeni } }); }, () => {}); }
+function izle(uid: string) { izleKapat?.(); izleKapat = db.doc("users/" + uid).onSnapshot?.((d: any) => { if (!d.exists || d.metadata?.hasPendingWrites || kim?.uid !== uid || !h.ad) return; const yeni = arkadaslar(d.data().tercih), tl = takipListe(d.data().tercih); if (yeni.join() !== arkadaslar(h.tercih).join() || JSON.stringify(tl) !== JSON.stringify(takipListe(h.tercih))) koy({ tercih: { ...h.tercih, arkadaslar: yeni, takipListe: tl } }); }, () => {}); }
 async function paylasimKaydet(t: any) {
   const eski = !!h.tercih.kartAcik; let kartAcik = !!t.kartAcik, olmadi = false, kod = "";
   if (kartAcik !== eski || kartAcik) try { await (kartAcik ? kartYaz() : db.doc("kartlar/" + h.ad).delete()); } catch (e: any) { olmadi = true; kartAcik = eski; kod = String(e?.code || e?.message || "").slice(0, 60); }
@@ -71,6 +73,18 @@ async function arkadasDegistir(ad: string, ekle: boolean) {
   try { await gonder(); } catch { koy({ tercih: once }); bildir("Eşitlenemedi. İnternetini kontrol et."); return false; }
   await takipciYaz(ad, ekle).catch(() => {});
   bildir(ekle ? "Takip ediliyor" : "Takip bırakıldı"); return true;
+}
+// Takip edilen playlist'ler (kişiye özel, tercih.takipListe): { u: sahibi, id: liste no, ad }
+type TL = { u: string; id: number | string; ad: string };
+const takipListe = (t: any): TL[] => dizi<any>(t?.takipListe).filter(x => x && typeof x.u == "string" && AD.test(x.u) && (typeof x.id == "number" || (typeof x.id == "string" && x.id.length < 40)) && typeof x.ad == "string").map(x => ({ u: x.u, id: x.id, ad: x.ad.slice(0, 60) })).slice(0, 100);
+async function listeTakipDegistir(u: string, id: number | string, ad: string, ekle: boolean) {
+  if (!h.ad) { hesapPenceresi(); return false; }
+  if (ekle && u === h.ad) { bildir("Kendi playlist'ini takip edemezsin."); return false; }
+  const once = h.tercih, l = takipListe(once).filter(x => !(x.u === u && x.id === id));
+  if (ekle && l.length >= 100) { bildir("Takip listen dolu."); return false; }
+  koy({ tercih: { ...once, takipListe: ekle ? [{ u, id, ad }, ...l] : l } });
+  try { await gonder(); } catch { koy({ tercih: once }); bildir("Eşitlenemedi. İnternetini kontrol et."); return false; }
+  bildir(ekle ? "Playlist takip ediliyor" : "Playlist takibi bırakıldı"); return true;
 }
 // Takipçiler: takipciler/{takip edilen}/kisiler/{takip eden}. Listeyi sahibi görür; sahibi açarsa herkes.
 async function takipciYaz(ad: string, ekle: boolean) {
@@ -198,7 +212,7 @@ const guvenli = (l: any): Sarki[] => sarkilar(l).filter(p => Number.isSafeIntege
 function Baskasi({ ad }: { ad: string }) {
   const ben = useHesap(), arkadas = arkadaslar(ben.tercih).includes(ad); const [mesgul, setMesgul] = useState(false);
   const p = useCanli("profiles/" + ad), k = useCanli("kartlar/" + ad).v as Ben | null;
-  const v = p.v && { k, l: ([["Favoriler", guvenli(p.v.fav), false], ["Son dinlenenler", guvenli(p.v.son), false], ...dizi<any>(p.v.listeler).slice(0, 20).map(x => [String(x?.ad).slice(0, 60), guvenli(x?.l), true])] as [string, Sarki[], boolean][]).filter(x => x[1].length) };
+  const v = p.v && { k, l: ([["Favoriler", guvenli(p.v.fav), false], ["Son dinlenenler", guvenli(p.v.son), false], ...dizi<any>(p.v.listeler).slice(0, 20).map(x => [String(x?.ad).slice(0, 60), guvenli(x?.l), true, x?.id])] as [string, Sarki[], boolean, any?][]).filter(x => x[1].length) };
   const benim = ben.ad === ad, listeler = v ? v.l.filter(x => x[2]) : [], digerleri = v ? v.l.filter(x => !x[2]) : [];
   const [acik, setAcik] = useState(-1), [tumu, setTumu] = useState<string[]>([]), [kimler, setKimler] = useState(false);
   const t = useTakipciler(ad, typeof p.v?.uid == "string" ? p.v.uid : undefined);
@@ -213,7 +227,7 @@ function Baskasi({ ad }: { ad: string }) {
     {!benim && !arkadas && <p className="soluk">Takip ettiğin kişi seni takipçilerinde görür.</p>}
     {kimler && t.l && <div className="arkadaslar">{t.l.length ? <ul>{t.l.map(x => <KisiSatiri key={x} ad={x} />)}</ul> : <p className="soluk">Henüz takipçi yok.</p>}</div>}
     {!k && <p className="soluk">Ad ve fotoğraf paylaşılmıyor.</p>}
-    {!!listeler.length && <Bolum baslik="Herkese açık playlist'ler"><div className="plkartlar">{listeler.map((x, i) => <button key={i} aria-expanded={acik === i} onClick={() => setAcik(acik === i ? -1 : i)}><span className="plkapak">{x[1][0]?.album.cover_medium ? <img src={x[1][0].album.cover_medium} alt="" /> : "♫"}</span><b translate="no">{x[0]}</b><small>{`${x[1].length} şarkı`}</small></button>)}</div>{listeler[acik] && <Satirlar l={listeler[acik][1]} />}</Bolum>}
+    {!!listeler.length && <Bolum baslik="Herkese açık playlist'ler"><div className="plkartlar">{listeler.map((x, i) => <button key={i} aria-expanded={acik === i} onClick={() => setAcik(acik === i ? -1 : i)}><span className="plkapak">{x[1][0]?.album.cover_medium ? <img src={x[1][0].album.cover_medium} alt="" /> : "♫"}</span><b translate="no">{x[0]}</b><small>{`${x[1].length} şarkı`}</small></button>)}</div>{listeler[acik] && <>{!benim && listeler[acik][3] != null && (() => { const x = listeler[acik], t = takipListe(ben.tercih).some(y => y.u === ad && y.id === x[3]); return <div className="dugmeler"><button className="takip" aria-pressed={t} disabled={mesgul || ben.durum !== "acik"} onClick={async () => { setMesgul(true); await listeTakipDegistir(ad, x[3], x[0], !t); setMesgul(false); }}>{t ? "Playlist takip ediliyor" : "Playlist'i takip et"}</button><ListeIslem ad={x[0]} l={x[1]} /></div>; })()}<Satirlar l={listeler[acik][1]} /></>}</Bolum>}
     {digerleri.map(x => { const hepsi = tumu.includes(x[0]); return <Bolum key={x[0]} baslik={x[0]}><Satirlar l={hepsi ? x[1] : x[1].slice(0, 5)} />{x[1].length > 5 && <div className="dugmeler"><button className="dugme ikincil" onClick={() => setTumu(hepsi ? tumu.filter(y => y !== x[0]) : [...tumu, x[0]])}>{hepsi ? "Daha az göster" : "Tümünü gör"}</button></div>}</Bolum>; })}
     {!v.l.length && <Bos baslik="Paylaşılan bir şey yok." />}</div>;
 }
@@ -250,6 +264,20 @@ function ArkadasIc({ sayfa }: { sayfa: string }) {
   const s = useHesap(), baslik = sayfa === "arkadas-ara" ? "Arkadaş bul" : sayfa === "takipciler" ? "Takipçiler" : "Arkadaş etkinliği";
   if (!s.ad) return <><h1>{baslik}</h1><Bos baslik="Önce bir kullanıcı adı seçmelisin."><button className="dugme" onClick={() => hesapPenceresi()}>Hesap</button></Bos></>;
   return <><h1>{baslik}</h1><div className="arkadaslar"><Sekmeler s={sayfa} />{sayfa === "arkadas-ara" ? <ArkadasArama /> : sayfa === "takipciler" ? <Takipciler /> : <ArkadasListesi />}</div></>;
+}
+// başkasının herkese açık playlist'i: kendi listene kopyala ya da Spotify / YouTube Music'e aktar
+function ListeIslem({ ad, l }: { ad: string; l: Sarki[] }) {
+  return <><button className="dugme ikincil" onClick={() => listeEkle(ad, l)}>Kendi listeme kopyala</button><button className="dugme ikincil" onClick={() => aktarAc(ad, l)}>Spotify / YouTube Music'e aktar</button></>;
+}
+function TakipListeKart({ x }: { x: TL }) {
+  const p = useCanli("profiles/" + x.u), [acik, setAcik] = useState(false);
+  const liste = p.bitti && p.v ? dizi<any>(p.v.listeler).find(y => y?.id === x.id) : null, l = liste ? guvenli(liste.l) : [];
+  return <li className="panel takipliste"><button aria-expanded={acik} onClick={() => setAcik(!acik)}><span className="plkapak">{l[0]?.album.cover_medium ? <img src={l[0].album.cover_medium} alt="" /> : "♫"}</span><span translate="no"><b>{x.ad}</b><small>@{x.u}</small></span><small>{!p.bitti ? "…" : liste ? `${l.length} şarkı` : "Artık paylaşılmıyor"}</small></button>
+    <button className="dugme ikincil" aria-label={"Takibi bırak: " + x.ad} onClick={() => listeTakipDegistir(x.u, x.id, x.ad, false)}>Bırak</button>{acik && l.length > 0 && <div className="tlsarkilar"><div className="dugmeler"><ListeIslem ad={x.ad} l={l} /></div><Satirlar l={l} /></div>}</li>;
+}
+export function TakipListeleri() {
+  const s = useHesap(), l = takipListe(s.tercih); if (!s.ad || !l.length) return null;
+  return <Bolum baslik="Takip ettiğin playlist'ler"><ul className="arkadaslar">{l.map(x => <TakipListeKart key={x.u + "/" + x.id} x={x} />)}</ul></Bolum>;
 }
 export const Arkadaslar = ({ sayfa }: { sayfa: string }) => (ayar ? <Kilit metin="Arkadaşlarını görmek için giriş yap."><ArkadasIc key={sayfa} sayfa={sayfa} /></Kilit> : <Bos baslik="Hesap servisine ulaşılamadı. İnternetini kontrol et." />);
 export const KullaniciSayfa = ({ ad }: { ad: string }) => (AD.test(ad) && ayar ? <Kilit metin="Profilleri görmek için giriş yap."><Baskasi ad={ad} /></Kilit> : <Bos baslik="Kullanıcı bulunamadı." />);

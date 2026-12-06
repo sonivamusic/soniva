@@ -105,3 +105,4 @@ main{overflow-x:clip}
 .hesapust{display:flex;align-items:center;gap:12px}.hesapust span{display:flex;flex-direction:column;min-width:0}.hizli{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hizli .dugme{min-height:44px;font-size:13px;padding:0 8px}.hesapic h3{margin:8px 0 0;font-size:16px}
 .sayilar{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
 .arkadaslar .aktif{color:var(--acik);font-size:12px}
+.takipliste{flex-wrap:wrap}.takipliste>button:first-child{display:flex;align-items:center;gap:12px;flex:1;min-width:0;background:none;border:0;color:inherit;font:inherit;text-align:left;padding:0}.takipliste>button:first-child>span:nth-child(2){display:flex;flex-direction:column;min-width:0;flex:1;overflow-wrap:anywhere}.takipliste .plkapak{width:52px;flex:none;font-size:22px}.tlsarkilar{flex:1 0 100%}
