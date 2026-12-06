@@ -111,11 +111,19 @@ service cloud.firestore {
         && (d.tip == 'liste' || d.sarkilar.size() == 1)
         && karsilikli(ad, d.kimden);
     }
+    // "Seni takip etti" bildirimi: yalnızca gerçekten takip ediyorsan, tek belge (kimden_takip)
+    function takipBildirimi(ad, id, d) {
+      return d.keys().hasOnly(['kimden', 'uid', 't', 'tip', 'ad'])
+        && d.uid == request.auth.uid && benimAdim(d.kimden) && d.kimden != ad
+        && id == d.kimden + '_takip' && d.t is int && d.tip == 'takip'
+        && d.ad is string && d.ad.size() <= 60
+        && exists(/databases/$(database)/documents/takipciler/$(ad)/kisiler/$(d.kimden));
+    }
     match /gelen/{ad}/ogeler/{id} {
       allow list: if giris() && benimAdim(ad) && request.query.limit <= 50;
       allow get: if giris() && benimAdim(ad);
-      allow create: if giris() && gelenGecerli(ad, id, request.resource.data);
-      allow update: if giris() && gelenGecerli(ad, id, request.resource.data)
+      allow create: if giris() && (gelenGecerli(ad, id, request.resource.data) || takipBildirimi(ad, id, request.resource.data));
+      allow update: if giris() && (gelenGecerli(ad, id, request.resource.data) || takipBildirimi(ad, id, request.resource.data))
         && resource.data.kimden == request.resource.data.kimden;
       allow delete: if giris() && (benimAdim(ad) || resource.data.uid == request.auth.uid);
     }

@@ -74,6 +74,8 @@ async function arkadasDegistir(ad: string, ekle: boolean) {
   koy({ tercih: { ...once, arkadaslar: ekle ? [ad, ...l] : l } });
   try { await gonder(); } catch { koy({ tercih: once }); bildir("Eşitlenemedi. İnternetini kontrol et."); return false; }
   await takipciYaz(ad, ekle).catch(() => {});
+  // karşı tarafın gelen kutusuna "seni takip etti" bildirimi (en iyi çaba; aynı kişi için tek belge, takip bırakılınca silinir)
+  try { const r = db.doc("gelen/" + ad + "/ogeler/" + h.ad + "_takip"); if (ekle) await r.set(temiz({ kimden: h.ad, uid: kim.uid, t: Date.now(), tip: "takip", ad: h.ad })); else await r.delete(); } catch {}
   bildir(ekle ? "Takip ediliyor" : "Takip bırakıldı"); return true;
 }
 // Takip edilen playlist'ler (kişiye özel, tercih.takipListe): { u: sahibi, id: liste no, ad }
@@ -247,7 +249,7 @@ function KisiSatiri({ ad }: { ad: string }) {
   return <li className="panel"><a href={"#/u/" + ad}><Yuz boy={52} b={k || {}} /><span translate="no"><b>{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</b>{son ? <><small>{son.title + " · " + son.artist.name}</small></> : <small translate="yes">Paylaşılan etkinlik yok</small>}{aktif && <small className={"aktif" + (simdi ? " simdi" : "")} translate="yes">{(simdi ? "🎧 " : "") + aktif}</small>}{z && <small className="zevk" translate="yes">{`Ortak zevk %${z.yuzde}`}</small>}</span></a>
     {son && <button className="yuvar sondinledi" aria-label={"Çal: " + son.title} onClick={() => cal([son])}><Ikon a="cal" /></button>}</li>;
 }
-const Sekmeler = ({ s }: { s: string }) => <nav className="cipler">{[["arkadaslar", "Arkadaş etkinliği"], ["gelen", "Gelen kutusu"], ["takipciler", "Takipçiler"], ["arkadas-ara", "Arkadaş bul"]].map(x => <a key={x[0]} href={"#/" + x[0]} aria-current={s === x[0] ? "page" : undefined}>{x[1]}</a>)}</nav>;
+const Sekmeler = ({ s }: { s: string }) => <nav className="cipler">{[["arkadaslar", "Arkadaş etkinliği"], ["gelen", "Gelen kutusu"], ["takipciler", "Takipçiler"], ["arkadas-ara", "Arkadaş bul"]].map(x => <a key={x[0]} href={"#/" + x[0]} aria-current={s === x[0] ? "page" : undefined}>{x[1]}{x[0] === "gelen" && <GelenRozet />}</a>)}</nav>;
 function ArkadasListesi() {
   const s = useHesap(), l = arkadaslar(s.tercih);
   return <>{l.length ? <ul>{l.map(x => <KisiSatiri key={x} ad={x} />)}</ul> : <Bos baslik="Henüz kimseyi takip etmiyorsun."><a className="dugme" href="#/arkadas-ara">Arkadaş bul</a></Bos>}</>;
@@ -302,6 +304,18 @@ export function TakipListeleri() {
   const s = useHesap(), l = takipListe(s.tercih); if (!s.ad || !l.length) return null;
   return <Bolum baslik="Takip ettiğin playlist'ler"><ul className="arkadaslar">{l.map(x => <TakipListeKart key={x.u + "/" + x.id} x={x} />)}</ul></Bolum>;
 }
+// gelen kutusundaki öğe sayısı (canlı); menüde ve sekmede küçük rozet olarak görünür
+export function GelenRozet() {
+  const s = useHesap(); const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!s.ad) { setN(0); return; } let canli = true, kapat: any, t: any;
+    const geldi = (q: any) => canli && setN(q.docs.filter((d: any) => { const x = d.data(); return AD.test(String(x.kimden)) && ["sarki", "liste", "takip"].includes(x.tip); }).length);
+    const olmadi = () => { if (!canli) return; clearTimeout(t); t = setTimeout(bagla, 30000); };
+    function bagla() { try { kapat?.(); const c = db.collection("gelen/" + s.ad + "/ogeler").limit(50); if (c.onSnapshot) kapat = c.onSnapshot(geldi, olmadi); else c.get().then(geldi, olmadi); } catch { olmadi(); } }
+    bagla(); return () => { canli = false; clearTimeout(t); kapat?.(); };
+  }, [s.ad]);
+  return n ? <span className="rozet" aria-label={`${n} yeni`} translate="no">{n}</span> : null;
+}
 // Ortak zevk: iki kişinin favori ve son dinlediği şarkılardaki sanatçı benzerliği (yalnızca ikisi de paylaşıyorsa hesaplanır)
 function zevk(b: Sarki[]) {
   const a = [...al().fav.sarki, ...al().gecmis]; if (!a.length || !b.length) return null;
@@ -354,7 +368,7 @@ function GelenKutusu() {
   const s = useHesap(); const [l, setL] = useState<any[] | null>(null); const [hata, setHata] = useState(false); const [, tik] = useState(0);
   useEffect(() => {
     if (!s.ad) return; let canli = true, kapat: any, t: any;
-    const geldi = (q: any) => canli && (setHata(false), setL(q.docs.map((d: any) => ({ ...d.data(), id: d.id })).filter((x: any) => typeof x.id == "string" && x.id.length < 100 && AD.test(String(x.kimden)) && (x.tip == "sarki" || x.tip == "liste") && typeof x.t == "number").sort((a: any, b: any) => b.t - a.t).slice(0, 50)));
+    const geldi = (q: any) => canli && (setHata(false), setL(q.docs.map((d: any) => ({ ...d.data(), id: d.id })).filter((x: any) => typeof x.id == "string" && x.id.length < 100 && AD.test(String(x.kimden)) && (x.tip == "sarki" || x.tip == "liste" || x.tip == "takip") && typeof x.t == "number").sort((a: any, b: any) => b.t - a.t).slice(0, 50)));
     const olmadi = () => { if (!canli) return; setHata(true); setL(x => x || []); clearTimeout(t); t = setTimeout(bagla, 30000); };
     function bagla() { try { kapat?.(); const c = db.collection("gelen/" + s.ad + "/ogeler").limit(50); if (c.onSnapshot) kapat = c.onSnapshot(geldi, olmadi); else c.get().then(geldi, olmadi); } catch { olmadi(); } }
     bagla(); const i = setInterval(() => tik(x => x + 1), 6e4); return () => { canli = false; clearTimeout(t); clearInterval(i); kapat?.(); };
@@ -362,6 +376,8 @@ function GelenKutusu() {
   if (!l) return <p className="soluk">Yükleniyor…</p>;
   const sil = async (id: string) => { try { await db.doc("gelen/" + s.ad + "/ogeler/" + id).delete(); setL(l.filter(x => x.id !== id)); } catch { bildir("İşlem tamamlanamadı."); } };
   return <>{hata && <p className="soluk" role="status">Gelen kutusu şu an alınamadı.</p>}{l.length ? <ul>{l.map(x => { const sk = guvenli(x.sarkilar), baslik = String(x.ad || "").slice(0, 60);
+    if (x.tip == "takip") return <li key={x.id} className="panel gelen"><span><small translate="yes">{"Takip · " + gecen(x.t)}</small><b translate="no">@{x.kimden}</b><small translate="yes">Seni takip etmeye başladı</small></span>
+      <div className="dugmeler"><a className="dugme" href={"#/u/" + x.kimden}>Profili gör</a><button className="dugme ikincil" onClick={() => sil(x.id)}>Sil</button></div></li>;
     return <li key={x.id} className="panel gelen"><span><small translate="yes">{(x.tip == "sarki" ? "Şarkı · " : "Playlist · ") + gecen(x.t)}</small><b translate="no">{x.tip == "sarki" && sk[0] ? sk[0].title + " · " + sk[0].artist.name : baslik}</b><small translate="no">@{x.kimden}{x.tip == "liste" ? ` · ${sk.length} şarkı` : ""}</small></span>
       <div className="dugmeler"><button className="dugme" disabled={!sk.length} onClick={() => cal(sk)}>Çal</button>{x.tip == "sarki" ? <button className="dugme ikincil" disabled={!sk.length} onClick={() => { if (al().fav.sarki.some(p => p.id === sk[0].id)) bildir("Zaten favorilerinde"); else { favDegistir("sarki", sade(sk[0])); bildir("Favorilere eklendi"); } }}>Favoriye ekle</button> : <button className="dugme ikincil" disabled={!sk.length} onClick={() => listeEkle(baslik, sk)}>Listeme ekle</button>}<button className="dugme ikincil" onClick={() => sil(x.id)}>Sil</button></div></li>; })}</ul> : <Bos baslik="Gelen kutun boş."><small>Karşılıklı takipleştiğin arkadaşların sana şarkı ve playlist gönderebilir.</small></Bos>}</>;
 }

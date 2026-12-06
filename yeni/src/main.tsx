@@ -14,7 +14,7 @@ import { Cevrimdisi, PaylasilanListe } from "./ek";
 import { Oyunlar } from "./oyun";
 import { AktarPenceresi, spotifyDonus } from "./aktarim";
 import { BenzerSayfa, Orta } from "./benzer";
-import { Arkadaslar, Avatar, GonderPenceresi, HesapPenceresi, Kilit, KullaniciSayfa, Profil, hesapBaslat, hesapPenceresi, useHesap } from "./hesap";
+import { Arkadaslar, Avatar, GelenRozet, GonderPenceresi, HesapPenceresi, Kilit, KullaniciSayfa, Profil, hesapBaslat, hesapPenceresi, useHesap } from "./hesap";
 const MENU = [["", "ev", "Ana Sayfa"], ["ara", "ara", "Ara"], ["kesfet", "kesif", "Keşfet"], ["listelerim", "liste", "Playlist"], ["favoriler", "kalp", "Favoriler"], ["gecmis", "saat", "Geçmiş"], ["oyunlar", "oyun", "Oyunlar"]];
 const GIRIS = ["listelerim", "favoriler", "gecmis"];
 const oku = () => location.hash.replace(/^#\/?/, "").split("/").map(x => { try { return decodeURIComponent(x); } catch { return x; } });
@@ -41,7 +41,7 @@ function Uygulama() {
   if (!girisli) return <>{mesaj && <div className="bildirim" role="status">{mesaj}</div>}<HesapPenceresi kapi /></>;
   return <div className={"duzenek" + (c.sirada && c.kuyruk.length ? " sirali" : "") + (c.kuyruk.length ? " calarli" : "")}>
     <aside className="yan"><a className="marka" href="#/"><Logo /><b>SONİVA</b></a><nav>{MENU.filter(m => girisli || !GIRIS.includes(m[0])).map(m => <a key={m[0]} href={"#/" + m[0]} aria-current={secili(m[0])}><Ikon a={m[1]} />{m[2]}</a>)}</nav>
-      {girisli && <><small>Kitaplığım</small><nav><a href="#/ozel" aria-current={secili("ozel")}><Ikon a="kesif" />Sana özel</a><a href="#/muzik" aria-current={secili("muzik")}><Ikon a="mik" />Müzik profilim</a><a href="#/profil" aria-current={secili("profil")}><Ikon a="kisi" />Profil</a><a href="#/arkadaslar" aria-current={secili("arkadaslar") || secili("arkadas-ara") || secili("takipciler")}><Ikon a="kisi" />Arkadaşlar</a><a href="#/favoriler/album"><Ikon a="kitap" />Albümler</a><a href="#/ayarlar" aria-current={secili("ayarlar")}><Ikon a="ayar" />Ayarlar</a></nav></>}
+      {girisli && <><small>Kitaplığım</small><nav><a href="#/ozel" aria-current={secili("ozel")}><Ikon a="kesif" />Sana özel</a><a href="#/muzik" aria-current={secili("muzik")}><Ikon a="mik" />Müzik profilim</a><a href="#/profil" aria-current={secili("profil")}><Ikon a="kisi" />Profil</a><a href="#/arkadaslar" aria-current={secili("arkadaslar") || secili("arkadas-ara") || secili("takipciler")}><Ikon a="kisi" />Arkadaşlar<GelenRozet /></a><a href="#/favoriler/album"><Ikon a="kitap" />Albümler</a><a href="#/ayarlar" aria-current={secili("ayarlar")}><Ikon a="ayar" />Ayarlar</a></nav></>}
       {h.durum !== "yok" && <button className="hesapdugme" onClick={() => hesapPenceresi()}>{h.durum === "acik" ? <><Avatar boy={28} /><span translate="no">{h.ad ? "@" + h.ad : "Hesap"}</span></> : <><Ikon a="kisi" />Giriş yap</>}</button>}<a className="premiumkutu" href="#/premium"><Ikon a="tac" /><b>SONİVA Premium</b><small>Yakında</small></a></aside>
     <header className="ust"><a className="marka" href="#/"><Logo boy={30} /><b>SONİVA</b></a><span className="deneme">Deneme sürümü</span>{h.durum !== "yok" && <button className="yuvar" aria-label="Hesap" onClick={() => hesapPenceresi()}>{h.durum === "acik" ? <Avatar boy={32} /> : <Ikon a="kisi" />}</button>}<a className="yuvar" href="#/ayarlar" aria-label="Ayarlar"><Ikon a="ayar" /></a></header>
     <Cevrimdisi /><main key={y.join("/")}><Sayfa y={y} /></main>

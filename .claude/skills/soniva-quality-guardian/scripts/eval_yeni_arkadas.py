@@ -78,6 +78,7 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector("text=Henüz kimseyi takip etmiyorsun.")
         R.check(f"{boy} çıkarma kaydedildi", p.evaluate("db['users/u1'].tercih.arkadaslar.length") == 0)
         R.check(f"{boy} takibi bırakınca takipçi siliniyor", p.evaluate("!db['takipciler/ayse/kisiler/deneme']"))
+        R.check(f"{boy} takibi bırakınca bildirim de siliniyor", p.evaluate("!db['gelen/ayse/ogeler/deneme_takip']"))
         p.evaluate("db['takipciler/deneme/kisiler/ayse']={uid:'u2',hedef:'u1'};db['takipciler/deneme/kisiler/eski']={uid:'u9',hedef:'u8'};location.hash='#/takipciler'")
         p.wait_for_selector("main >> text=1 takipçi"); R.check(f"{boy} beni kim takip ediyor; eski sahibin kaydı sayılmıyor", p.locator(".arkadaslar li").count() == 1)
         g = p.get_by_label("Takipçi sayımı ve listemi herkese göster"); R.check(f"{boy} takipçi listesi varsayılan gizli", not g.is_checked())
@@ -86,6 +87,7 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         R.check(f"{boy} takipçi sayfasında taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         # şu an dinliyor, ortak zevk, gelen kutusu, haftalık sıralama
         p.evaluate("delete db['takipciler/deneme/kisiler/ayse'];location.hash='#/u/ayse'"); p.wait_for_selector("main .satirlar li"); p.click("main button:text-is('Takip et')"); p.wait_for_selector("main button:text-is('Takip ediliyor')")
+        R.check(f"{boy} takip edince karşı tarafa bildirim yazılır", p.evaluate("(db['gelen/ayse/ogeler/deneme_takip']||{}).tip") == "takip")
         p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector(".arkadaslar li")
         p.evaluate("degis('profiles/ayse',{...db['profiles/ayse'],aktif:Date.now()})"); p.wait_for_selector(".arkadaslar .aktif.simdi >> text=Şu an dinliyor")
         p.evaluate("degis('profiles/ayse',{...db['profiles/ayse'],aktif:Date.now()-10*60000})"); p.wait_for_selector(".arkadaslar .aktif:not(.simdi) >> text=Son aktif")
@@ -107,6 +109,10 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         p.click(".gelen >> nth=1 >> button:text-is('Favoriye ekle')"); R.check(f"{boy} gelen şarkı favoriye eklenir", p.evaluate("JSON.parse(localStorage.fav).some(x=>x.id===5)"))
         p.click(".gelen >> nth=1 >> button:text-is('Sil')"); p.wait_for_function("!db['gelen/deneme/ogeler/ayse_s5']"); R.check(f"{boy} gelen öğe silinir", True)
         p.click(".gelen >> nth=0 >> button:text-is('Listeme ekle')"); p.wait_for_function("JSON.parse(localStorage.listeler||'[]').some(x=>x.ad==='<b>Yaz</b>' && x.l.length===2)"); R.check(f"{boy} gelen playlist listeye eklenir", True)
+        p.evaluate("db['gelen/deneme/ogeler/ayse_takip']=" + json.dumps({"kimden": "ayse", "uid": "u2", "t": 5, "tip": "takip", "ad": "ayse"}))
+        p.evaluate("location.hash='#/'"); p.evaluate("location.hash='#/gelen'"); p.wait_for_selector(".gelen:has-text('Seni takip etmeye başladı')")
+        R.check(f"{boy} takip bildirimi gelen kutusunda", p.locator(".gelen a[href='#/u/ayse']").count() == 1)
+        R.check(f"{boy} gelen kutusu rozeti sayıyı gösterir", p.locator(".rozet").count() >= 1 and p.inner_text(".rozet >> nth=0").strip().isdigit())
         R.check(f"{boy} gelen kutusunda taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         W = "%d-W%02d" % date.today().isocalendar()[:2]
         p.evaluate("localStorage.y_hafta=JSON.stringify({w:'%s',p:700});degis('profiles/ayse',{...db['profiles/ayse'],hafta:{w:'%s',p:500}})" % (W, W))

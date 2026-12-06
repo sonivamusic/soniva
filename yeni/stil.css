@@ -119,3 +119,4 @@ main{overflow-x:clip}
 /* giriş ekranı: giriş yapılmadan uygulama açılmaz */
 .girisekrani{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px 16px;text-align:center}
 .girisekrani .hesapic{display:grid;gap:12px;justify-items:center;max-width:420px;width:100%}
+.rozet{display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;padding:0 .35em;margin-left:.4em;border-radius:1em;background:var(--vurgu,#1db954);color:#000;font-size:.75rem;font-weight:700}
