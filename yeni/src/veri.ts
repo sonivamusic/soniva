@@ -23,6 +23,11 @@ export function api<T = any>(yol: string, taze = false): Promise<T> {
   const p = sira().then(() => jsonp(yol)); bellek.set(yol, p); p.catch(() => bellek.delete(yol));
   setTimeout(() => bellek.delete(yol), 10 * 60000); return p;
 }
+// Listeler güncel kalsın: uygulama açıkken 10 dakikada bir ve arka plandan 10 dakikadan uzun süre sonra dönünce yeniden istenir
+const TAZE = 10 * 60000; let sonTaze = Date.now();
+export function tazele() { sonTaze = Date.now(); bellek.clear(); dispatchEvent(new Event("soniva-tazele")); }
+const bak = () => { if (!document.hidden && navigator.onLine && Date.now() - sonTaze >= TAZE) tazele(); };
+setInterval(bak, 60000); document.addEventListener("visibilitychange", bak); addEventListener("pageshow", bak); addEventListener("online", bak);
 export const resimUygun = (u?: string) => (u && /^https:\/\/[a-z0-9.-]+\.dzcdn\.net\//.test(u) ? u : "");
 
 export type Ben = { ad?: string; simge?: string; foto?: string; hakkinda?: string; renk?: string };

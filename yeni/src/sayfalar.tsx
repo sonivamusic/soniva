@@ -3,7 +3,8 @@ import { Album, Liste, Sanatci, Sarki, al, api, bildir, degistir, favDegistir, u
 import { cal, karisikCal, sesAyar } from "./calar";
 import { AlbumKart, Bolum, Bos, Kart, ListeKart, Resim, SanatciKart, Satirlar, Sor, Yukle, git, useVeri } from "./bilesen";
 import { Ikon, Logo } from "./ikon";
-import { DilSec } from "./dil";
+import { DilSec, sesDili } from "./dil";
+import { BenzerlikAyari } from "./benzer";
 import { aktarAc } from "./aktarim";
 import { TarzSanatcilari, YeniPlaylist } from "./kesif";
 import { KaydetListe, Kapak, ListeIcerik, surukle } from "./liste";
@@ -17,11 +18,11 @@ export function Ara_Kutusu({ ilk = "", yaz }: { ilk?: string; yaz?: (v: string) 
   const [q, setQ] = useState(ilk); const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
   useEffect(() => setQ(ilk), [ilk]);
   return <form className="arakutu" onSubmit={e => { e.preventDefault(); const v = q.trim(); if (v) git("#/ara/" + encodeURIComponent(v)); }}><Ikon a="ara" /><input value={q} onChange={e => { setQ(e.target.value); yaz?.(e.target.value); }} placeholder="Şarkı, sanatçı, albüm ara…" aria-label="Ara" enterKeyHint="search" />
-    {SR && <button type="button" aria-label="Sesli arama" onClick={() => { try { const r = new SR(); r.lang = "tr-TR"; r.onresult = (e: any) => git("#/ara/" + encodeURIComponent(e.results[0][0].transcript)); r.onerror = () => bildir("Ses alınamadı"); r.start(); bildir("Dinliyorum…"); } catch { bildir("Sesli arama başlatılamadı"); } }}><Ikon a="mik" /></button>}</form>;
+    {SR && <button type="button" aria-label="Sesli arama" onClick={() => { try { const r = new SR(); r.lang = sesDili(); r.onresult = (e: any) => git("#/ara/" + encodeURIComponent(e.results[0][0].transcript)); r.onerror = () => bildir("Ses alınamadı"); r.start(); bildir("Dinliyorum…"); } catch { bildir("Sesli arama başlatılamadı"); } }}><Ikon a="mik" /></button>}</form>;
 }
 export function Ana() {
   const d = useDurum();
-  const sarki = useVeri(() => veri<Sarki>("chart/0/tracks?limit=8"), "a-s"), listeler = useVeri(() => veri<Liste>("chart/0/playlists?limit=12"), "a-l"), sanatci = useVeri(() => veri<Sanatci>("chart/0/artists?limit=12"), "a-a"), album = useVeri(() => veri<Album>("chart/0/albums?limit=12"), "a-al"), yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y");
+  const sarki = useVeri(() => veri<Sarki>("chart/0/tracks?limit=8"), "a-s", true), listeler = useVeri(() => veri<Liste>("chart/0/playlists?limit=12"), "a-l", true), sanatci = useVeri(() => veri<Sanatci>("chart/0/artists?limit=12"), "a-a", true), album = useVeri(() => veri<Album>("chart/0/albums?limit=12"), "a-al", true), yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y", true);
   const saat = new Date().getHours(), selam = saat < 6 ? "İyi geceler" : saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar";
   const kisa = [["#/kesfet", "kesif", "Keşfet"], ["#/listelerim", "liste", "Playlist"], ["#/favoriler", "kalp", "Favoriler"], ["#/gecmis", "saat", "Geçmiş"]];
   return <>
@@ -51,7 +52,7 @@ export function AraSayfa({ q }: { q: string }) {
   useEffect(() => setCanli(q), [q]);
   const [gec, setGec] = useState(q); useEffect(() => { const t = setTimeout(() => setGec(canli.trim()), 400); return () => clearTimeout(t); }, [canli]);
   useEffect(() => { if (q && al().gecmisAcik) degistir(x => ({ aramalar: [q, ...x.aramalar.filter(a => a !== q)].slice(0, 12) })); }, [q]);
-  const pop = useVeri(() => veri<Sanatci>("chart/0/artists?limit=8"), "pop");
+  const pop = useVeri(() => veri<Sanatci>("chart/0/artists?limit=8"), "pop", true);
   return <><h1>Ara</h1><Ara_Kutusu ilk={q} yaz={setCanli} />
     {gec.length >= 2 ? <><div className="cipler">{FILTRE.map(x => <button key={x[0]} aria-pressed={f === x[0]} onClick={() => setF(x[0])}>{x[1]}</button>)}</div><Sonuclar q={gec} f={f} /></> : <>
       {!!d.aramalar.length && <Bolum baslik="Arama geçmişi"><div className="cipler">{d.aramalar.map(a => <a key={a} translate="no" href={"#/ara/" + encodeURIComponent(a)}>{a}</a>)}<button onClick={() => degistir(() => ({ aramalar: [] }))}>Temizle</button></div></Bolum>}
@@ -60,14 +61,14 @@ export function AraSayfa({ q }: { q: string }) {
   </>;
 }
 export function Kesfet() {
-  const yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y"), pop = useVeri(() => veri<Sarki>("chart/0/tracks?limit=15"), "k-p");
+  const yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y", true), pop = useVeri(() => veri<Sarki>("chart/0/tracks?limit=15"), "k-p", true);
   return <><h1>Keşfet</h1><div className="dugmeler"><a className="dugme" href="#/kaydir">Kaydırarak keşfet</a><a className="dugme" href="#/ozel">Sana özel</a><a className="dugme" href="#/oyunlar">Oyunlar</a><a className="dugme ikincil" href="#/orta">İki şarkının ortası</a></div><GununSarkisi /><Bolum baslik="Türlere ve ruh haline göre"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
     <Bolum baslik="Editörün seçtikleri"><Yukle s={yeni} bos={l => !l.length}>{l => <div className="serit">{l.map(x => <AlbumKart key={x.id} a={x} />)}</div>}</Yukle></Bolum>
     <Bolum baslik="Popüler"><Yukle s={pop}>{l => <Satirlar l={l} numara />}</Yukle></Bolum></>;
 }
 export function Tur({ q }: { q: string }) {
   const ad = [...TURLER, ...KARISIMLAR].find(t => t[1] === q)?.[0] || q, e = encodeURIComponent(q);
-  const s = useVeri(async () => ({ sarki: await veri<Sarki>(`search?q=${e}&limit=25`), liste: await veri<Liste>(`search/playlist?q=${e}&limit=12`) }), "tur" + q);
+  const s = useVeri(async () => ({ sarki: await veri<Sarki>(`search?q=${e}&limit=25`), liste: await veri<Liste>(`search/playlist?q=${e}&limit=12`) }), "tur" + q, true);
   return <><h1>{ad}</h1><Yukle s={s}>{v => <><Dugmeler l={v.sarki} /><Bolum baslik="Playlist'ler"><div className="serit">{v.liste.map(x => <ListeKart key={x.id} l={x} />)}</div></Bolum><Bolum baslik="Şarkılar"><Satirlar l={v.sarki} /></Bolum></>}</Yukle><TarzSanatcilari q={q} /></>;
 }
 const Dugmeler = ({ l, children, ad }: { l: Sarki[]; children?: React.ReactNode; ad?: string }) => <div className="dugmeler">{ad && !!l.length && <button className="dugme ikincil" onClick={() => aktarAc(ad, l)}>Spotify / YouTube'a aktar</button>}<button className="dugme" disabled={!l.length} onClick={() => cal(l)}><Ikon a="cal" dolu /> Çal</button><button className="dugme ikincil" disabled={!l.length} onClick={() => karisikCal(l)}><Ikon a="kar" /> Karışık</button>{children}</div>;
@@ -135,6 +136,7 @@ export function Ayarlar() {
     <Bolum baslik="Görünüm"><div className="temalar">{TEMALAR.map(t => <button key={t[0]} data-tema={t[0]} aria-pressed={d.tema === t[0]} onClick={() => degistir(() => ({ tema: t[0] }))}><Logo boy={56} /><b>{t[1]}</b><small>{t[2]}</small></button>)}</div>{d.tema === "ozel" && <label className="ayar"><span>Rengim</span><input type="range" min={-180} max={180} value={d.ton || 0} onChange={e => degistir(() => ({ ton: +e.target.value }))} /></label>}</Bolum>
     <Bolum baslik="Çalma tercihleri"><div className="panel"><Anahtar ad="Bitince sıradaki şarkıya geç" v={d.otoSonraki} k="otoSonraki" /><label className="ayar"><span>Ses düzeyi</span><input type="range" min={0} max={100} value={Math.round(d.ses * 100)} onChange={e => sesAyar(+e.target.value / 100)} /></label></div></Bolum>
     <Bolum baslik="Gizlilik"><div className="panel"><Anahtar ad="Dinleme ve arama geçmişini kaydet" v={d.gecmisAcik} k="gecmisAcik" /><button className="dugme ikincil" onClick={() => { degistir(() => ({ gecmis: [], aramalar: [] })); bildir("Geçmiş silindi"); }}>Geçmişi sil</button><a href="../gizlilik.html">Gizlilik bilgisi</a></div></Bolum>
+    <Bolum baslik="Benzerlik ayarı"><BenzerlikAyari /></Bolum>
     <Yedek />
     <Bolum baslik="Yardım"><div className="panel"><p>Şarkının yanındaki “Benzer” ile benzerlerini bul, ⋯ menüsünden listene ekle veya Spotify / YouTube'da aç. Playlist sayfasından listeni dışa aktarabilirsin. Önizlemeler 30 saniyedir; “Tam şarkı” YouTube üzerinden çalar.</p><button className="dugme ikincil" onClick={() => dispatchEvent(new Event("soniva-tanit"))}>Tanıtımı göster</button></div></Bolum>
     <Bolum baslik="Hesap, profil ve dil"><div className="panel"><a className="dugme" href="#/profil">Profilim</a><label className="ayar"><span>Dil</span><DilSec /></label><a className="dugme ikincil" href="../">Klasik sürümü aç</a></div></Bolum></>;

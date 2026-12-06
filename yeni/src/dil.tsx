@@ -6,6 +6,7 @@ export const DILLER = [["tr", "Türkçe"], ["en", "English"], ["de", "Deutsch"],
 const oku = () => { try { const d = localStorage.getItem("dil"); return DILLER.some(x => x[0] === d) ? d! : "tr"; } catch { return "tr"; } };
 let dil = oku();
 const kalip: [RegExp, string[]][] = KALIP.map(([k, v]) => [new RegExp("^" + k.split(/\{\d\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("(.+?)") + "$"), v]);
+export const sesDili = () => ({ tr: "tr-TR", en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", ar: "ar-SA" } as Record<string, string>)[dil];
 export function cevir(m: string): string {
   if (dil === "tr") return m; const k = m.trim(); if (!k) return m; const i = DILLER.findIndex(x => x[0] === dil) - 1;
   const bul = (t: string): string | undefined => { if (Object.hasOwn(SOZ, t)) return SOZ[t][i]; const n = t.replace(/^[^\p{L}\p{N}%(“"]+/u, ""); if (n !== t && Object.hasOwn(SOZ, n)) return t.slice(0, t.length - n.length) + SOZ[n][i]; };

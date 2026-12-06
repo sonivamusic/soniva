@@ -2,7 +2,7 @@
 import { nedenler } from "./kisisel";
 import { useEffect, useRef, useState } from "react";
 import { Sarki, api, bildir, dizi, oku } from "./veri";
-import { Bos, Satirlar } from "./bilesen";
+import { Bos, Satirlar, Sor } from "./bilesen";
 import { ses } from "./calar";
 type A = { db: number; parlak: number; bas: number; bpm: number; kroma: number[]; ritim: number[] };
 export type P = { beat: number; melodi: number; enerji: number; tini: number; ikisi: number };
@@ -31,14 +31,21 @@ export function puan(a: A, b: A): P {
   const tini = (sinir(1 - Math.abs(Math.log2((a.parlak || 1) / (b.parlak || 1))) / 1.5) + sinir(1 - Math.abs(a.bas - b.bas) / 0.4)) / 2;
   return { beat, melodi, enerji, tini, ikisi: 0.3 * beat + 0.3 * melodi + 0.2 * enerji + 0.2 * tini };
 }
-const bellek = new Map<number, A>(), turler = new Map<number, number>();
-export async function ozellik(t: Sarki) { if (!bellek.has(t.id)) { const taze = await api<Sarki>("track/" + t.id, true); bellek.set(t.id, await analiz(taze.preview!)); } return bellek.get(t.id)!; }
+// analiz sonuçları klasik sürümle ortak "analiz2" anahtarında saklanır: yalnızca çıkarılan sayılar, ses saklanmaz
+const sayiMi = (a: any) => a && [a.db, a.parlak, a.bas, a.bpm].every(Number.isFinite) && Array.isArray(a.kroma) && Array.isArray(a.ritim);
+const kayit = new Map<number, A>((() => { try { return dizi(oku("analiz2")).filter(x => Array.isArray(x) && sayiMi(x[1])); } catch { return []; } })() as [number, A][]);
+const bellek = new Map<number, A>(), turler = new Map<number, number>(); let yazBekle: any;
+const yuvarla = (v: number) => Math.round(v * 1e4) / 1e4;
+function sakla(id: number, a: A) { kayit.set(id, { db: yuvarla(a.db), parlak: Math.round(a.parlak), bas: yuvarla(a.bas), bpm: a.bpm, kroma: a.kroma.map(yuvarla), ritim: a.ritim.map(yuvarla) }); while (kayit.size > 300) kayit.delete(kayit.keys().next().value!); clearTimeout(yazBekle); yazBekle = setTimeout(() => { try { localStorage.setItem("analiz2", JSON.stringify([...kayit])); } catch { kayit.clear(); } }, 800); }
+export function onbellekSil() { clearTimeout(yazBekle); kayit.clear(); bellek.clear(); try { localStorage.removeItem("analiz2"); } catch {} }
+export async function ozellik(t: Sarki) { if (!bellek.has(t.id)) { let a = kayit.get(t.id); if (!a) { const taze = await api<Sarki>("track/" + t.id, true); a = await analiz(taze.preview!); sakla(t.id, a); } bellek.set(t.id, a); } return bellek.get(t.id)!; }
 async function turBul(t: Sarki) { const id = t.album.id; if (!id) return 0; if (!turler.has(id)) { try { const g = (await api("album/" + id)).genre_id; turler.set(id, g > 0 ? g : 0); } catch { return 0; } } return turler.get(id)!; }
 export const MODLAR: [string, string][] = [["ikisi", "Genel"], ["beat", "Ritim"], ["melodi", "Melodi"], ["enerji", "Enerji"], ["tini", "Tını"], ["ozel", "Özel ayar"]];
 const AGIRLIK = ["beat", "melodi", "enerji", "tini"] as const;
 const yazK = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 export function useAyar() {
-  const [mod, setMod] = useState("ikisi");
+  const [mod, setM] = useState<string>(() => (MODLAR.some(m => m[0] === oku("y_mod")) ? oku("y_mod") : "ikisi"));
+  const setMod = (v: string) => { setM(v); yazK("y_mod", v); };
   const [agirlik, setA] = useState<Record<string, number>>(() => ({ beat: 50, melodi: 50, enerji: 50, tini: 50, ...oku("agirlik") }));
   const deger = (s: P) => { if (mod !== "ozel") return (s as any)[mod] as number; const t = AGIRLIK.reduce((a, k) => a + agirlik[k], 0); return t ? AGIRLIK.reduce((a, k) => a + agirlik[k] * s[k], 0) / t : s.ikisi; };
   const ui = <><div className="cipler">{MODLAR.map(m => <button key={m[0]} aria-pressed={mod === m[0]} onClick={() => setMod(m[0])}>{m[1]}</button>)}</div>
@@ -55,7 +62,7 @@ async function adaylar(p: Sarki) {
 }
 export function BenzerSayfa({ id }: { id: string }) {
   const ayar = useAyar(); const [ana, setAna] = useState<(Sarki & { bpm?: number; tur?: number }) | null>(null); const [l, setL] = useState<S[]>([]); const [d, setD] = useState({ biten: 0, toplam: 0, hal: "analiz", kalan: 0 });
-  const [ayniTur, setAyni] = useState(true); const [sevdi, setSevdi] = useState<any[]>(() => dizi(oku("sevdi"))); const [sevmedi, setSevmedi] = useState<number[]>(() => dizi(oku("sevmedi"))); const no = useRef(0); const [bastan, setBastan] = useState(0);
+  const [ayniTur, setA] = useState(() => oku("y_aynitur") !== false); const setAyni = (v: boolean) => { setA(v); yazK("y_aynitur", v); }; const [sevdi, setSevdi] = useState<any[]>(() => dizi(oku("sevdi"))); const [sevmedi, setSevmedi] = useState<number[]>(() => dizi(oku("sevmedi"))); const no = useRef(0); const [bastan, setBastan] = useState(0);
   useEffect(() => { const bu = ++no.current, iptal = () => bu !== no.current; setL([]); setAna(null); setD({ biten: 0, toplam: 0, hal: "analiz", kalan: 0 });
     (async () => { const p = await api<Sarki>("track/" + id, true); if (iptal()) return; setAna(p); const [a, tur] = await Promise.all([ozellik(p), turBul(p)]); if (iptal()) return; setAna({ ...p, bpm: a.bpm, tur });
       const c = await adaylar(p); if (iptal()) return; let sira = 0, biten = 0; const sonuc: S[] = [], t0 = Date.now(); setD({ biten: 0, toplam: c.length, hal: "karsi", kalan: 0 });
@@ -87,4 +94,9 @@ export function Orta() {
   return <><h1>İki şarkının ortası</h1>{[0, 1].map(i => <div key={i} className="ortaalan"><form className="yanyana dugmeler" onSubmit={e => { e.preventDefault(); if (q[i].trim()) ara(i); }}><input type="text" value={q[i]} onChange={e => setQ(q.map((x, k) => (k === i ? e.target.value : x)))} placeholder={i + 1 + ". şarkı"} aria-label={i + 1 + ". şarkı"} /><button className="dugme ikincil">Bul</button></form>
     <div className="cipler">{(sec[i] ? [sec[i]!] : oneri[i]).map(t => <button key={t.id} translate="no" aria-pressed={sec[i]?.id === t.id} onClick={() => setSec(sec.map((x, k) => (k === i ? (x?.id === t.id ? null : t) : x)))}>{t.title} · {t.artist.name}</button>)}</div></div>)}
     {ayar.ui}<div className="dugmeler"><button className="dugme" onClick={bul}>Ortasını bul</button></div><p role="status">{hal}</p><Satirlar l={s.map(r => r.t)} alt={(_, i) => `İkisine uyum %${Math.round(skor(s[i]) * 100)}`} /></>;
+}
+export function BenzerlikAyari() {
+  const a = useAyar(); const [tur, set] = useState(() => oku("y_aynitur") !== false); const [sil, setSil] = useState(false);
+  return <div className="panel">{a.ui}<label className="ayar"><span>Yalnızca aynı tür</span><input type="checkbox" checked={tur} onChange={e => { set(e.target.checked); yazK("y_aynitur", e.target.checked); }} /></label><button className="dugme ikincil" onClick={() => setSil(true)}>Analiz önbelleğini temizle</button>
+    {sil && <Sor baslik="Analiz önbelleği silinsin mi?" evet="Sil" kapat={() => setSil(false)} tamam={() => { onbellekSil(); bildir("Analiz önbelleği temizlendi"); }} />}</div>;
 }

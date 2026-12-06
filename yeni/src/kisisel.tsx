@@ -1,5 +1,6 @@
 // Dinleme istatistiği (klasik sürümle ortak "istatistik"), müzik profili, Sana özel, öneri nedenleri, paylaşım kartı.
 import { useState } from "react";
+import { cevir } from "./dil";
 import { Benim, Sarki, al, api, bildir, dizi, oku, sade, useDurum } from "./veri";
 import { Bolum, Bos, Pencere, Satirlar, Sor, Yukle, useVeri } from "./bilesen";
 import { cal, ses } from "./calar";
@@ -25,6 +26,7 @@ export function nedenler(p: Sarki & { s: P; bpm: number; tur: number }, k: { bpm
   return l.slice(0, 3);
 }
 function Cubuklar({ l, ozel }: { l: [string, number, (() => void)?][]; ozel?: boolean }) { const en = Math.max(...l.map(x => x[1]), 1); return <div className="cubuklar">{l.map(([ad, n, f]) => <div key={ad} className="cubuk">{f ? <button onClick={f} translate="no">{ad}</button> : <span translate={ozel ? "no" : undefined}>{ad}</span>}<i><b style={{ width: (n / en) * 100 + "%" }} /></i><small>{n}</small></div>)}</div>; }
+const PROFIL = "Müzik profilim";
 export function MuzikProfili() {
   useDurum(); const [, yenile] = useState(0); const [sil, setSil] = useState(false); const v = istatistik(), s = Object.values(v.s);
   const toplam = Object.values(v.a).reduce((t, m) => t + Object.values(m).reduce((a, b) => a + b, 0), 0), sn = new Map<string, number>(); Object.values(v.a).forEach(m => Object.entries(m).forEach(([a, n]) => sn.set(a, (sn.get(a) || 0) + n)));
@@ -32,10 +34,12 @@ export function MuzikProfili() {
   const rek = (a: string) => Number(oku("rekor_" + a)) || 0;
   return <><h1>Müzik profilim</h1>
     {!s.length ? <Bos baslik="Henüz yeterli dinleme yok" metin="Bir şarkıyı en az 10 saniye dinleyince burada görünür." /> : <><p>{toplam} dinleme · {s.length} farklı şarkı · son 7 günde {hafta}</p>
+      <div className="dugmeler"><KartDugmesi alt="En çok dinlediklerim" x={{ ad: PROFIL, l: s.slice().sort((a, b) => b.n - a.n).slice(0, 8).map(x => x.p) }} /></div>
       <Bolum baslik="En çok dinlediğin sanatçılar"><Cubuklar ozel l={[...sn].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([a, n]) => [a, n, () => { location.hash = "#/ara/" + encodeURIComponent(a); }])} /></Bolum>
       <Bolum baslik="En çok dinlediğin şarkılar"><Cubuklar l={s.slice().sort((a, b) => b.n - a.n).slice(0, 8).map(x => [x.p.title + " · " + x.p.artist.name, x.n, () => cal([x.p])])} /></Bolum>
       {!!tur.length && <Bolum baslik="Müzik türlerin"><Cubuklar l={tur} /></Bolum>}
       <Bolum baslik="Aylara göre"><Cubuklar l={Object.keys(v.a).sort().slice(-6).map(a => [a, Object.values(v.a[a]).reduce((x, y) => x + y, 0)])} /></Bolum></>}
+    <SevilenSanatcilar />
     <p className="soluk">En yüksek oyun skoru: {Math.max(...["klasik", "sanatci", "kisa", "kapak", "can", "sureli"].map(rek))} · En yüksek puan: {rek("puan")}</p>
     <p className="soluk">Bu istatistikler yalnızca bu cihazda tutulur.</p>
     <label className="ayar"><span>Dinleme istatistiğimi kaydet</span><input type="checkbox" defaultChecked={!gecmisKapali()} onChange={e => { try { e.target.checked ? localStorage.removeItem("gecmis_kapali") : localStorage.setItem("gecmis_kapali", "1"); } catch {} }} /></label>
@@ -53,8 +57,13 @@ function ciz(baslik: string, alt: string, l: Sarki[]) {
   const yazi = (t: string, y: number, f: string, r: string) => { g.font = f; g.fillStyle = r; if (g.measureText(t).width > 900) { while (t.length > 1 && g.measureText(t + "…").width > 900) t = t.slice(0, -1); t += "…"; } g.fillText(t, 90, y); };
   yazi("♫ SONİVA", 130, "800 54px system-ui", "#fff"); yazi(baslik, 260, "800 68px system-ui", "#fff"); yazi(alt, 325, "400 36px system-ui", "#cbb6ff"); l.slice(0, 8).forEach((p, i) => { yazi(i + 1 + ".  " + p.title, 440 + i * 100, "700 40px system-ui", "#fff"); yazi(p.artist.name, 478 + i * 100, "400 28px system-ui", "#b7a6e0"); }); yazi("sonivamusic.github.io/soniva/yeni", 1305, "400 30px system-ui", "#cbb6ff"); return c;
 }
-export function KartDugmesi({ x }: { x: Benim }) {
+export function SevilenSanatcilar() {
+  const d = useDurum(), say = new Map<string, [number, number]>(); const ekle = (l: Sarki[], a: number) => l.forEach(p => { const v = say.get(p.artist.name) || [0, p.artist.id]; v[0] += a; say.set(p.artist.name, v); });
+  ekle(d.fav.sarki, 2); ekle(d.gecmis, 1); d.listeler.forEach(x => ekle(x.l, 1)); const l = [...say].sort((a, b) => b[1][0] - a[1][0]).slice(0, 5);
+  return <Bolum baslik="Sevdiğin sanatçılar">{l.length ? <div className="cipler">{l.map(([ad, v]) => <a key={ad} translate="no" href={"#/sanatci/" + v[1]}>{ad}</a>)}</div> : <p className="soluk">Favorilere şarkı ekledikçe burası dolacak.</p>}</Bolum>;
+}
+export function KartDugmesi({ x, alt }: { x: Pick<Benim, "ad" | "l">; alt?: string }) {
   const [c, setC] = useState<HTMLCanvasElement | null>(null);
   const paylas = () => c!.toBlob(async b => { const f = new File([b!], "soniva-kart.png", { type: "image/png" }); if (navigator.canShare?.({ files: [f] })) try { await navigator.share({ files: [f] }); return; } catch (e: any) { if (e.name === "AbortError") return; } const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); });
-  return <><button className="dugme ikincil" onClick={() => setC(ciz(x.ad, x.l.length + " şarkı", x.l))}>Paylaşım kartı</button>{c && <Pencere baslik="Paylaşım kartı" kapat={() => setC(null)}><div className="hesapic"><img className="kartresim" src={c.toDataURL()} alt="Paylaşım kartı" /><button className="dugme" onClick={paylas}>Paylaş veya indir</button></div></Pencere>}</>;
+  return <><button className="dugme ikincil" onClick={() => setC(ciz(cevir(x.ad === PROFIL ? PROFIL : "") || x.ad, cevir(alt || x.l.length + " şarkı"), x.l))}>Paylaşım kartı</button>{c && <Pencere baslik="Paylaşım kartı" kapat={() => setC(null)}><div className="hesapic"><img className="kartresim" src={c.toDataURL()} alt="Paylaşım kartı" /><button className="dugme" onClick={paylas}>Paylaş veya indir</button></div></Pencere>}</>;
 }

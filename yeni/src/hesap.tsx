@@ -1,4 +1,5 @@
 // Hesap: Google ile giriş, kullanıcı adı, eşitleme, profil. Klasik sürümle aynı Firebase projesi ve aynı belge biçimi.
+import { SevilenSanatcilar } from "./kisisel";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Ben, Sarki, al, bildir, degistir, dizi, oku, resimUygun, sarkilar, useDurum, yerelDegisti } from "./veri";
 import { Bolum, Bos, Pencere, Satirlar, Sor, Yukle, git, useVeri } from "./bilesen";
@@ -103,7 +104,7 @@ function ProfilIc() {
     <div className="dugmeler"><button className="dugme ikincil" onClick={() => dosya.current!.click()}>Fotoğraf seç</button>{b.foto ? <button className="dugme ikincil" onClick={() => k({ foto: "" })}>Fotoğrafı kaldır</button> : <button className="dugme ikincil" onClick={() => k({ simge: SIMGELER[(SIMGELER.indexOf(b.simge || SIMGELER[0]) + 1) % SIMGELER.length] })}>Simgeyi değiştir</button>}<input ref={dosya} id="bendosya" type="file" accept="image/*" hidden onChange={e => { foto(e.target.files?.[0]); e.target.value = ""; }} /></div>
     <div className="renkler" role="group" aria-label="Profil rengi">{RENKLER.map(r => <button key={r} aria-label={"Profil rengi " + r} aria-pressed={(b.renk || RENKLER[0]) === r} style={{ background: r }} onClick={() => k({ renk: r })} />)}</div>
     {s.durum === "acik" && <button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button>}</div>
-    <div className="sayilar">{sayi.map(x => <a key={x[1]} className="panel" href={x[0]}><b>{x[2]}</b><small>{x[1]}</small></a>)}</div></>;
+    <div className="sayilar">{sayi.map(x => <a key={x[1]} className="panel" href={x[0]}><b>{x[2]}</b><small>{x[1]}</small></a>)}</div><SevilenSanatcilar /></>;
 }
 export const Profil = () => <Kilit metin="Profilini görmek için giriş yap."><ProfilIc /></Kilit>;
 // başkasının profili: yalnızca beklenen alanlar alınır, resimler yalnızca Deezer'dan

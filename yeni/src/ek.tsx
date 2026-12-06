@@ -39,7 +39,7 @@ export function tarifCozumle(metin: string) {
   return { etiket: [tr ? "Türkçe" : "", yil ? yil + "'lar" : "", ...b.map(k => k[1])].filter(Boolean), sorgu: [...new Set(q.filter(Boolean))] };
 }
 export function GununSarkisi() {
-  const s = useVeri(async () => { const d = new Date(), gun = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); let k = oku("gunun"); if (k?.gun !== gun || !k.p) { const l = (await api("chart/0/tracks?limit=50")).data.filter((t: Sarki) => t.preview); if (!l.length) return []; k = { gun, p: sade(l[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % l.length]) }; yazK("gunun", k); } return sarkilar([k.p]); }, "gunun");
+  const s = useVeri(async () => { const d = new Date(), gun = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); let k = oku("gunun"); if (k?.gun !== gun || !k.p) { const l = (await api("chart/0/tracks?limit=50")).data.filter((t: Sarki) => t.preview); if (!l.length) return []; k = { gun, p: sade(l[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % l.length]) }; yazK("gunun", k); } return sarkilar([k.p]); }, "gunun", true);
   return <Bolum baslik="Günün şarkısı"><Yukle s={s} bos={(l: Sarki[]) => !l.length}>{(l: Sarki[]) => <Satirlar l={l} />}</Yukle></Bolum>;
 }
 export function Yedek() {

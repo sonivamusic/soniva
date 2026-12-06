@@ -6,9 +6,11 @@ import { Ikon, Logo } from "./ikon";
 export const git = (yol: string) => { location.hash = yol; };
 export const sure = (s: number) => (Number.isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:00");
 
-export function useVeri<T>(f: () => Promise<T>, anahtar: string) {
+export function useVeri<T>(f: () => Promise<T>, anahtar: string, canli = false) {
   const [v, setV] = useState<{ k: string; veri?: T; hata?: boolean }>({ k: anahtar }); const [n, setN] = useState(0);
   useEffect(() => { let iptal = false; setV({ k: anahtar }); f().then(veri => !iptal && setV({ k: anahtar, veri }), () => !iptal && setV({ k: anahtar, hata: true })); return () => { iptal = true; }; }, [anahtar, n]);
+  // güncel listeler: eski içerik ekranda kalır, yenisi gelince değişir; hata olursa eskisi korunur
+  useEffect(() => { if (!canli) return; let iptal = false; const yenile = () => { f().then(veri => !iptal && setV({ k: anahtar, veri }), () => {}); }; addEventListener("soniva-tazele", yenile); return () => { iptal = true; removeEventListener("soniva-tazele", yenile); }; }, [anahtar]);
   return { veri: v.k === anahtar ? v.veri : undefined, hata: v.k === anahtar && v.hata, tekrar: useCallback(() => setN(x => x + 1), []) };
 }
 export function Yukle<T>({ s, bos, children, iskelet = 6 }: { s: ReturnType<typeof useVeri<T>>; bos?: (v: T) => boolean; children: (v: T) => ReactNode; iskelet?: number }) {
