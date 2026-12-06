@@ -182,7 +182,7 @@ function ProfilIc() {
     {s.durum === "acik" && <>{s.ad && <a className="dugme" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a>}<button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button></>}</div>
     <div className="sayilar">{sayi.map(x => <a key={x[1]} className="panel" href={x[0]}><b>{x[2]}</b><small>{x[1]}</small></a>)}</div><SevilenSanatcilar son />
     {!!d.gecmis.length && <Bolum baslik="Son dinlenen şarkılar" hepsi="#/gecmis"><div className="serit">{d.gecmis.slice(0, 8).map((p, i) => <Kart key={p.id} baslik={p.title} alt={p.artist.name} src={p.album.cover_medium} yol={"#/album/" + p.album.id} oynatF={() => cal(d.gecmis, i)} />)}</div></Bolum>}
-    {s.ad && <div className="dugmeler"><a className="dugme ikincil" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a><button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + s.ad, location.origin + location.pathname + "#/u/" + s.ad)}>Profil linkimi paylaş</button></div>}</>;
+</>;
 }
 export const Profil = () => <Kilit metin="Profilini görmek için giriş yap."><ProfilIc /></Kilit>;
 // başkasının profili: yalnızca beklenen alanlar alınır, resimler yalnızca Deezer'dan
