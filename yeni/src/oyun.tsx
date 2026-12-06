@@ -10,11 +10,21 @@ const ACIKLAMA: Record<string, [string, string]> = { klasik: ["🎵", "Çalan ş
 const rekor = (a: string) => Number(oku("rekor_" + a)) || 0;
 const yazK = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const anahtar = (m: string, s: boolean) => (s ? (m == "klasik" ? "sureli" : m + "_sureli") : m);
+// Havuz: türe uyan birkaç farklı playlist'ten rastgele seçilir; her oyunda farklı şarkılar gelsin diye büyük tutulur
 async function sarkilar(tur: string): Promise<Sarki[]> {
   if (tur == "mix") { const k = TUR.filter(t => t[2]); tur = k[Math.floor(Math.random() * k.length)][0]; }
-  if (tur == "fav") return al().fav.sarki; if (tur == "pop") return (await api("chart/0/tracks?limit=100")).data;
-  const pl = (await api("search/playlist?limit=3&q=" + encodeURIComponent(TUR.find(t => t[0] == tur)![2]))).data; return pl.length ? (await api("playlist/" + pl[0].id + "/tracks?limit=100")).data : [];
+  if (tur == "fav") return al().fav.sarki;
+  const sorgu = tur == "pop" ? ["pop hits", "top hits", "global hits", "party hits"][Math.floor(Math.random() * 4)] : TUR.find(t => t[0] == tur)![2];
+  const pl = karistir<{ id: number }>(((await api("search/playlist?limit=10&q=" + encodeURIComponent(sorgu))).data as { id: number }[]).slice(0, 10)).slice(0, 4);
+  const r = await Promise.allSettled([...(tur == "pop" ? [api("chart/0/tracks?limit=100")] : []), ...pl.map(x => api("playlist/" + x.id + "/tracks?limit=100"))]);
+  const l = r.flatMap(x => (x.status == "fulfilled" ? (x.value.data as Sarki[]) : []));
+  if (!l.length && r.every(x => x.status == "rejected")) throw Error();
+  return [...new Map(l.map(t => [t.id, t])).values()];
 }
+// son oynanan şarkılar hatırlanır; yeni oyunda önce görülmemişler sorulur
+const GORULEN = "y_oynanan";
+const gorulen = (): number[] => { try { const v = JSON.parse(localStorage.getItem(GORULEN) || "[]"); return Array.isArray(v) ? v.filter(Number.isSafeInteger) : []; } catch { return []; } };
+const gorulduYaz = (id: number) => { try { const v = [...gorulen().filter(x => x !== id), id].slice(-600); localStorage.setItem(GORULEN, JSON.stringify(v)); } catch {} };
 const karma = (t: string) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const kodla = (v: unknown) => btoa(JSON.stringify(v)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const gunAdi = (d = new Date()) => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
@@ -37,7 +47,7 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
   const sor = (n: number) => {
     if (!havuz) return; let d: Sarki, s: Sarki[]; const tohum = a.tip === "gunluk" ? gun : havuz.map(t => t.id).join(".");
     if (sabit) { d = havuz[n]; s = [d, ...havuz.filter(t => t !== d).sort((x, y) => karma(tohum + n + x.id) - karma(tohum + n + y.id)).slice(0, 3)].sort((x, y) => karma("s" + n + x.id) - karma("s" + n + y.id)); }
-    else { if (!deste.current.length) deste.current = karistir(havuz); d = deste.current.pop()!; s = karistir([d, ...karistir(havuz.filter(t => t !== d)).slice(0, 3)]); }
+    else { if (!deste.current.length) { const g = new Set(gorulen()); deste.current = [...karistir(havuz.filter(t => g.has(t.id))), ...karistir(havuz.filter(t => !g.has(t.id)))]; } d = deste.current.pop()!; gorulduYaz(d.id); s = karistir([d, ...karistir(havuz.filter(t => t !== d)).slice(0, 3)]); }
     setQ({ d, s }); setSec(null); setAdim(0); basla.current = Date.now(); if (a.mod !== "kapak") o.cal(d, a.mod === "kisa" ? 2 : undefined);
   };
   useEffect(() => { if (havuz) sor(0); }, [havuz]);

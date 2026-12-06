@@ -22,6 +22,7 @@ with app() as (p, err, calls):
     p.click(".oyunmenu >> text=Üç can"); p.wait_for_selector(".siklar button"); R.check("üç can", p.is_visible("[aria-label='3 can']"))
     p.click("text=Oyun menüsü"); p.click(".oyunmenu >> text=İlk saniyeler"); p.wait_for_selector("text=2 saniye dinle"); R.check("ilk saniyeler", True)
     p.click("text=Oyun menüsü"); p.check(".sureli input"); p.click(".oyunmenu >> text=Kapaktan tahmin"); p.wait_for_selector("text=Sonuç bulunamadı."); R.check("kapaksız verilerde açıklayıcı mesaj", True)
+    g = p.evaluate("JSON.parse(localStorage.y_oynanan||'[]')"); R.check("oynanan şarkılar hatırlanır, tekrarsız", len(g) >= 6 and len(set(g)) == len(g) if len(g) < 30 else len(g) >= 6)
     R.check("taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth")); R.check("sayfa hatası yok", not err, err)
 with app() as (p, err, calls):
     gonderilen = []
