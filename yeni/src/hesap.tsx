@@ -3,7 +3,7 @@ import { SevilenSanatcilar } from "./kisisel";
 import { paylas } from "./oyun";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Ben, Sarki, al, bildir, degistir, dizi, oku, resimUygun, sarkilar, useDurum, yerelDegisti } from "./veri";
-import { Bolum, Bos, Pencere, Satirlar, Sor, Yukle, git, useVeri } from "./bilesen";
+import { Bolum, Bos, Pencere, Satirlar, Sor, Yukle, git } from "./bilesen";
 
 type H = { durum: "yok" | "bekliyor" | "acik" | "kapali" | "hata"; ad: string | null; tercih: any; pencere: boolean; mesaj: string };
 const ayar = (window as any).SONIVA_FIREBASE;
@@ -34,7 +34,22 @@ async function gonder() {
 // Profil kartı (ad, hakkında, fotoğraf): ayrı belge, yalnızca kullanıcı açarsa. Klasik sürüm bu belgeye dokunmaz.
 const kart = (b: any) => temiz({ uid: kim.uid, ad: String(b.ad || "").slice(0, 30), hakkinda: String(b.hakkinda || "").slice(0, 120), foto: fotoUygun(b.foto) ? b.foto : "", simge: String(b.simge || "").slice(0, 8), renk: String(b.renk || "").slice(0, 7) });
 const kartYaz = () => db.doc("kartlar/" + h.ad).set(kart(oku("ben") || {}));
-const kartOku = async (ad: string): Promise<Ben | null> => { try { const d = await db.doc("kartlar/" + ad).get(); return d.exists ? d.data() : null; } catch { return null; } };
+// Belgeyi canlı izler: değişince ekran kendiliğinden güncellenir. Okunamazsa 30 saniyede bir yeniden dener.
+function useCanli(yol: string) {
+  const [x, setX] = useState<{ bitti: boolean; hata?: boolean; v: any }>({ bitti: false, v: null });
+  useEffect(() => {
+    let canli = true, kapat: any, t: any; setX({ bitti: false, v: null });
+    const geldi = (d: any) => canli && setX({ bitti: true, v: d.exists ? d.data() : null });
+    const olmadi = () => { if (!canli) return; setX({ bitti: true, hata: true, v: null }); clearTimeout(t); t = setTimeout(bagla, 30000); };
+    function bagla() { try { kapat?.(); const r = db.doc(yol); if (r.onSnapshot) kapat = r.onSnapshot(geldi, olmadi); else r.get().then(geldi, olmadi); } catch { olmadi(); } }
+    bagla(); addEventListener("soniva-tazele", bagla);
+    return () => { canli = false; clearTimeout(t); kapat?.(); removeEventListener("soniva-tazele", bagla); };
+  }, [yol]);
+  return x;
+}
+// arkadaş listesi başka cihazdan değişirse burada da güncellenir
+let izleKapat: any;
+function izle(uid: string) { izleKapat?.(); izleKapat = db.doc("users/" + uid).onSnapshot?.((d: any) => { if (!d.exists || d.metadata?.hasPendingWrites || kim?.uid !== uid || !h.ad) return; const yeni = arkadaslar(d.data().tercih); if (yeni.join() !== arkadaslar(h.tercih).join()) koy({ tercih: { ...h.tercih, arkadaslar: yeni } }); }, () => {}); }
 async function paylasimKaydet(t: any) {
   const eski = !!h.tercih.kartAcik; let kartAcik = !!t.kartAcik, olmadi = false;
   if (kartAcik !== eski || kartAcik) try { await (kartAcik ? kartYaz() : db.doc("kartlar/" + h.ad).delete()); } catch { olmadi = true; kartAcik = eski; }
@@ -57,9 +72,9 @@ async function arkadasDegistir(ad: string, ekle: boolean) {
 const esitlenemedi = () => bildir("Eşitlenemedi. İnternetini kontrol et.");
 yerelDegisti.f = () => { if (!ayar) return; bayrak("kirli", String(Date.now() + Math.random())); clearTimeout(bekleyen); bekleyen = setTimeout(() => gonder().catch(esitlenemedi), 2000); };
 async function yukle(u: any) {
-  kim = u; koy({ ad: null }); if (!u) return;
+  kim = u; izleKapat?.(); izleKapat = null; koy({ ad: null }); if (!u) return;
   const d = await db.doc("users/" + u.uid).get(); if (!d.exists) return;
-  const v = d.data(); koy({ ad: v.kullanici, tercih: { ...bosTercih(), ...v.tercih } });
+  const v = d.data(); koy({ ad: v.kullanici, tercih: { ...bosTercih(), ...v.tercih } }); setTimeout(() => izle(u.uid), 0);
   const sahip = bayrak("sahip"), bt = v.tercih?.ben, dolu = bt && Object.keys(bt).length;
   if (sahip === u.uid) {
     if (!bayrak("kirli")) uygula(v, dolu ? bt : undefined, v.tercih?.yeni); else await gonder();
@@ -138,16 +153,17 @@ export const Profil = () => <Kilit metin="Profilini görmek için giriş yap."><
 const guvenli = (l: any): Sarki[] => sarkilar(l).filter(p => Number.isSafeInteger(p.id) && Number.isSafeInteger(p.artist.id) && typeof p.artist.name == "string").slice(0, 200).map(p => ({ id: p.id, title: p.title.slice(0, 200), preview: "", artist: { id: p.artist.id, name: p.artist.name.slice(0, 100) }, album: { id: Number(p.album?.id) || 0, cover_small: resimUygun(p.album?.cover_small), cover_medium: resimUygun(p.album?.cover_medium) } }));
 function Baskasi({ ad }: { ad: string }) {
   const ben = useHesap(), arkadas = arkadaslar(ben.tercih).includes(ad); const [mesgul, setMesgul] = useState(false);
-  const s = useVeri(async () => { const d = await db.doc("profiles/" + ad).get(); if (!d.exists) return [null]; const v = d.data(), k = await kartOku(ad); return [{ k, l: ([["Favoriler", guvenli(v.fav), false], ["Son dinlenenler", guvenli(v.son), false], ...dizi(v.listeler).slice(0, 20).map(x => [String(x?.ad).slice(0, 60), guvenli(x?.l), true])] as [string, Sarki[], boolean][]).filter(x => x[1].length) }]; }, "u" + ad);
-  return <><h1 translate="no">@{ad}</h1><Yukle s={s}>{([v]) => !v ? <Bos baslik="Kullanıcı bulunamadı." /> : <>
+  const p = useCanli("profiles/" + ad), k = useCanli("kartlar/" + ad).v as Ben | null;
+  const v = p.v && { k, l: ([["Favoriler", guvenli(p.v.fav), false], ["Son dinlenenler", guvenli(p.v.son), false], ...dizi<any>(p.v.listeler).slice(0, 20).map(x => [String(x?.ad).slice(0, 60), guvenli(x?.l), true])] as [string, Sarki[], boolean][]).filter(x => x[1].length) };
+  return <><h1 translate="no">@{ad}</h1>{!p.bitti ? <p className="soluk">Yükleniyor…</p> : !v ? <Bos baslik={p.hata ? "İşlem tamamlanamadı." : "Kullanıcı bulunamadı."} /> : <>
     <div className="panel profil"><Yuz boy={96} b={v.k || {}} />{v.k?.ad && <b translate="no">{String(v.k.ad).slice(0, 30)}</b>}{v.k?.hakkinda && <p translate="no">{String(v.k.hakkinda).slice(0, 120)}</p>}{!v.k && <small className="soluk">Ad ve fotoğraf paylaşılmıyor.</small>}<small className="soluk">{`${v.l.reduce((t, x) => t + x[1].length, 0)} paylaşılan şarkı`}</small>
       {ben.ad === ad ? <small>Bu senin profilin. Başkaları böyle görür.</small> : <button className={"dugme" + (arkadas ? " ikincil" : "")} disabled={mesgul || ben.durum !== "acik"} onClick={async () => { setMesgul(true); await arkadasDegistir(ad, !arkadas); setMesgul(false); }}>{arkadas ? "Arkadaşlıktan çıkar" : "Arkadaş ekle"}</button>}
-      {ben.ad === ad ? <button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button> : <a className="dugme ikincil" href="#/arkadas-ara">Arkadaş ara</a>}<a className="dugme ikincil" href="#/arkadaslar">Arkadaşlarım</a></div>
-    {v.l.length ? v.l.map((x, i) => <Bolum key={i} baslik={x[0]}><Satirlar l={x[1]} /></Bolum>) : <Bos baslik="Paylaşılan bir şey yok." />}</>}</Yukle></>;
+      {ben.ad === ad && <button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button>}</div>
+    {v.l.length ? v.l.map((x, i) => <Bolum key={i} baslik={x[0]}><Satirlar l={x[1]} /></Bolum>) : <Bos baslik="Paylaşılan bir şey yok." />}</>}</>;
 }
 function KisiSatiri({ ad }: { ad: string }) {
-  const [k, setK] = useState<Ben | null>(null); useEffect(() => { let canli = true; kartOku(ad).then(x => canli && setK(x)); return () => { canli = false; }; }, [ad]);
-  return <li className="panel"><a href={"#/u/" + ad}><Yuz boy={44} b={k || {}} /><span translate="no">{k?.ad && <b>{String(k.ad).slice(0, 30)}</b>}<small>@{ad}</small></span><span className="gor">Profili gör</span></a></li>;
+  const k = useCanli("kartlar/" + ad).v as Ben | null, son = guvenli(useCanli("profiles/" + ad).v?.son)[0];
+  return <li className="panel"><a href={"#/u/" + ad}><Yuz boy={44} b={k || {}} /><span translate="no">{k?.ad && <b>{String(k.ad).slice(0, 30)}</b>}<small>@{ad}</small>{son && <small className="sondinledi">{`♫ ${son.title} · ${son.artist.name}`}</small>}</span><span className="gor">Profili gör</span></a></li>;
 }
 const Sekmeler = ({ s }: { s: string }) => <nav className="cipler">{[["arkadaslar", "Arkadaşlarım"], ["arkadas-ara", "Arkadaş ara"]].map(x => <a key={x[0]} href={"#/" + x[0]} aria-current={s === x[0] ? "page" : undefined}>{x[1]}</a>)}</nav>;
 function ArkadasListesi() {

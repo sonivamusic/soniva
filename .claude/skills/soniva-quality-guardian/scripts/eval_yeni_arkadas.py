@@ -9,7 +9,8 @@ def sahte(kartKapali):
     import json
     return ("window.SONIVA_FIREBASE={};(()=>{const db=JSON.parse(localStorage.sdb||'null')||" + json.dumps(db) + ";window.db=db;const yaz=()=>localStorage.sdb=JSON.stringify(db);"
             "const kapali=p=>" + ("p.startsWith('kartlar/')" if kartKapali else "false") + ";const red=()=>{throw Error('permission-denied')};"
-            "const doc=p=>({p,get:async()=>{if(kapali(p))red();return{exists:!!db[p],data:()=>db[p]}},set:async v=>{if(kapali(p))red();db[p]=v;yaz()},delete:async()=>{if(kapali(p)||!db[p])red();delete db[p];yaz()}});"
+            "const izleyen=window.izleyen={};window.degis=(p,v)=>{db[p]=v;(izleyen[p]||[]).forEach(f=>f())};"
+            "const doc=p=>({p,onSnapshot:(g,h)=>{const f=()=>{if(kapali(p))return h(Error());g({exists:!!db[p],data:()=>db[p]})};(izleyen[p]||=new Set()).add(f);setTimeout(f,0);return()=>izleyen[p].delete(f)},get:async()=>{if(kapali(p))red();return{exists:!!db[p],data:()=>db[p]}},set:async v=>{if(kapali(p))red();db[p]=v;yaz()},delete:async()=>{if(kapali(p)||!db[p])red();delete db[p];yaz()}});"
             "const batch=()=>{const i=[];return{set(r,v){i.push(()=>db[r.p]=v)},delete(r){i.push(()=>delete db[r.p])},commit:async()=>{i.forEach(f=>f());yaz()}}};"
             "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){setTimeout(()=>g({uid:'u1'}),0)},async signOut(){}}),firestore:()=>({doc,batch})}})();")
 for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
@@ -34,6 +35,13 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
             R.check("kart: ad düz metin, hakkında görünür", p.inner_text("main .profil b") == "Ayşe <b>x</b>" and "Merhaba" in p.inner_text("main .profil"))
             R.check("kart: dış adresli fotoğraf kullanılmıyor", p.locator("main .profil img").count() == 0)
         R.check(f"{boy} profilde taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        R.check(f"{boy} profilde fazla düğme yok", p.locator("main a:text-is('Arkadaş ara'), main a:text-is('Arkadaşlarım')").count() == 0)
+        p.evaluate("degis('profiles/ayse',{...db['profiles/ayse'],son:[{id:9,title:'Yeni Dinlenen',artist:{id:1,name:'X'},album:{id:1}}]})")
+        p.wait_for_selector("main >> text=Yeni Dinlenen"); R.check(f"{boy} profil canlı güncelleniyor", True)
+        p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector(".sondinledi >> text=Yeni Dinlenen")
+        p.evaluate("degis('users/u1',{...db['users/u1'],tercih:{...db['users/u1'].tercih,arkadaslar:[]}})"); p.wait_for_selector("text=Henüz arkadaş eklemedin.")
+        p.evaluate("degis('users/u1',{...db['users/u1'],tercih:{...db['users/u1'].tercih,arkadaslar:['ayse']}})"); p.click(".arkadaslar li a")
+        R.check(f"{boy} liste canlı güncelleniyor", True)
         p.click("main button:text-is('Arkadaşlıktan çıkar')"); p.wait_for_selector("main button:text-is('Arkadaş ekle')")
         p.click("main button:text-is('Arkadaş ekle')"); p.wait_for_selector("main button:text-is('Arkadaşlıktan çıkar')")
         p.reload(); p.wait_for_selector("main button:text-is('Arkadaşlıktan çıkar')")
