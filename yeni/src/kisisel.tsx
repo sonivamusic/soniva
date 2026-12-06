@@ -46,13 +46,12 @@ export function MuzikProfili() {
     <div className="dugmeler"><button className="dugme tehlike" onClick={() => setSil(true)}>Dinleme istatistiğini sil</button></div>
     {sil && <Sor baslik="Dinleme istatistiği silinsin mi?" evet="Sil" kapat={() => setSil(false)} tamam={() => { yazK("istatistik", { s: {}, a: {}, t: {} }); yenile(x => x + 1); bildir("Dinleme verileri silindi."); }} />}</>;
 }
-// Beğenilere göre öneri: tohum sanatçılar favorilerden ve 👍 verilenlerden (yoksa son dinlenenlerden) seçilir;
-// o sanatçıların başka şarkıları ve benzer sanatçıların popülerleri toplanır. Beğenilen ve 👎 verilen şarkılar çıkmaz.
+// Beğenilere göre öneri: yalnızca favoriler ve 👍 verilenler kullanılır; son dinlenenler kullanılmaz.
+// O sanatçıların başka şarkıları ve benzer sanatçıların popülerleri toplanır. Beğenilen ve 👎 verilen şarkılar çıkmaz.
 function kaynak() {
-  const fav = al().fav.sarki, sevdi = dizi(oku("sevdi")).filter(x => x && x.a), begeni = fav.length + sevdi.length > 0, say = new Map<number, number>();
-  const ekle = (id: number, n: number) => say.set(id, (say.get(id) || 0) + n);
-  if (begeni) { fav.forEach(p => ekle(p.artist.id, 2)); sevdi.forEach(x => ekle(x.a, 2)); } else al().gecmis.forEach(p => ekle(p.artist.id, 1));
-  return { begeni, say, anahtar: [begeni, ...[...say.keys()].sort()].join() };
+  const say = new Map<number, number>(), ekle = (id: number) => say.set(id, (say.get(id) || 0) + 2);
+  al().fav.sarki.forEach(p => ekle(p.artist.id)); dizi(oku("sevdi")).filter(x => x && x.a).forEach(x => ekle(x.a));
+  return { say, anahtar: [...say.keys()].sort().join() };
 }
 const hazir = new Map<string, Promise<Sarki[]>>(); addEventListener("soniva-tazele", () => hazir.clear());
 async function topla(say: Map<number, number>) {
@@ -60,23 +59,38 @@ async function topla(say: Map<number, number>) {
   const tohum = [...say].map(([id, n]) => [id, Math.random() ** (1 / n)]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]); if (!tohum.length) return [] as Sarki[];
   const r = await Promise.allSettled(tohum.map(i => api("artist/" + i + "/related?limit=6"))); const benzer = karistir(r.flatMap(x => (x.status === "fulfilled" ? x.value.data : [])) as any[]).slice(0, 8);
   const t = await Promise.allSettled([...benzer.map(a => a.id), ...tohum].map(i => api("artist/" + i + "/top?limit=6"))); if (t.every(x => x.status === "rejected")) throw Error();
-  const disi = new Set<number>([...dizi(oku("sevmedi")), ...al().fav.sarki.map(p => p.id), ...al().gecmis.map(p => p.id)]), adet = new Map<number, number>();
+  const disi = new Set<number>([...dizi(oku("sevmedi")), ...al().fav.sarki.map(p => p.id)]), adet = new Map<number, number>();
   const l = karistir([...new Map((t.flatMap(x => (x.status === "fulfilled" ? x.value.data : [])) as Sarki[]).filter(p => p.preview && !disi.has(p.id)).map(p => [p.id, p])).values()]);
   return l.filter(p => { adet.set(p.artist.id, (adet.get(p.artist.id) || 0) + 1); return adet.get(p.artist.id)! <= 2; }).slice(0, 20);
 }
-export function useOneri(no = 0) {
-  useDurum(); const k = kaynak(), anahtar = k.anahtar + "#" + no;
-  const s = useVeri(() => { let p = hazir.get(anahtar); if (!p) { p = topla(k.say); hazir.set(anahtar, p); p.catch(() => hazir.delete(anahtar)); } return p; }, "oneri" + anahtar, true);
-  return { s, var_: k.say.size > 0, begeni: k.begeni };
+function useListe(anahtar: string, f: () => Promise<Sarki[]>) {
+  return useVeri(() => { let p = hazir.get(anahtar); if (!p) { p = f(); hazir.set(anahtar, p); p.catch(() => hazir.delete(anahtar)); } return p; }, "oneri" + anahtar, true);
 }
-const aciklama = (begeni: boolean) => (begeni ? "Beğendiğin şarkılara göre seçildi." : "Son dinlediklerine göre seçildi.");
+const Serit = ({ l }: { l: Sarki[] }) => <div className="serit">{l.map((p, i) => <Kart key={p.id} baslik={p.title} alt={p.artist.name} src={p.album.cover_medium} yol={"#/album/" + p.album.id} oynatF={() => cal(l, i)} />)}</div>;
+const BOS = "Beğendiğin şarkılarda ♡ düğmesine dokun; benzer şarkılar burada görünsün.";
+// seçilen tek bir beğeniye benzeyenler: sanatçının benzer sanatçıları ve kendi diğer şarkıları
+function SarkiyaBenzer({ x }: { x: Sarki }) {
+  const s = useListe("sarki" + x.id, async () => {
+    const r = await api("artist/" + x.artist.id + "/related?limit=8").catch(() => ({ data: [] }));
+    const t = await Promise.allSettled([...(r.data as any[]).slice(0, 6).map(a => api("artist/" + a.id + "/top?limit=4")), api("artist/" + x.artist.id + "/top?limit=5")]); if (t.every(y => y.status === "rejected")) throw Error();
+    const disi = new Set<number>([...dizi(oku("sevmedi")), ...al().fav.sarki.map(p => p.id), x.id]);
+    return karistir([...new Map((t.flatMap(y => (y.status === "fulfilled" ? y.value.data : [])) as Sarki[]).filter(p => p.preview && !disi.has(p.id)).map(p => [p.id, p])).values()]).slice(0, 20);
+  });
+  return <><p className="soluk">{`Beğendiğin «${x.title}» şarkısına benzer`}</p><Yukle s={s} bos={(l: Sarki[]) => !l.length}>{(l: Sarki[]) => <Serit l={l} />}</Yukle><div className="dugmeler"><a className="dugme ikincil" href={"#/benzer/" + x.id}>Sesine göre benzerlerini bul</a></div></>;
+}
+function useKarisik(no = 0) {
+  useDurum(); const k = kaynak(); const s = useListe(k.anahtar + "#" + no, () => topla(k.say)); return { s, var_: k.say.size > 0 };
+}
+function SadeceBegeni() { const o = useKarisik(); return <><p className="soluk">Beğendiğin şarkılara göre seçildi.</p><Yukle s={o.s} bos={(l: Sarki[]) => !l.length}>{(l: Sarki[]) => <Serit l={l} />}</Yukle></>; }
 export function SeninIcinOneri() {
-  const o = useOneri(); if (!o.var_) return <p className="soluk">Beğendiğin şarkılarda ♡ düğmesine dokun; sana göre öneriler burada görünsün.</p>;
-  return <><p className="soluk">{aciklama(o.begeni)}</p><Yukle s={o.s} bos={(l: Sarki[]) => !l.length}>{(l: Sarki[]) => <div className="serit">{l.map((p, i) => <Kart key={p.id} baslik={p.title} alt={p.artist.name} src={p.album.cover_medium} yol={"#/album/" + p.album.id} oynatF={() => cal(l, i)} />)}</div>}</Yukle></>;
+  const d = useDurum(), fav = d.fav.sarki; const [secili, setSecili] = useState(0);
+  if (!fav.length) return kaynak().say.size ? <SadeceBegeni /> : <p className="soluk">{BOS}</p>;
+  const x = fav.find(p => p.id === secili) || fav[0];
+  return <>{fav.length > 1 && <div className="cipler begeniler" role="group" aria-label="Beğendiğin bir şarkıyı seç">{fav.slice(0, 10).map(p => <button key={p.id} translate="no" aria-pressed={p.id === x.id} onClick={() => setSecili(p.id)}>{p.title}</button>)}</div>}<SarkiyaBenzer key={x.id} x={x} /></>;
 }
 export function SanaOzel() {
-  const [no, setNo] = useState(0); const o = useOneri(no);
-  return <><h1>Sana özel</h1>{!o.var_ ? <Bos baslik="Henüz öneri yok" metin="Birkaç şarkıyı favorilerine ekle veya dinle." /> : <><p className="soluk">{aciklama(o.begeni)}</p><div className="dugmeler"><button className="dugme ikincil" onClick={() => setNo(no + 1)}>Yenile</button></div><Yukle s={o.s} bos={(l: Sarki[]) => !l.length}>{(l: Sarki[]) => <Satirlar l={l} />}</Yukle></>}</>;
+  const [no, setNo] = useState(0); const o = useKarisik(no);
+  return <><h1>Sana özel</h1>{!o.var_ ? <Bos baslik="Henüz öneri yok" metin={BOS} /> : <><p className="soluk">Beğendiğin şarkılara göre seçildi.</p><div className="dugmeler"><button className="dugme ikincil" onClick={() => setNo(no + 1)}>Yenile</button></div><Yukle s={o.s} bos={(l: Sarki[]) => !l.length}>{(l: Sarki[]) => <Satirlar l={l} />}</Yukle></>}</>;
 }
 // paylaşım kartı yalnızca istenince üretilir; albüm görseli kullanılmaz
 function ciz(baslik: string, alt: string, l: Sarki[]) {
