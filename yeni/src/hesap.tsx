@@ -69,7 +69,35 @@ async function arkadasDegistir(ad: string, ekle: boolean) {
   if (ekle && l.length >= 200) { bildir("Takip listen dolu."); return false; }
   koy({ tercih: { ...once, arkadaslar: ekle ? [ad, ...l] : l } });
   try { await gonder(); } catch { koy({ tercih: once }); bildir("Eşitlenemedi. İnternetini kontrol et."); return false; }
+  await takipciYaz(ad, ekle).catch(() => {});
   bildir(ekle ? "Takip ediliyor" : "Takip bırakıldı"); return true;
+}
+// Takipçiler: takipciler/{takip edilen}/kisiler/{takip eden}. Listeyi sahibi görür; sahibi açarsa herkes.
+async function takipciYaz(ad: string, ekle: boolean) {
+  const r = db.doc("takipciler/" + ad + "/kisiler/" + h.ad); if (!ekle) return r.delete();
+  const p = await db.doc("profiles/" + ad).get(); await r.set({ uid: kim.uid, hedef: p.data().uid });
+}
+function useTakipciler(ad: string, sahip: string | undefined) {
+  const [x, setX] = useState<{ bitti: boolean; l: string[] | null }>({ bitti: false, l: null });
+  useEffect(() => {
+    let canli = true, kapat: any, t: any; setX({ bitti: false, l: null }); if (!sahip) return;
+    const geldi = (q: any) => canli && setX({ bitti: true, l: q.docs.filter((d: any) => AD.test(d.id) && d.data().hedef === sahip).map((d: any) => d.id).slice(0, 500) });
+    const olmadi = () => { if (!canli) return; setX({ bitti: true, l: null }); clearTimeout(t); t = setTimeout(bagla, 30000); };
+    function bagla() { try { kapat?.(); const c = db.collection("takipciler/" + ad + "/kisiler").limit(500); if (c.onSnapshot) kapat = c.onSnapshot(geldi, olmadi); else c.get().then(geldi, olmadi); } catch { olmadi(); } }
+    bagla(); return () => { canli = false; clearTimeout(t); kapat?.(); };
+  }, [ad, sahip]);
+  return x;
+}
+async function takipcileriTemizle() {
+  const sil = (y: string) => db.doc(y).delete().catch(() => {});
+  try { const q = await db.collection("takipciler/" + h.ad + "/kisiler").limit(500).get(); await Promise.all(q.docs.map((d: any) => sil("takipciler/" + h.ad + "/kisiler/" + d.id))); } catch {}
+  await Promise.all([...arkadaslar(h.tercih).map(x => sil("takipciler/" + x + "/kisiler/" + h.ad)), sil("takipciler/" + h.ad)]);
+}
+function Takipciler() {
+  const s = useHesap(), t = useTakipciler(s.ad!, kim?.uid), ayarDoc = useCanli("takipciler/" + s.ad), acik = ayarDoc.v?.acik === true;
+  const ac = async (v: boolean) => { try { await db.doc("takipciler/" + s.ad).set({ uid: kim.uid, acik: v }); bildir("Eşitlendi."); } catch { bildir("İşlem tamamlanamadı."); } };
+  return <><label className="ayar"><span>Takipçi sayımı ve listemi herkese göster</span><input type="checkbox" checked={acik} onChange={e => ac(e.target.checked)} /></label>
+    {!t.bitti ? <p className="soluk">Yükleniyor…</p> : !t.l ? <Bos baslik="Takipçiler şu anda okunamıyor." /> : !t.l.length ? <Bos baslik="Henüz takipçin yok." /> : <><p className="soluk">{`${t.l.length} takipçi`}</p><ul>{t.l.map(x => <KisiSatiri key={x} ad={x} />)}</ul></>}</>;
 }
 const esitlenemedi = () => bildir("Eşitlenemedi. İnternetini kontrol et.");
 yerelDegisti.f = () => { if (!ayar) return; bayrak("kirli", String(Date.now() + Math.random())); clearTimeout(bekleyen); bekleyen = setTimeout(() => gonder().catch(esitlenemedi), 2000); };
@@ -112,7 +140,7 @@ export function HesapPenceresi() {
   const dene = (f: () => Promise<unknown>) => async () => { koy({ mesaj: "" }); try { await f(); } catch { koy({ mesaj: "İşlem tamamlanamadı." }); } };
   const giris = dene(async () => { await auth.signInWithPopup(new (fb().auth.GoogleAuthProvider)()); koy({ pencere: false }); });
   const cikis = dene(async () => { await gonder(); await auth.signOut(); bosalt(); bayrak("sahip", null); bayrak("kirli", null); koy({ pencere: false }); });
-  const sil = dene(async () => { await kim.reauthenticateWithPopup(new (fb().auth.GoogleAuthProvider)()); clearTimeout(bekleyen); try { await db.doc("kartlar/" + h.ad).delete(); } catch (e) { if (h.tercih.kartAcik) throw e; } const b = db.batch(); for (const y of ["profiles/" + h.ad, "usernames/" + h.ad, "users/" + kim.uid]) b.delete(db.doc(y)); await b.commit(); koy({ ad: null }); bayrak("sahip", null); bayrak("kirli", null); await kim.delete(); koy({ pencere: false }); });
+  const sil = dene(async () => { await kim.reauthenticateWithPopup(new (fb().auth.GoogleAuthProvider)()); clearTimeout(bekleyen); await takipcileriTemizle(); try { await db.doc("kartlar/" + h.ad).delete(); } catch (e) { if (h.tercih.kartAcik) throw e; } const b = db.batch(); for (const y of ["profiles/" + h.ad, "usernames/" + h.ad, "users/" + kim.uid]) b.delete(db.doc(y)); await b.commit(); koy({ ad: null }); bayrak("sahip", null); bayrak("kirli", null); await kim.delete(); koy({ pencere: false }); });
   const Kutu = ({ v, f, c, ozel }: { v: boolean; f: (x: boolean) => void; c: string; ozel?: boolean }) => <label className="ayar"><span translate={ozel ? "no" : undefined}>{c}</span><input type="checkbox" checked={v} onChange={e => f(e.target.checked)} /></label>;
   return <Pencere baslik="Hesap" kapat={() => koy({ pencere: false })}><div className="hesapic">
     {s.durum === "hata" ? <p>Hesap servisine ulaşılamadı. İnternetini kontrol et.</p> : s.durum === "bekliyor" ? <p>Bağlanılıyor…</p> :
@@ -158,15 +186,18 @@ function Baskasi({ ad }: { ad: string }) {
   const p = useCanli("profiles/" + ad), k = useCanli("kartlar/" + ad).v as Ben | null;
   const v = p.v && { k, l: ([["Favoriler", guvenli(p.v.fav), false], ["Son dinlenenler", guvenli(p.v.son), false], ...dizi<any>(p.v.listeler).slice(0, 20).map(x => [String(x?.ad).slice(0, 60), guvenli(x?.l), true])] as [string, Sarki[], boolean][]).filter(x => x[1].length) };
   const benim = ben.ad === ad, listeler = v ? v.l.filter(x => x[2]) : [], digerleri = v ? v.l.filter(x => !x[2]) : [];
-  const [acik, setAcik] = useState(-1), [tumu, setTumu] = useState<string[]>([]);
+  const [acik, setAcik] = useState(-1), [tumu, setTumu] = useState<string[]>([]), [kimler, setKimler] = useState(false);
+  const t = useTakipciler(ad, typeof p.v?.uid == "string" ? p.v.uid : undefined);
   if (!p.bitti) return <p className="soluk">Yükleniyor…</p>;
   if (!v) return <Bos baslik={p.hata ? "İşlem tamamlanamadı." : "Kullanıcı bulunamadı."} />;
   const renk = RENKLER.includes(k?.renk!) ? k!.renk : RENKLER[0];
   return <div className="kisiprofil">
     <header style={{ background: `linear-gradient(180deg, ${renk}99, transparent)` }}><Yuz boy={128} b={k || {}} /><div><small>Profil</small><h1 translate="no">{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</h1>{k?.ad && <small translate="no">@{ad}</small>}{k?.hakkinda && <p translate="no">{String(k.hakkinda).slice(0, 120)}</p>}
-      <small>{`${listeler.length} herkese açık playlist`}</small>{benim && <a href="#/arkadaslar"><small>{`${arkadaslar(ben.tercih).length} takip edilen`}</small></a>}</div></header>
+      <small>{`${listeler.length} herkese açık playlist`}</small>{t.l && <button className="sayibag" aria-expanded={kimler} onClick={() => setKimler(!kimler)}><small>{`${t.l.length} takipçi`}</small></button>}{benim && <a href="#/arkadaslar"><small>{`${arkadaslar(ben.tercih).length} takip edilen`}</small></a>}</div></header>
     <div className="dugmeler">{benim ? <button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button> : <button className="takip" aria-pressed={arkadas} disabled={mesgul || ben.durum !== "acik"} onClick={async () => { setMesgul(true); await arkadasDegistir(ad, !arkadas); setMesgul(false); }}>{arkadas ? "Takip ediliyor" : "Takip et"}</button>}
       <button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + ad, location.origin + location.pathname + "#/u/" + ad)}>Profili paylaş</button></div>
+    {!benim && !arkadas && <p className="soluk">Takip ettiğin kişi seni takipçilerinde görür.</p>}
+    {kimler && t.l && <div className="arkadaslar">{t.l.length ? <ul>{t.l.map(x => <KisiSatiri key={x} ad={x} />)}</ul> : <p className="soluk">Henüz takipçi yok.</p>}</div>}
     {!k && <p className="soluk">Ad ve fotoğraf paylaşılmıyor.</p>}
     {!!listeler.length && <Bolum baslik="Herkese açık playlist'ler"><div className="plkartlar">{listeler.map((x, i) => <button key={i} aria-expanded={acik === i} onClick={() => setAcik(acik === i ? -1 : i)}><span className="plkapak">{x[1][0]?.album.cover_medium ? <img src={x[1][0].album.cover_medium} alt="" /> : "♫"}</span><b translate="no">{x[0]}</b><small>{`${x[1].length} şarkı`}</small></button>)}</div>{listeler[acik] && <Satirlar l={listeler[acik][1]} />}</Bolum>}
     {digerleri.map(x => { const hepsi = tumu.includes(x[0]); return <Bolum key={x[0]} baslik={x[0]}><Satirlar l={hepsi ? x[1] : x[1].slice(0, 5)} />{x[1].length > 5 && <div className="dugmeler"><button className="dugme ikincil" onClick={() => setTumu(hepsi ? tumu.filter(y => y !== x[0]) : [...tumu, x[0]])}>{hepsi ? "Daha az göster" : "Tümünü gör"}</button></div>}</Bolum>; })}
@@ -178,7 +209,7 @@ function KisiSatiri({ ad }: { ad: string }) {
   return <li className="panel"><a href={"#/u/" + ad}><Yuz boy={52} b={k || {}} /><span translate="no"><b>{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</b>{son ? <><small>{son.title + " · " + son.artist.name}</small></> : <small translate="yes">Paylaşılan etkinlik yok</small>}</span></a>
     {son && <button className="yuvar sondinledi" aria-label={"Çal: " + son.title} onClick={() => cal([son])}><Ikon a="cal" /></button>}</li>;
 }
-const Sekmeler = ({ s }: { s: string }) => <nav className="cipler">{[["arkadaslar", "Arkadaş etkinliği"], ["arkadas-ara", "Arkadaş bul"]].map(x => <a key={x[0]} href={"#/" + x[0]} aria-current={s === x[0] ? "page" : undefined}>{x[1]}</a>)}</nav>;
+const Sekmeler = ({ s }: { s: string }) => <nav className="cipler">{[["arkadaslar", "Arkadaş etkinliği"], ["takipciler", "Takipçiler"], ["arkadas-ara", "Arkadaş bul"]].map(x => <a key={x[0]} href={"#/" + x[0]} aria-current={s === x[0] ? "page" : undefined}>{x[1]}</a>)}</nav>;
 function ArkadasListesi() {
   const s = useHesap(), l = arkadaslar(s.tercih);
   return <>{l.length ? <ul>{l.map(x => <KisiSatiri key={x} ad={x} />)}</ul> : <Bos baslik="Henüz kimseyi takip etmiyorsun."><a className="dugme" href="#/arkadas-ara">Arkadaş bul</a></Bos>}</>;
@@ -196,9 +227,9 @@ function ArkadasArama() {
     <div className="dugmeler"><button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + s.ad, location.origin + location.pathname + "#/u/" + s.ad)}>Profil linkimi paylaş</button><a className="dugme ikincil" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a></div></>;
 }
 function ArkadasIc({ sayfa }: { sayfa: string }) {
-  const s = useHesap(), baslik = sayfa === "arkadas-ara" ? "Arkadaş bul" : "Arkadaş etkinliği";
+  const s = useHesap(), baslik = sayfa === "arkadas-ara" ? "Arkadaş bul" : sayfa === "takipciler" ? "Takipçiler" : "Arkadaş etkinliği";
   if (!s.ad) return <><h1>{baslik}</h1><Bos baslik="Önce bir kullanıcı adı seçmelisin."><button className="dugme" onClick={() => hesapPenceresi()}>Hesap</button></Bos></>;
-  return <><h1>{baslik}</h1><div className="arkadaslar"><Sekmeler s={sayfa} />{sayfa === "arkadas-ara" ? <ArkadasArama /> : <ArkadasListesi />}</div></>;
+  return <><h1>{baslik}</h1><div className="arkadaslar"><Sekmeler s={sayfa} />{sayfa === "arkadas-ara" ? <ArkadasArama /> : sayfa === "takipciler" ? <Takipciler /> : <ArkadasListesi />}</div></>;
 }
 export const Arkadaslar = ({ sayfa }: { sayfa: string }) => (ayar ? <Kilit metin="Arkadaşlarını görmek için giriş yap."><ArkadasIc key={sayfa} sayfa={sayfa} /></Kilit> : <Bos baslik="Hesap servisine ulaşılamadı. İnternetini kontrol et." />);
 export const KullaniciSayfa = ({ ad }: { ad: string }) => (AD.test(ad) && ayar ? <Kilit metin="Profilleri görmek için giriş yap."><Baskasi ad={ad} /></Kilit> : <Bos baslik="Kullanıcı bulunamadı." />);

@@ -11,8 +11,9 @@ def sahte(kartKapali):
             "const kapali=p=>" + ("p.startsWith('kartlar/')" if kartKapali else "false") + ";const red=()=>{throw Error('permission-denied')};"
             "const izleyen=window.izleyen={};window.degis=(p,v)=>{db[p]=v;(izleyen[p]||[]).forEach(f=>f())};"
             "const doc=p=>({p,onSnapshot:(g,h)=>{const f=()=>{if(kapali(p))return h(Error());g({exists:!!db[p],data:()=>db[p]})};(izleyen[p]||=new Set()).add(f);setTimeout(f,0);return()=>izleyen[p].delete(f)},get:async()=>{if(kapali(p))red();return{exists:!!db[p],data:()=>db[p]}},set:async v=>{if(kapali(p))red();db[p]=v;yaz()},delete:async()=>{if(kapali(p)||!db[p])red();delete db[p];yaz()}});"
+            "const collection=y=>{const q=async()=>{if(window.kapaliTakip)red();return{docs:Object.keys(db).filter(k=>k.startsWith(y+'/')).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))}};const c={limit:()=>c,get:q};return c};"
             "const batch=()=>{const i=[];return{set(r,v){i.push(()=>db[r.p]=v)},delete(r){i.push(()=>delete db[r.p])},commit:async()=>{i.forEach(f=>f());yaz()}}};"
-            "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){setTimeout(()=>g({uid:'u1'}),0)},async signOut(){}}),firestore:()=>({doc,batch})}})();")
+            "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){setTimeout(()=>g({uid:'u1'}),0)},async signOut(){}}),firestore:()=>({doc,batch,collection})}})();")
 for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
     with app(viewport=boy, account="in") as (p, err, calls):
         p.context.route(SITE + "firebase-config.js*", lambda r: r.fulfill(content_type="application/javascript", body=sahte(kapali)))
@@ -45,11 +46,20 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         R.check(f"{boy} liste canlı güncelleniyor", True)
         p.click("main button:text-is('Takip ediliyor')"); p.wait_for_selector("main button:text-is('Takip et')")
         p.click("main button:text-is('Takip et')"); p.wait_for_selector("main button:text-is('Takip ediliyor')")
+        R.check(f"{boy} takipçi kaydı", p.evaluate("JSON.stringify(db['takipciler/ayse/kisiler/deneme'])") == '{"uid":"u1","hedef":"u2"}')
         p.reload(); p.wait_for_selector("main button:text-is('Takip ediliyor')")
+        p.click(".sayibag:has-text('1 takipçi')"); p.wait_for_selector(".kisiprofil .arkadaslar li"); R.check(f"{boy} takipçi sayısı ve listesi", True)
         R.check(f"{boy} yeniden açınca arkadaş duruyor", True)
         p.click("main button:text-is('Takip ediliyor')"); p.wait_for_selector("main button:text-is('Takip et')")
         p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector("text=Henüz kimseyi takip etmiyorsun.")
         R.check(f"{boy} çıkarma kaydedildi", p.evaluate("db['users/u1'].tercih.arkadaslar.length") == 0)
+        R.check(f"{boy} takibi bırakınca takipçi siliniyor", p.evaluate("!db['takipciler/ayse/kisiler/deneme']"))
+        p.evaluate("db['takipciler/deneme/kisiler/ayse']={uid:'u2',hedef:'u1'};db['takipciler/deneme/kisiler/eski']={uid:'u9',hedef:'u8'};location.hash='#/takipciler'")
+        p.wait_for_selector("main >> text=1 takipçi"); R.check(f"{boy} beni kim takip ediyor; eski sahibin kaydı sayılmıyor", p.locator(".arkadaslar li").count() == 1)
+        g = p.get_by_label("Takipçi sayımı ve listemi herkese göster"); R.check(f"{boy} takipçi listesi varsayılan gizli", not g.is_checked())
+        if not kapali:
+            g.click(); p.wait_for_function("db['takipciler/deneme']?.acik===true"); R.check("açma kaydediliyor", True)
+        R.check(f"{boy} takipçi sayfasında taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         p.click("[aria-label='Hesap']" if boy[0] < 1000 else ".hesapdugme")
         kutu = p.get_by_label("Adım, fotoğrafım ve hakkımda yazım herkese açık")
         R.check(f"{boy} profil kartı varsayılan kapalı", not kutu.is_checked() and p.evaluate("!db['kartlar/deneme']"))

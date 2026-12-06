@@ -15,7 +15,8 @@ for f, s in src.items():
     r.check(f"{f}: dış script kaynakları izinli", hosts <= {"api.deezer.com", "www.gstatic.com", "accounts.google.com", "lrclib.net"} | ({"www.youtube.com"} if f == "tamsarki.js" else set()), str(hosts))
 rules = (ROOT / "firestore.rules").read_text(encoding="utf-8")
 r.check("kurallarda koşulsuz izin yok", not re.search(r"allow [a-z, ]+:\s*if true", rules))
-r.check("kullanıcı/profil listeleme kapalı", not re.search(r"allow (read|list)\b", rules))
+listeler = re.findall(r"allow (?:read|list)\b[^;]*;", rules)
+r.check("kullanıcı/profil listeleme kapalı; tek istisna: takipçi listesi (sahibi veya sahibinin açtığı)", all("benimAdim(ad)" in l and "giris()" in l and "request.query.limit" in l for l in listeler) and len(listeler) <= 1, str(listeler))
 r.check("özel veriler yalnız sahibine", "allow get, delete: if ben(uid)" in rules)
 EVIL = '<img src=x onerror="window.__xss=1">'
 orig = harness.deezer
