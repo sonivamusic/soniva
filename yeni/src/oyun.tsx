@@ -114,7 +114,8 @@ export function Oyunlar({ yaris }: { yaris?: string }) {
     <h2 className="oyunbaslik">Tek başına</h2>
     <div className="oyunmenu">{MOD.map((m, i) => <button key={m[0]} className={"turkart k" + ((i % 4) + 1)} onClick={() => baslat({ mod: m[0], sureli, tur, zor })}><span className="oyunsimge" aria-hidden="true">{ACIKLAMA[m[0]][0]}</span><b>{m[1]}</b><small>{ACIKLAMA[m[0]][1]}</small><small className="rekoretiket">Rekor: {rekor(anahtar(m[0], sureli))}</small></button>)}
       <button className="turkart k2" onClick={() => (bugun ? bildir("Bugünkü hakkını kullandın. Yarın tekrar gel.") : baslat({ tip: "gunluk" }))}><span className="oyunsimge" aria-hidden="true">📅</span><b>Günlük meydan okuma</b><small>{bugun ? `Bugün ${g.skor}/5 · seri ${g.seri}` : "5 soru, günde bir. Seriyi bozma."}</small></button></div>
-    <h2 className="oyunbaslik">Arkadaşlarla</h2><HaftaSiralamasi puan={Number(oku("y_hafta")?.w === haftaAdi() ? oku("y_hafta").p : 0) || 0} />
+    <HaftaSiralamasi puan={Number(oku("y_hafta")?.w === haftaAdi() ? oku("y_hafta").p : 0) || 0} />
+    <h2 className="oyunbaslik">Arkadaşlarla</h2>
     <div className="oyunmenu"><button className="turkart k3" onClick={() => baslat({ tip: "ikili" })}><span className="oyunsimge" aria-hidden="true">🎮</span><b>İki kişilik yarış</b><small>Aynı cihazda sırayla</small></button>
       <button className="turkart k4" onClick={yeniYaris}><span className="oyunsimge" aria-hidden="true">🏁</span><b>Arkadaşınla yarış</b><small>8 soru çöz, linki gönder</small></button></div>
 </>;
