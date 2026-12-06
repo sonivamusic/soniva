@@ -81,6 +81,12 @@ with app(account="out") as (p, err, calls):
     p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_selector("text=Arkadaşlarını görmek için giriş yap.")
     p.evaluate("location.hash='#/arkadas-ara'"); p.wait_for_selector("text=Arkadaşlarını görmek için giriş yap.")
     R.check("girişsiz kilitli", p.locator(".arkadaslar").count() == 0)
+    p.evaluate("location.hash='#/'"); p.set_viewport_size({"width": 1280, "height": 800}); p.wait_for_selector(".yan")
+    R.check("girişsizken Kitaplığım bölümü yok", p.locator(".yan a:text-is('Müzik profilim'), .yan a:text-is('Arkadaşlar'), .yan a:text-is('Ayarlar')").count() == 0)
+    p.evaluate("location.hash='#/kitaplik'"); p.wait_for_selector(".kitaplik")
+    R.check("girişsizken Kitaplık sayfasında kişisel girişler yok", p.locator(".kitaplik a:text-is('Profil'), .kitaplik a:text-is('Arkadaşlar'), .kitaplik a:text-is('Sana özel')").count() == 0 and p.locator(".kitaplik a:text-is('Favoriler')").count() == 1)
+with app(viewport=(1280, 800), account="in") as (p, err, calls):
+    p.goto(SITE + "yeni/index.html"); p.wait_for_selector(".yan a:text-is('Arkadaşlar')"); R.check("girişliyken Kitaplığım bölümü var", True)
 with app() as (p, err, calls):
     p.evaluate("localStorage.dil='en'"); p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_timeout(500)
     R.check("hesap kapalıyken hata yok", not err, err)
