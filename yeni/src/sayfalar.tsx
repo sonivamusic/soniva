@@ -3,6 +3,7 @@ import { Album, Liste, Sanatci, Sarki, al, api, bildir, degistir, favDegistir, u
 import { cal, karisikCal, sesAyar } from "./calar";
 import { AlbumKart, Bolum, Bos, Kart, ListeKart, Resim, SanatciKart, Satirlar, Sor, Yukle, git, useVeri } from "./bilesen";
 import { Ikon, Logo } from "./ikon";
+import { SeninIcinOneri } from "./kisisel";
 import { DilSec, sesDili } from "./dil";
 import { BenzerlikAyari } from "./benzer";
 import { aktarAc } from "./aktarim";
@@ -28,7 +29,8 @@ export function Ana() {
   return <>
     <div className="vitrin"><div className="aurora" aria-hidden="true" /><div className="buyuks"><Logo boy={128} /></div><small>{selam}</small><h1>Müziğin Yeni Hâli</h1><p>Aradığın şarkı, sanatçı ve playlist'leri keşfet.</p><Ara_Kutusu /></div>
     <nav className="kisayol">{kisa.map(k => <a key={k[0]} href={k[0]}><Ikon a={k[1]} /><b>{k[2]}</b></a>)}</nav>
-    <Bolum baslik="Senin İçin" hepsi="#/kesfet"><div className="serit genis">{KARISIMLAR.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
+    <Bolum baslik="Senin İçin" hepsi="#/ozel"><SeninIcinOneri /></Bolum>
+    <Bolum baslik="Ruh haline göre" hepsi="#/kesfet"><div className="serit genis">{KARISIMLAR.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
     {!!d.gecmis.length && <Bolum baslik="Son dinlediklerin" hepsi="#/gecmis"><div className="serit">{d.gecmis.slice(0, 10).map((p, i) => <Kart key={p.id} baslik={p.title} alt={p.artist.name} src={p.album.cover_medium} yol={"#/album/" + p.album.id} oynatF={() => cal(d.gecmis, i)} />)}</div></Bolum>}
     <Bolum baslik="Şu an popüler"><Yukle s={sarki}>{l => <Satirlar l={l} />}</Yukle></Bolum>
     <Bolum baslik="Trend playlist'ler"><Yukle s={listeler}>{l => <div className="serit">{l.map(x => <ListeKart key={x.id} l={x} />)}</div>}</Yukle></Bolum>
