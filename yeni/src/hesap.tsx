@@ -28,7 +28,7 @@ function uygula(v: Partial<V>, ben?: Ben | null, yf?: any) {
   degistir(d => ({ fav: { ...d.fav, sarki: sarkilar(v.fav), ...(yf === undefined ? {} : { sanatci: dizi(yf?.sanatci), album: dizi(yf?.album), liste: dizi(yf?.liste) }) }, listeler: dizi(v.listeler).filter(x => x && x.ad).map(x => ({ ...x, l: sarkilar(x.l) })), gecmis: sarkilar(v.son), ...(ben === undefined ? {} : { ben: ben && typeof ben == "object" ? ben : {} }) }), true);
 }
 const hafta = () => { const e = oku("y_hafta"); return e && e.w === haftaAdi() && Number.isSafeInteger(e.p) && e.p > 0 ? { w: e.w, p: Math.min(e.p, 1e7) } : null; };
-const profil = (v: V, t: any) => temiz({ uid: kim.uid, fav: t.favAcik ? v.fav : [], son: t.sonAcik ? v.son : [], ...(t.sonAcik ? { aktif: Date.now() } : {}), ...(t.oyunAcik && hafta() ? { hafta: hafta() } : {}), listeler: v.listeler.filter(x => t.acikListeler.includes(x.id)) });
+const profil = (v: V, t: any) => temiz({ uid: kim.uid, fav: t.favAcik ? v.fav : [], son: t.sonAcik ? v.son : [], ...(t.sonAcik ? { aktif: Date.now() } : {}), ...(hafta() ? { hafta: hafta() } : {}), listeler: v.listeler.filter(x => t.acikListeler.includes(x.id)) });
 async function gonder() {
   clearTimeout(bekleyen); if (!kim || !h.ad) return; const v = yerel(), isaret = bayrak("kirli"), b = db.batch();
   const tercih = { ...h.tercih, ben: oku("ben") || {}, yeni: yeniFav() }; h.tercih = tercih;
@@ -175,7 +175,7 @@ export function HesapPenceresi() {
       <div className="hizli">{([["#/profil", "Profilimi düzenle"], ["#/u/" + s.ad, "Profilim nasıl görünüyor"]]  as const).map(x => <button key={x[0]} className="dugme ikincil" onClick={() => { koy({ pencere: false }); git(x[0]); }}>{x[1]}</button>)}</div>
       <h3>Herkese açık olanlar</h3><small>Kapalı olan hiçbir şey başkalarına görünmez.</small>
       <Kutu c="Adım, fotoğrafım ve hakkımda yazım herkese açık" v={t.kartAcik} f={x => setT({ ...t, kartAcik: x })} />
-      <Kutu c="Favorilerim herkese açık" v={t.favAcik} f={x => setT({ ...t, favAcik: x })} /><Kutu c="Son dinlediklerim herkese açık" v={t.sonAcik} f={x => setT({ ...t, sonAcik: x })} /><Kutu c="Haftalık oyun puanım herkese açık" v={!!t.oyunAcik} f={x => setT({ ...t, oyunAcik: x })} />
+      <Kutu c="Favorilerim herkese açık" v={t.favAcik} f={x => setT({ ...t, favAcik: x })} /><Kutu c="Son dinlediklerim herkese açık" v={t.sonAcik} f={x => setT({ ...t, sonAcik: x })} />
       {!!d.listeler.length && <small>Herkese açık listeler</small>}{d.listeler.map(l => <Kutu key={l.id} ozel c={l.ad} v={t.acikListeler.includes(l.id)} f={x => setT({ ...t, acikListeler: x ? [...t.acikListeler, l.id] : t.acikListeler.filter((i: any) => i !== l.id) })} />)}
       <button className="dugme" disabled={!degisti} onClick={dene(() => paylasimKaydet(t))}>Kaydet</button>
       {degisti && <small>Kaydedilmemiş değişiklikler var.</small>}
@@ -308,8 +308,7 @@ export function HaftaSiralamasi({ puan }: { puan: number }) {
   if (!ayar || !s.ad) return null;
   const ben = (() => { const e = oku("y_hafta"); return e && e.w === haftaAdi() && Number.isSafeInteger(e.p) ? e.p : puan; })(), hepsi = [...Object.entries(r || {}).map(([ad, p]) => ({ ad, p, ben: false })), ...(ben > 0 ? [{ ad: s.ad, p: ben, ben: true }] : [])].sort((a, b) => b.p - a.p);
   return <Bolum baslik="Bu haftanın sıralaması">{hepsi.length ? <ol className="hafta">{hepsi.map((x, i) => <li key={x.ad} className={"panel" + (x.ben ? " ben" : "")}><b>{i + 1}</b><a href={"#/u/" + x.ad} translate="no">@{x.ad}</a><span>{`${x.p} puan`}</span></li>)}</ol> : <p className="soluk">{r ? "Bu hafta henüz puan yok. Bir oyun oyna!" : "Yükleniyor…"}</p>}
-    <small className="soluk">Takip ettiklerin arasında puanını herkese açanlar görünür. Her pazartesi sıfırlanır.</small>
-    {!s.tercih.oyunAcik && <div className="dugmeler"><button className="dugme ikincil" onClick={() => hesapPenceresi()}>Puanımı arkadaşlarıma göster</button></div>}</Bolum>;
+    <small className="soluk">Takip ettiklerinin bu haftaki puanları canlı görünür. Her pazartesi sıfırlanır.</small></Bolum>;
 }
 // arkadaşa şarkı / playlist gönderme: yalnızca karşılıklı takipleşenlere
 let gp: { tip: "sarki" | "liste"; ad: string; l: Sarki[] } | null = null; const gpDin = new Set<() => void>();

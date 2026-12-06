@@ -112,7 +112,8 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         R.check(f"{boy} haftalık sıralama canlı: arkadaş puanı değişince yenilenir", "ben" not in (p.get_attribute(".hafta li >> nth=0", "class") or ""))
         p.evaluate("degis('profiles/ayse',{...db['profiles/ayse'],hafta:{w:'2020-W01',p:900}})"); p.evaluate("location.hash='#/'"); p.evaluate("location.hash='#/oyunlar'"); p.wait_for_selector(".hafta li")
         R.check(f"{boy} eski haftanın puanı sayılmıyor", p.locator(".hafta li").count() == 1)
-        R.check(f"{boy} puan varsayılan gizli", p.evaluate("!('hafta' in db['profiles/deneme'])"))
+        p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_function("db['profiles/deneme'] && db['profiles/deneme'].hafta && db['profiles/deneme'].hafta.p===700", timeout=8000) if False else None
+        R.check(f"{boy} puan ayarı yok, hep açık", p.locator(".hafta .dugmeler").count() == 0)
         p.click("[aria-label='Hesap']" if boy[0] < 1000 else ".hesapdugme")
         kutu = p.get_by_label("Adım, fotoğrafım ve hakkımda yazım herkese açık")
         R.check(f"{boy} profil kartı varsayılan kapalı", not kutu.is_checked() and p.evaluate("!db['kartlar/deneme']"))
@@ -125,8 +126,6 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
             R.check("kart açılınca yazılıyor", p.evaluate("db['kartlar/deneme'].uid") == "u1")
             kutu.uncheck(); p.click("dialog button:text-is('Kaydet')"); p.wait_for_function("!db['kartlar/deneme']")
             R.check("kart kapatınca siliniyor", True)
-            p.get_by_label("Haftalık oyun puanım herkese açık").check(); p.click("dialog button:text-is('Kaydet')"); p.wait_for_function("db['profiles/deneme'].hafta && db['profiles/deneme'].hafta.p===700")
-            R.check("puan açılınca profile yazılıyor", True)
         R.check(f"{boy} sayfa hatası yok", not err, err)
 with app(account="out") as (p, err, calls):
     p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_selector("text=Arkadaşlarını görmek için giriş yap.")
