@@ -5,6 +5,7 @@ import { Pencere, Satirlar } from "./bilesen";
 import { cal } from "./calar";
 import { karistir } from "./benzer";
 import { listeEkle } from "./ek";
+import { KartDugmesi } from "./kisisel";
 export const SIMGE = ["🎵", "🔥", "💜", "🌙", "☀️", "🚗", "💪", "🎉", "🌧️", "🎧"], RENK = ["#6a35ff", "#d6336c", "#e8590c", "#2b8a3e", "#1971c2", "#495057"];
 export const Kapak = ({ x }: { x: Benim }) => <span className="listekapak" translate="no" style={{ background: RENK.includes(x.renk!) ? x.renk : RENK[0] }}>{SIMGE.includes(x.simge!) ? x.simge : SIMGE[0]}</span>;
 const kucuk = (s: string) => s.toLocaleLowerCase("tr");
@@ -20,7 +21,7 @@ export function ListeIcerik({ x }: { x: Benim }) {
   const gorunen = ara.trim() ? x.l.filter(p => kucuk(p.title + " " + p.artist.name).includes(kucuk(ara.trim()))) : x.l;
   return <>
     <div className="dugmeler"><Kapak x={x} /><button className="dugme ikincil" onClick={() => setKapak(true)}>Kapak</button><button className="dugme ikincil" onClick={() => listeEkle(x.ad + " (2)", x.l)}>Kopyasını oluştur</button>
-      {!!x.l.length && <button className="dugme ikincil" onClick={oneri}>Bu listeye öneriler</button>}{geriAl.has(x.id) && <button className="dugme ikincil" onClick={() => { const l = geriAl.get(x.id)!; geriAl.delete(x.id); degis(x, { l }); bildir("Geri alındı"); }}>Geri al</button>}</div>
+      {!!x.l.length && <button className="dugme ikincil" onClick={oneri}>Bu listeye öneriler</button>}{!!x.l.length && <KartDugmesi x={x} />}{geriAl.has(x.id) && <button className="dugme ikincil" onClick={() => { const l = geriAl.get(x.id)!; geriAl.delete(x.id); degis(x, { l }); bildir("Geri alındı"); }}>Geri al</button>}</div>
     <small>{x.l.length} şarkı · {new Set(x.l.map(p => p.artist.name)).size} sanatçı</small>
     <form className="dugmeler" onSubmit={e => { e.preventDefault(); const t = q.trim(); if (t) getir(async () => (await api("search?limit=10&q=" + encodeURIComponent(t))).data.filter((p: Sarki) => p.preview)); }}><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Eklenecek şarkı veya sanatçı" aria-label="Eklenecek şarkı veya sanatçı" /><button className="dugme">Ara ve ekle</button></form>
     <p role="status">{hal}</p>

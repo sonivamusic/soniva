@@ -1,4 +1,5 @@
 // Benzer şarkı: 30 saniyelik önizlemeden tempo, ritim, nota dağılımı, ses düzeyi, parlaklık ve bas ölçülür (klasik sürümdeki yöntem).
+import { nedenler } from "./kisisel";
 import { useEffect, useRef, useState } from "react";
 import { Sarki, api, bildir, dizi, oku } from "./veri";
 import { Bos, Satirlar } from "./bilesen";
@@ -71,7 +72,7 @@ export function BenzerSayfa({ id }: { id: string }) {
     {d.hal === "hata" && <Bos baslik="Analiz yapılamadı" metin="İnternet bağlantını kontrol et."><button className="dugme" onClick={() => setBastan(x => x + 1)}>Tekrar dene</button></Bos>}
     {d.hal === "durdu" && <div className="dugmeler"><button className="dugme ikincil" onClick={() => setBastan(x => x + 1)}>Yeniden analiz et</button></div>}
     {d.hal === "bitti" && !g.length && <Bos baslik="Karşılaştırılacak şarkı bulunamadı." />}
-    <Satirlar l={g} alt={p => { const s = p as S; return `~${s.bpm} BPM · %${Math.round(ayar.deger(s.s) * 100)}`; }} ek={p => <><button onClick={() => sev(p)}>👍 {sevdi.some(x => x.id === p.id) ? "Beğeniyi geri al" : "Beğendim"}</button><button onClick={() => gizle(p)}>👎 Bir daha önerme</button></>} />
+    <Satirlar l={g} alt={p => { const s = p as S; return `~${s.bpm} BPM · %${Math.round(ayar.deger(s.s) * 100)}` + (ana ? nedenler(s, ana, sevdi).map(x => " · " + x).join("") : ""); }} ek={p => <><button onClick={() => sev(p)}>👍 {sevdi.some(x => x.id === p.id) ? "Beğeniyi geri al" : "Beğendim"}</button><button onClick={() => gizle(p)}>👎 Bir daha önerme</button></>} />
     {!!sevmedi.length && <div className="dugmeler"><button className="dugme ikincil" onClick={() => { setSevmedi([]); yazK("sevmedi", []); }}>Gizlenenleri geri getir</button></div>}</>;
 }
 export function Orta() {

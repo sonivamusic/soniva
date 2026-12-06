@@ -38,7 +38,8 @@ export const siradanCikar = (j: number) => { if (j !== c.i) koy({ kuyruk: c.kuyr
 export const atla = (j: number) => { koy({ i: j }); yukle(); };
 export function sesAyar(v: number) { ses.volume = v; ses.muted = false; degistir(() => ({ ses: v })); }
 ses.addEventListener("play", () => koy({ caliyor: true })); ses.addEventListener("pause", () => koy({ caliyor: false }));
-ses.addEventListener("timeupdate", () => koy({ t: ses.currentTime, sure: ses.duration || 0 }));
+export const sayac = { f: (_: Sarki | undefined) => {} };
+ses.addEventListener("timeupdate", () => { koy({ t: ses.currentTime, sure: ses.duration || 0 }); sayac.f(c.kuyruk[c.i]); });
 ses.addEventListener("ended", () => { if (al().otoSonraki || c.tekrar === "bir") ileri(true); });
 addEventListener("keydown", e => {
   const h = e.target as HTMLElement; if (e.ctrlKey || e.metaKey || e.altKey || h.closest?.("input,textarea,select,button,a,dialog:not(.tam)")) return;
