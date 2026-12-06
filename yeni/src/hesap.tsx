@@ -25,7 +25,7 @@ const yeniFav = () => { const f = al().fav; return { sanatci: f.sanatci.slice(0,
 function uygula(v: Partial<V>, ben?: Ben | null, yf?: any) {
   degistir(d => ({ fav: { ...d.fav, sarki: sarkilar(v.fav), ...(yf === undefined ? {} : { sanatci: dizi(yf?.sanatci), album: dizi(yf?.album), liste: dizi(yf?.liste) }) }, listeler: dizi(v.listeler).filter(x => x && x.ad).map(x => ({ ...x, l: sarkilar(x.l) })), gecmis: sarkilar(v.son), ...(ben === undefined ? {} : { ben: ben && typeof ben == "object" ? ben : {} }) }), true);
 }
-const profil = (v: V, t: any) => temiz({ uid: kim.uid, fav: t.favAcik ? v.fav : [], son: t.sonAcik ? v.son : [], listeler: v.listeler.filter(x => t.acikListeler.includes(x.id)) });
+const profil = (v: V, t: any) => temiz({ uid: kim.uid, fav: t.favAcik ? v.fav : [], son: t.sonAcik ? v.son : [], ...(t.sonAcik ? { aktif: Date.now() } : {}), listeler: v.listeler.filter(x => t.acikListeler.includes(x.id)) });
 async function gonder() {
   clearTimeout(bekleyen); if (!kim || !h.ad) return; const v = yerel(), isaret = bayrak("kirli"), b = db.batch();
   const tercih = { ...h.tercih, ben: oku("ben") || {}, yeni: yeniFav() }; h.tercih = tercih;
@@ -210,9 +210,15 @@ function Baskasi({ ad }: { ad: string }) {
     {!v.l.length && <Bos baslik="Paylaşılan bir şey yok." />}</div>;
 }
 // arkadaş etkinliği: paylaşıyorsa son dinlediği şarkı canlı görünür
+// "Son aktif" yalnızca kişi son dinlediklerini herkese açtıysa görünür
+const zaman = (t: unknown): string => {
+  if (typeof t != "number" || !Number.isFinite(t) || t <= 0) return ""; const dk = Math.max(0, Math.floor((Date.now() - t) / 6e4));
+  return dk < 3 ? "Son aktif: şimdi" : dk < 60 ? `Son aktif: ${dk} dk önce` : dk < 1440 ? `Son aktif: ${Math.floor(dk / 60)} sa önce` : `Son aktif: ${Math.min(Math.floor(dk / 1440), 365)} gün önce`;
+};
 function KisiSatiri({ ad }: { ad: string }) {
-  const k = useCanli("kartlar/" + ad).v as Ben | null, son = guvenli(useCanli("profiles/" + ad).v?.son)[0];
-  return <li className="panel"><a href={"#/u/" + ad}><Yuz boy={52} b={k || {}} /><span translate="no"><b>{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</b>{son ? <><small>{son.title + " · " + son.artist.name}</small></> : <small translate="yes">Paylaşılan etkinlik yok</small>}</span></a>
+  const k = useCanli("kartlar/" + ad).v as Ben | null, pr = useCanli("profiles/" + ad).v, son = guvenli(pr?.son)[0]; const [, tik] = useState(0);
+  useEffect(() => { const i = setInterval(() => tik(x => x + 1), 6e4); return () => clearInterval(i); }, []); const aktif = zaman(pr?.aktif);
+  return <li className="panel"><a href={"#/u/" + ad}><Yuz boy={52} b={k || {}} /><span translate="no"><b>{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</b>{son ? <><small>{son.title + " · " + son.artist.name}</small></> : <small translate="yes">Paylaşılan etkinlik yok</small>}{aktif && <small className="aktif" translate="yes">{aktif}</small>}</span></a>
     {son && <button className="yuvar sondinledi" aria-label={"Çal: " + son.title} onClick={() => cal([son])}><Ikon a="cal" /></button>}</li>;
 }
 const Sekmeler = ({ s }: { s: string }) => <nav className="cipler">{[["arkadaslar", "Arkadaş etkinliği"], ["takipciler", "Takipçiler"], ["arkadas-ara", "Arkadaş bul"]].map(x => <a key={x[0]} href={"#/" + x[0]} aria-current={s === x[0] ? "page" : undefined}>{x[1]}</a>)}</nav>;

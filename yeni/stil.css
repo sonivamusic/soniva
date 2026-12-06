@@ -104,3 +104,4 @@ main{overflow-x:clip}
 .sayibag{background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-align:left;text-decoration:underline;align-self:flex-start;cursor:pointer}
 .hesapust{display:flex;align-items:center;gap:12px}.hesapust span{display:flex;flex-direction:column;min-width:0}.hizli{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hizli .dugme{min-height:44px;font-size:13px;padding:0 8px}.hesapic h3{margin:8px 0 0;font-size:16px}
 .sayilar{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.arkadaslar .aktif{color:var(--acik);font-size:12px}

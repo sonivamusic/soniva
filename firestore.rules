@@ -38,7 +38,8 @@ service cloud.firestore {
       allow get: if giris();
       allow create, update: if giris() && adSahibi(ad)
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'fav', 'son', 'listeler'])
+        && request.resource.data.keys().hasOnly(['uid', 'fav', 'son', 'listeler', 'aktif'])
+        && (!('aktif' in request.resource.data) || request.resource.data.aktif is int)
         && olculu(request.resource.data);
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }
