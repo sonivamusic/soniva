@@ -130,7 +130,7 @@ function ProfilIc() {
     <textarea value={typeof b.hakkinda == "string" ? b.hakkinda : ""} onChange={e => k({ hakkinda: e.target.value })} maxLength={120} rows={2} placeholder="Hakkında bir şeyler yaz" aria-label="Hakkında" translate="no" />
     <div className="dugmeler"><button className="dugme ikincil" onClick={() => dosya.current!.click()}>Fotoğraf seç</button>{b.foto ? <button className="dugme ikincil" onClick={() => k({ foto: "" })}>Fotoğrafı kaldır</button> : <button className="dugme ikincil" onClick={() => k({ simge: SIMGELER[(SIMGELER.indexOf(b.simge || SIMGELER[0]) + 1) % SIMGELER.length] })}>Simgeyi değiştir</button>}<input ref={dosya} id="bendosya" type="file" accept="image/*" hidden onChange={e => { foto(e.target.files?.[0]); e.target.value = ""; }} /></div>
     <div className="renkler" role="group" aria-label="Profil rengi">{RENKLER.map(r => <button key={r} aria-label={"Profil rengi " + r} aria-pressed={(b.renk || RENKLER[0]) === r} style={{ background: r }} onClick={() => k({ renk: r })} />)}</div>
-    {s.durum === "acik" && <><a className="dugme" href="#/arkadaslar">Arkadaşlarım</a><button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button></>}</div>
+    {s.durum === "acik" && <><a className="dugme" href="#/arkadaslar">Arkadaşlarım</a><a className="dugme ikincil" href="#/arkadas-ara">Arkadaş ara</a>{s.ad && <a className="dugme ikincil" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a>}<button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button></>}</div>
     <div className="sayilar">{sayi.map(x => <a key={x[1]} className="panel" href={x[0]}><b>{x[2]}</b><small>{x[1]}</small></a>)}</div><SevilenSanatcilar /></>;
 }
 export const Profil = () => <Kilit metin="Profilini görmek için giriş yap."><ProfilIc /></Kilit>;
@@ -140,22 +140,36 @@ function Baskasi({ ad }: { ad: string }) {
   const ben = useHesap(), arkadas = arkadaslar(ben.tercih).includes(ad); const [mesgul, setMesgul] = useState(false);
   const s = useVeri(async () => { const d = await db.doc("profiles/" + ad).get(); if (!d.exists) return [null]; const v = d.data(), k = await kartOku(ad); return [{ k, l: ([["Favoriler", guvenli(v.fav), false], ["Son dinlenenler", guvenli(v.son), false], ...dizi(v.listeler).slice(0, 20).map(x => [String(x?.ad).slice(0, 60), guvenli(x?.l), true])] as [string, Sarki[], boolean][]).filter(x => x[1].length) }]; }, "u" + ad);
   return <><h1 translate="no">@{ad}</h1><Yukle s={s}>{([v]) => !v ? <Bos baslik="Kullanıcı bulunamadı." /> : <>
-    <div className="panel profil"><Yuz boy={96} b={v.k || {}} />{v.k?.ad && <b translate="no">{String(v.k.ad).slice(0, 30)}</b>}{v.k?.hakkinda && <p translate="no">{String(v.k.hakkinda).slice(0, 120)}</p>}
+    <div className="panel profil"><Yuz boy={96} b={v.k || {}} />{v.k?.ad && <b translate="no">{String(v.k.ad).slice(0, 30)}</b>}{v.k?.hakkinda && <p translate="no">{String(v.k.hakkinda).slice(0, 120)}</p>}{!v.k && <small className="soluk">Ad ve fotoğraf paylaşılmıyor.</small>}<small className="soluk">{`${v.l.reduce((t, x) => t + x[1].length, 0)} paylaşılan şarkı`}</small>
       {ben.ad === ad ? <small>Bu senin profilin. Başkaları böyle görür.</small> : <button className={"dugme" + (arkadas ? " ikincil" : "")} disabled={mesgul || ben.durum !== "acik"} onClick={async () => { setMesgul(true); await arkadasDegistir(ad, !arkadas); setMesgul(false); }}>{arkadas ? "Arkadaşlıktan çıkar" : "Arkadaş ekle"}</button>}
-      <a className="dugme ikincil" href="#/arkadaslar">Arkadaşlarım</a></div>
+      {ben.ad === ad ? <button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button> : <a className="dugme ikincil" href="#/arkadas-ara">Arkadaş ara</a>}<a className="dugme ikincil" href="#/arkadaslar">Arkadaşlarım</a></div>
     {v.l.length ? v.l.map((x, i) => <Bolum key={i} baslik={x[0]}><Satirlar l={x[1]} /></Bolum>) : <Bos baslik="Paylaşılan bir şey yok." />}</>}</Yukle></>;
 }
-function ArkadasSatiri({ ad }: { ad: string }) {
+function KisiSatiri({ ad }: { ad: string }) {
   const [k, setK] = useState<Ben | null>(null); useEffect(() => { let canli = true; kartOku(ad).then(x => canli && setK(x)); return () => { canli = false; }; }, [ad]);
-  return <li className="panel"><a href={"#/u/" + ad}><Yuz boy={44} b={k || {}} /><span translate="no">{k?.ad && <b>{String(k.ad).slice(0, 30)}</b>}<small>@{ad}</small></span></a><button className="dugme ikincil" aria-label={"Çıkar: @" + ad} onClick={() => arkadasDegistir(ad, false)}>Çıkar</button></li>;
+  return <li className="panel"><a href={"#/u/" + ad}><Yuz boy={44} b={k || {}} /><span translate="no">{k?.ad && <b>{String(k.ad).slice(0, 30)}</b>}<small>@{ad}</small></span><span className="gor">Profili gör</span></a></li>;
 }
-function ArkadasIc() {
-  const s = useHesap(), l = arkadaslar(s.tercih); const [ad, setAd] = useState(""); const [mesgul, setMesgul] = useState(false);
-  if (!s.ad) return <><h1>Arkadaşlarım</h1><Bos baslik="Önce bir kullanıcı adı seçmelisin."><button className="dugme" onClick={() => hesapPenceresi()}>Hesap</button></Bos></>;
-  const ekle = async (e: React.FormEvent) => { e.preventDefault(); const a = ad.trim().replace(/^@/, "").toLowerCase(); if (!AD.test(a)) { bildir("Kullanıcı bulunamadı."); return; } setMesgul(true); if (await arkadasDegistir(a, true)) setAd(""); setMesgul(false); };
-  return <><h1>Arkadaşlarım</h1><div className="arkadaslar"><form onSubmit={ekle}><input value={ad} onChange={e => setAd(e.target.value)} placeholder="Arkadaşının kullanıcı adı" aria-label="Arkadaşının kullanıcı adı" maxLength={21} autoCapitalize="none" /><button className="dugme" disabled={mesgul}>Arkadaş ekle</button></form>
-    <button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + s.ad, location.origin + location.pathname + "#/u/" + s.ad)}>Profil linkimi paylaş</button>
-    {l.length ? <ul>{l.map(x => <ArkadasSatiri key={x} ad={x} />)}</ul> : <Bos baslik="Henüz arkadaş eklemedin." metin="Arkadaşının kullanıcı adını yaz ya da ona profil linkini gönder." />}</div></>;
+const Sekmeler = ({ s }: { s: string }) => <nav className="cipler">{[["arkadaslar", "Arkadaşlarım"], ["arkadas-ara", "Arkadaş ara"]].map(x => <a key={x[0]} href={"#/" + x[0]} aria-current={s === x[0] ? "page" : undefined}>{x[1]}</a>)}</nav>;
+function ArkadasListesi() {
+  const s = useHesap(), l = arkadaslar(s.tercih);
+  return <>{l.length ? <ul>{l.map(x => <KisiSatiri key={x} ad={x} />)}</ul> : <Bos baslik="Henüz arkadaş eklemedin."><a className="dugme" href="#/arkadas-ara">Arkadaş ara</a></Bos>}</>;
 }
-export const Arkadaslar = () => (ayar ? <Kilit metin="Arkadaşlarını görmek için giriş yap."><ArkadasIc /></Kilit> : <Bos baslik="Hesap servisine ulaşılamadı. İnternetini kontrol et." />);
+// arama kimseyi eklemez: önce kişi gösterilir, ekleme profil sayfasından yapılır
+function ArkadasArama() {
+  const s = useHesap(); const [ad, setAd] = useState(""); const [sonuc, setSonuc] = useState<{ ad?: string; mesaj?: string }>({}); const [mesgul, setMesgul] = useState(false);
+  const ara = async (e: React.FormEvent) => {
+    e.preventDefault(); const a = ad.trim().replace(/^@/, "").toLowerCase(); if (!AD.test(a)) { setSonuc({ mesaj: "Kullanıcı bulunamadı." }); return; }
+    setMesgul(true); setSonuc({}); try { setSonuc((await db.doc("profiles/" + a).get()).exists ? { ad: a } : { mesaj: "Kullanıcı bulunamadı." }); } catch { setSonuc({ mesaj: "İşlem tamamlanamadı." }); } setMesgul(false);
+  };
+  return <><form onSubmit={ara}><input value={ad} onChange={e => setAd(e.target.value)} placeholder="Arkadaşının kullanıcı adı" aria-label="Arkadaşının kullanıcı adı" maxLength={21} autoCapitalize="none" /><button className="dugme" disabled={mesgul}>Ara</button></form>
+    <small className="soluk">Kullanıcı adını tam olarak yaz.</small>
+    {sonuc.ad && <ul><KisiSatiri key={sonuc.ad} ad={sonuc.ad} /></ul>}<p role="status">{sonuc.mesaj}</p>
+    <div className="dugmeler"><button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + s.ad, location.origin + location.pathname + "#/u/" + s.ad)}>Profil linkimi paylaş</button><a className="dugme ikincil" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a></div></>;
+}
+function ArkadasIc({ sayfa }: { sayfa: string }) {
+  const s = useHesap(), baslik = sayfa === "arkadas-ara" ? "Arkadaş ara" : "Arkadaşlarım";
+  if (!s.ad) return <><h1>{baslik}</h1><Bos baslik="Önce bir kullanıcı adı seçmelisin."><button className="dugme" onClick={() => hesapPenceresi()}>Hesap</button></Bos></>;
+  return <><h1>{baslik}</h1><div className="arkadaslar"><Sekmeler s={sayfa} />{sayfa === "arkadas-ara" ? <ArkadasArama /> : <ArkadasListesi />}</div></>;
+}
+export const Arkadaslar = ({ sayfa }: { sayfa: string }) => (ayar ? <Kilit metin="Arkadaşlarını görmek için giriş yap."><ArkadasIc key={sayfa} sayfa={sayfa} /></Kilit> : <Bos baslik="Hesap servisine ulaşılamadı. İnternetini kontrol et." />);
 export const KullaniciSayfa = ({ ad }: { ad: string }) => (AD.test(ad) && ayar ? <Kilit metin="Profilleri görmek için giriş yap."><Baskasi ad={ad} /></Kilit> : <Bos baslik="Kullanıcı bulunamadı." />);
