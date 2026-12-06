@@ -4,13 +4,13 @@ import json
 from harness import app, track, SITE, Report
 R = Report("yeni sürüm kullanıcı adı değiştirme")
 def sahte(db):
-    return ("window.SONIVA_FIREBASE={};(()=>{const db=JSON.parse(localStorage.sdb||'null')||" + json.dumps(db) + ";window.db=db;for(const k in db){if(db[k]&&db[k].adT&&db[k].adT.ms!==undefined){const m=db[k].adT.ms;db[k].adT={toMillis:()=>m}}}const yaz=()=>{try{localStorage.sdb=JSON.stringify(db)}catch{}};"
+    return ("window.SONIVA_FIREBASE={};(()=>{const db=JSON.parse(localStorage.sdb||'null')||" + json.dumps(db) + ";window.db=db;for(const k in db){for(const f in db[k]){const x=db[k][f];if(x&&typeof x=='object'&&x.ms!==undefined){const m=x.ms;db[k][f]={toMillis:()=>m}}}}const yaz=()=>{try{localStorage.sdb=JSON.stringify(db)}catch{}};"
             "const red=()=>{throw Error('permission-denied')};const TS=()=>({toMillis:()=>Date.now()});"
             "const cozum=v=>{if(v&&v.__ts){return{...v,adT:TS()}}return v};"
-            "const sonuc=v=>{if(v&&v.adT&&v.adT.__sv)v={...v,adT:TS()};return v};"
+            "const sonuc=v=>{if(!v)return v;v={...v};for(const k in v){if(v[k]&&v[k].__sv)v[k]=TS()}return v};"
             "const doc=p=>({p,onSnapshot:(g,h)=>{setTimeout(()=>g({exists:!!db[p],data:()=>db[p]}),0);return()=>{}},get:async()=>({exists:!!db[p],data:()=>db[p]}),set:async v=>{db[p]=sonuc(v);yaz()},delete:async()=>{if(!db[p])red();delete db[p];yaz()}});"
             "const collection=y=>{const q=async()=>({docs:Object.keys(db).filter(k=>k.startsWith(y+'/')&&!k.slice(y.length+1).includes('/')).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))});const c={limit:()=>c,orderBy:()=>c,startAt:()=>c,get:q};return c};"
-            "const batch=()=>{const i=[];return{set(r,v){i.push(()=>db[r.p]=sonuc(v))},update(r,v){i.push(()=>{if(!db[r.p])red();db[r.p]={...db[r.p],...v}})},delete(r){i.push(()=>delete db[r.p])},commit:async()=>{i.forEach(f=>f());yaz()}}};"
+            "const batch=()=>{const i=[];return{set(r,v){i.push(()=>db[r.p]=sonuc(v))},update(r,v){i.push(()=>{if(!db[r.p])red();db[r.p]=sonuc({...db[r.p],...v})})},delete(r){i.push(()=>delete db[r.p])},commit:async()=>{i.forEach(f=>f());yaz()}}};"
             "const fs=()=>({doc,batch,collection});fs.FieldValue={serverTimestamp:()=>({__sv:1})};"
             "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){setTimeout(()=>g({uid:'u1'}),0)},async signOut(){}}),firestore:fs}})();")
 def temel():
@@ -57,4 +57,23 @@ with app(viewport=(1280, 800), account="in") as (p, err, calls):
     p.evaluate("location.hash='#/u/ayse'"); p.wait_for_function("location.hash==='#/u/ayse2'", timeout=8000)
     R.check("eski profil adresi yeni adrese yönlendiriyor", True)
     R.check("sayfa hatası yok (düzeltme)", not err, err)
+# eski ad: sahibi geri alabilir, başkası 30 gün dolunca alabilir
+import time
+simdi = int(time.time() * 1000)
+with app(viewport=(1280, 800), account="in") as (p, err, calls):
+    db = temel(); db["users/u1"]["adT"] = {"ms": 0}
+    db["usernames/benimeski"] = {"uid": "u1", "yeni": "deneme", "sb": {"ms": simdi - 5 * 86400000}}
+    db["usernames/yeniyasak"] = {"uid": "u2", "yeni": "x", "sb": {"ms": simdi - 5 * 86400000}}
+    db["usernames/serbest"] = {"uid": "u2", "yeni": "x", "sb": {"ms": simdi - 31 * 86400000}}
+    p.context.route(SITE + "firebase-config.js*", lambda r: r.fulfill(content_type="application/javascript", body=sahte(db)))
+    p.goto(SITE + "yeni/index.html#/profil"); p.wait_for_selector(".adduzen")
+    def dene(ad):
+        p.fill(".adduzen input", ad); p.click(".adduzen button"); p.click("dialog button:text-is('Değiştir')")
+    dene("yeniyasak"); p.wait_for_selector(".adduzen >> text=Bu kullanıcı adı alınmış.")
+    R.check("30 günü dolmamış eski ad başkasına verilmiyor", p.evaluate("db['usernames/yeniyasak'].uid==='u2' && db['users/u1'].kullanici==='deneme'"))
+    dene("serbest"); p.wait_for_function("window.db['users/u1'].kullanici==='serbest'")
+    R.check("30 günü dolan eski ad alınabiliyor", p.evaluate("db['usernames/serbest'].uid==='u1' && !db['usernames/serbest'].yeni && db['usernames/deneme'].yeni==='serbest' && !!db['usernames/deneme'].sb"))
+    p.evaluate("db['users/u1'].adT={toMillis:()=>0}"); p.evaluate("location.hash='#/'"); p.evaluate("location.reload()")
+    p.wait_for_selector("body"); p.evaluate("location.hash='#/profil'")
+    R.check("sayfa hatası yok (eski ad)", not err, err)
 R.done()

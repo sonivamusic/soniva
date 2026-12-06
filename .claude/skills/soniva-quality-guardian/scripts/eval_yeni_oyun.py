@@ -48,6 +48,7 @@ with app() as (p, err, calls):
         p.click(".oyun .dugmeler .dugme:not(.ikincil) >> text=/Sonraki soru|Sonucu gör/"); p.wait_for_selector(".siklar button:not([disabled]), :text(\"Oyun bitti!\")")
         if p.locator("text=Oyun bitti!").count(): break
     ok = not p.locator(".siklar button.yanlis").count()
+    if ok: p.wait_for_function("JSON.parse(localStorage.y_hafta||'{}').p>0", timeout=3000)
     R.check("doğru bilince haftalık puan yerelde artar", (not ok) or p.evaluate("JSON.parse(localStorage.y_hafta||'{}').p>0"))
     g = p.evaluate("JSON.parse(localStorage.y_oynanan||'[]')"); R.check("oynanan şarkılar hatırlanır, tekrarsız", len(g) >= 6 and len(set(g)) == len(g) if len(g) < 30 else len(g) >= 6)
     R.check("taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth")); R.check("sayfa hatası yok", not err, err)

@@ -7,7 +7,8 @@ service cloud.firestore {
       return getAfter(/databases/$(database)/documents/usernames/$(ad)).data.uid == request.auth.uid;
     }
 
-    // Kullanıcı adı -> hesap. Haftada bir değiştirilebilir (eski ad 'yeni' alanıyla yönlendirme olarak kalır); yalnızca adlar sınırlı sayıda listelenir.
+    // Kullanıcı adı -> hesap. Haftada bir değiştirilebilir. Eski ad 'yeni' alanıyla yönlendirme olarak kalır:
+    // 1 ay boyunca yalnızca eski sahibi geri alabilir, sonra herkes alabilir. Yalnızca adlar sınırlı sayıda listelenir.
     match /usernames/{ad} {
       allow get: if giris();
       // "Arkadaş bul" listesi: yalnızca kullanıcı adları (içinde başka bilgi yok), en çok 50'şer
@@ -17,14 +18,22 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.kullanici == ad;
-      // eski ad: yalnızca bir kez, yeni adı gösteren yönlendirmeye çevrilir
+      // eski ad: yalnızca bir kez, yeni adı gösteren yönlendirmeye çevrilir (sb: sunucu saatiyle değişim zamanı)
       allow update: if giris() && resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'yeni'])
+        && request.resource.data.keys().hasOnly(['uid', 'yeni', 'sb'])
+        && request.resource.data.sb == request.time
         && request.resource.data.uid == resource.data.uid
         && !('yeni' in resource.data)
         && request.resource.data.yeni is string && request.resource.data.yeni.matches('^[a-z0-9_]{3,20}$')
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.kullanici == request.resource.data.yeni
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.yeni)).data.uid == request.auth.uid;
+      // yönlendirme durumundaki ad: eski sahibi istediği zaman geri alır; başkası ancak değişimden 30 gün sonra alabilir
+      allow update: if giris() && 'yeni' in resource.data
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.kullanici == ad
+        && (resource.data.uid == request.auth.uid
+            || ('sb' in resource.data && resource.data.sb + duration.value(30, 'd') <= request.time));
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }
 

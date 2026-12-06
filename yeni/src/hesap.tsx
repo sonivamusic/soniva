@@ -150,13 +150,15 @@ async function adDegistir(yeni: string): Promise<string> {
   if (!AD.test(yeni)) return "3-20 karakter: a-z, 0-9, _";
   if (yeni === eski) return "Bu zaten kullanıcı adın.";
   if (adHakki() > Date.now()) return "Kullanıcı adını haftada bir kez değiştirebilirsin.";
-  if ((await db.doc("usernames/" + yeni).get()).exists) return "Bu kullanıcı adı alınmış.";
+  // alınmış sayılmaz: benim eski adım ya da değişimden 30 gün geçmiş eski ad
+  const var_ = await db.doc("usernames/" + yeni).get();
+  if (var_.exists) { const u = var_.data(), sb = ms(u.sb); if (!u.yeni || !(u.uid === kim.uid || (sb && sb + 30 * 864e5 <= Date.now()))) return "Bu kullanıcı adı alınmış."; }
   await gonder();
-  const v = yerel(), tercih = { ...h.tercih, ben: oku("ben") || {}, yeni: yeniFav(), eskiAdlar: [eski, ...eskiAdlar(h.tercih).filter(x => x !== eski)].slice(0, 5) };
+  const v = yerel(), tercih = { ...h.tercih, ben: oku("ben") || {}, yeni: yeniFav(), eskiAdlar: [eski, ...eskiAdlar(h.tercih).filter(x => x !== eski && x !== yeni)].slice(0, 5) };
   const [ayar, kartVar, ...hedefler] = await Promise.all([db.doc("takipciler/" + eski).get(), db.doc("kartlar/" + eski).get().catch(() => null),
     ...arkadaslar(tercih).map(x => db.doc("takipciler/" + x + "/kisiler/" + eski).get().then((d: any) => (d.exists ? [x, d.data().hedef] : null)).catch(() => null))]);
   const b = db.batch(), pr = (a: string) => db.doc("profiles/" + a);
-  b.set(db.doc("usernames/" + yeni), { uid: kim.uid }); b.update(db.doc("usernames/" + eski), { yeni });
+  b.set(db.doc("usernames/" + yeni), { uid: kim.uid }); b.update(db.doc("usernames/" + eski), { yeni, sb: fb().firestore.FieldValue.serverTimestamp() });
   b.set(db.doc("users/" + kim.uid), { ...temiz({ kullanici: yeni, ...v, tercih }), adT: fb().firestore.FieldValue.serverTimestamp() });
   b.set(pr(yeni), profil(v, tercih)); b.delete(pr(eski));
   if (kartVar?.exists) { if (tercih.kartAcik) b.set(db.doc("kartlar/" + yeni), kart(oku("ben") || {})); b.delete(db.doc("kartlar/" + eski)); }
