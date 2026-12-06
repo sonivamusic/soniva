@@ -1,6 +1,6 @@
 // Oyunlar: tür seçimi, modlar, puan ve seri, süreli, günlük meydan okuma, iki kişilik yarış, linkle arkadaş yarışı.
 import { useEffect, useRef, useState } from "react";
-import { Sarki, al, api, bildir, haftaAdi, oku, yerelDegisti } from "./veri";
+import { Sarki, al, api, bildir, haftaAdi, oku, olayEkle, yerelDegisti } from "./veri";
 import { sozGetir } from "./oynatici";
 import { HaftaSiralamasi } from "./hesap";
 import { Bos, Resim, Satirlar, git } from "./bilesen";
@@ -77,6 +77,7 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
     if (a.tip === "gunluk") { const e = oku("gunluk") || {}, dun = new Date(); dun.setDate(dun.getDate() - 1); const seri = e.gun === gun ? e.seri : e.gun === gunAdi(dun) ? e.seri + 1 : 1; yazK("gunluk", { gun, skor: y.dogru, seri }); }
     if (a.sureli && y.can > 0) zaman.current = setTimeout(() => sonraki(y), 700);
   };
+  useEffect(() => { if (bitti && a.tip === "tek" && st.puan > 0) olayEkle({ tip: "oyun", ad: String((MOD.find(m => m[0] === a.mod) || [])[1] || ""), p: st.puan }); }, [bitti]);
   const geri = <button className="dugme ikincil" onClick={() => { o.dur(); cik(); }}>Oyun menüsü</button>;
   if (hata) return <Bos baslik={hata}>{geri}</Bos>; if (!havuz || !q) return <p role="status">Yükleniyor…</p>;
   const url = a.tip === "yaris" ? location.origin + location.pathname + "#yaris=" + kodla({ i: havuz.map(t => t.id), s: st.dogru }) : "";

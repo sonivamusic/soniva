@@ -40,8 +40,9 @@ service cloud.firestore {
       allow get: if giris();
       allow create, update: if giris() && adSahibi(ad)
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'fav', 'son', 'listeler', 'aktif', 'hafta'])
+        && request.resource.data.keys().hasOnly(['uid', 'fav', 'son', 'listeler', 'aktif', 'hafta', 'olaylar'])
         && (!('aktif' in request.resource.data) || request.resource.data.aktif is int)
+        && (!('olaylar' in request.resource.data) || (request.resource.data.olaylar is list && request.resource.data.olaylar.size() <= 20))
         && (!('hafta' in request.resource.data) || (request.resource.data.hafta is map
             && request.resource.data.hafta.keys().hasOnly(['w', 'p'])
             && request.resource.data.hafta.w is string && request.resource.data.hafta.w.matches('^[0-9]{4}-W[0-9]{2}$')
@@ -119,11 +120,20 @@ service cloud.firestore {
         && d.ad is string && d.ad.size() <= 60
         && exists(/databases/$(database)/documents/takipciler/$(ad)/kisiler/$(d.kimden));
     }
+    // Tepki: takip ettiğin birinin dinlediği şarkıya 👍🔥😍🎉; aynı şarkıya tek belge (kimden_t<şarkı no>)
+    function tepkiBildirimi(ad, id, d) {
+      return d.keys().hasOnly(['kimden', 'uid', 't', 'tip', 'ad', 'sarkilar'])
+        && d.uid == request.auth.uid && benimAdim(d.kimden) && d.kimden != ad
+        && id.matches('^' + d.kimden + '_t[0-9]{1,12}$') && d.t is int && d.tip == 'tepki'
+        && d.ad in ['👍', '🔥', '😍', '🎉']
+        && d.sarkilar is list && d.sarkilar.size() == 1
+        && exists(/databases/$(database)/documents/takipciler/$(ad)/kisiler/$(d.kimden));
+    }
     match /gelen/{ad}/ogeler/{id} {
       allow list: if giris() && benimAdim(ad) && request.query.limit <= 50;
       allow get: if giris() && benimAdim(ad);
-      allow create: if giris() && (gelenGecerli(ad, id, request.resource.data) || takipBildirimi(ad, id, request.resource.data));
-      allow update: if giris() && (gelenGecerli(ad, id, request.resource.data) || takipBildirimi(ad, id, request.resource.data))
+      allow create: if giris() && (gelenGecerli(ad, id, request.resource.data) || takipBildirimi(ad, id, request.resource.data) || tepkiBildirimi(ad, id, request.resource.data));
+      allow update: if giris() && (gelenGecerli(ad, id, request.resource.data) || takipBildirimi(ad, id, request.resource.data) || tepkiBildirimi(ad, id, request.resource.data))
         && resource.data.kimden == request.resource.data.kimden;
       allow delete: if giris() && (benimAdim(ad) || resource.data.uid == request.auth.uid);
     }

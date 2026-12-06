@@ -120,3 +120,10 @@ main{overflow-x:clip}
 .girisekrani{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px 16px;text-align:center}
 .girisekrani .hesapic{display:grid;gap:12px;justify-items:center;max-width:420px;width:100%}
 .rozet{display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;padding:0 .35em;margin-left:.4em;border-radius:1em;background:var(--vurgu,#1db954);color:#000;font-size:.75rem;font-weight:700}
+/* arkadaş etkinliği: filtre, son 5, tepkiler, akış */
+.arkadaslar li.kisi{flex-direction:column;align-items:stretch}.kisisatir{display:flex;align-items:center;gap:10px}.kisisatir a{flex:1;min-width:0}
+.son5{list-style:none;margin:0;padding:0;display:grid;gap:6px}.son5 li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0}.son5 li>span:first-child{flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+.tepkiler{display:flex;gap:4px}.tepkiler button{min-width:44px;min-height:44px;border-radius:99px;border:1px solid var(--cizgi);background:transparent;font-size:18px}
+.arkadaslar>.cipler button[aria-pressed=true]{border-color:var(--ana)}
+.ozet ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;width:100%}.ozet li{display:flex;align-items:center;gap:8px}.ozet li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.akis{list-style:none;padding:0;margin:0;display:grid;gap:8px}.akis li.olay{display:grid;gap:2px;padding:10px 14px}

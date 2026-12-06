@@ -78,3 +78,6 @@ export function bildir(m: string) { bildirimF(m); }
 export const haftaAdi = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const g = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - g); const y = t.getUTCFullYear(); return y + "-W" + String(Math.ceil(((+t - +new Date(Date.UTC(y, 0, 1))) / 864e5 + 1) / 7)).padStart(2, "0"); };
 // "Arkadaşa gönder" penceresini hesap.tsx bağlar
 export const gonderAc = { f: (_tip: "sarki" | "liste", _ad: string, _l: Sarki[]) => {} };
+
+// arkadaşlara görünen son etkinlikler (yeni playlist açma, oyun puanı): en çok 20, cihazda ve profilde
+export function olayEkle(o: { tip: "liste" | "oyun"; ad: string; p?: number }) { try { const l = JSON.parse(localStorage.getItem("y_olay") || "[]"); localStorage.setItem("y_olay", JSON.stringify([{ ...o, ad: o.ad.slice(0, 60), t: Date.now() }, ...(Array.isArray(l) ? l : [])].slice(0, 20))); yerelDegisti.f(); } catch {} }
