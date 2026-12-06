@@ -92,3 +92,4 @@ details summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--acik
 .temalar [data-tema=aurora],.temalar [data-tema=gece],.temalar [data-tema=altin]{--yazi:#F8F6FF;--soluk:#b9b2c9;color:var(--yazi)}
 .tamsol .dugmeler,.tamsol .ytalan{justify-content:center;text-align:center}.tamsol .dugmeler{width:100%}
 main{overflow-x:clip}
+[dir=rtl] .satiric,[dir=rtl] .menu>*{text-align:right}[dir=rtl] .ilerleme,[dir=rtl] .ses{direction:ltr}

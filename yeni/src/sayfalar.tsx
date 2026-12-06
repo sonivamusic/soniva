@@ -3,6 +3,7 @@ import { Album, Liste, Sanatci, Sarki, al, api, bildir, degistir, favDegistir, u
 import { cal, karisikCal, sesAyar } from "./calar";
 import { AlbumKart, Bolum, Bos, Kart, ListeKart, Resim, SanatciKart, Satirlar, Sor, Yukle, git, useVeri } from "./bilesen";
 import { Ikon, Logo } from "./ikon";
+import { DilSec } from "./dil";
 import { aktarAc } from "./aktarim";
 import { TarzSanatcilari, YeniPlaylist } from "./kesif";
 import { KaydetListe, Kapak, ListeIcerik, surukle } from "./liste";
@@ -136,7 +137,7 @@ export function Ayarlar() {
     <Bolum baslik="Gizlilik"><div className="panel"><Anahtar ad="Dinleme ve arama geçmişini kaydet" v={d.gecmisAcik} k="gecmisAcik" /><button className="dugme ikincil" onClick={() => { degistir(() => ({ gecmis: [], aramalar: [] })); bildir("Geçmiş silindi"); }}>Geçmişi sil</button><a href="../gizlilik.html">Gizlilik bilgisi</a></div></Bolum>
     <Yedek />
     <Bolum baslik="Yardım"><div className="panel"><p>Şarkının yanındaki “Benzer” ile benzerlerini bul, ⋯ menüsünden listene ekle veya Spotify / YouTube'da aç. Playlist sayfasından listeni dışa aktarabilirsin. Önizlemeler 30 saniyedir; “Tam şarkı” YouTube üzerinden çalar.</p><button className="dugme ikincil" onClick={() => dispatchEvent(new Event("soniva-tanit"))}>Tanıtımı göster</button></div></Bolum>
-    <Bolum baslik="Hesap, profil ve dil"><div className="panel"><a className="dugme" href="#/profil">Profilim</a><p>Diğer diller henüz bu deneme sürümüne taşınmadı.</p><a className="dugme ikincil" href="../">Klasik sürümü aç</a></div></Bolum></>;
+    <Bolum baslik="Hesap, profil ve dil"><div className="panel"><a className="dugme" href="#/profil">Profilim</a><label className="ayar"><span>Dil</span><DilSec /></label><a className="dugme ikincil" href="../">Klasik sürümü aç</a></div></Bolum></>;
 }
 export function Premium() {
   const ozellik = [["Premium görsel temalar", "Özel renk ve arka plan setleri"], ["Gelişmiş kişiselleştirme", "Ana ekranı kendine göre diz"], ["Yüksek kaliteli ses seçenekleri", "Lisanslı bir müzik sağlayıcı gerektirir"], ["Gelişmiş dinleme kontrolleri", "Daha ayrıntılı sıra ve geçiş ayarları"], ["Özel arayüz düzenleri", "Yalnızca üyelere görünümler"]];
