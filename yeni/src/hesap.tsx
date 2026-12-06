@@ -1,6 +1,5 @@
 // Hesap: Google ile giriş, kullanıcı adı, eşitleme, profil. Klasik sürümle aynı Firebase projesi ve aynı belge biçimi.
 import { SevilenSanatcilar } from "./kisisel";
-import { SpotifyKarti, useSpArkadas } from "./spcanli";
 import { paylas } from "./oyun";
 import { cal } from "./calar";
 import { listeEkle } from "./ek";
@@ -35,14 +34,6 @@ const olaylar = (l: any): { t: number; tip: string; ad: string; p?: number }[] =
 const olaylarim = () => { try { return olaylar(JSON.parse(localStorage.getItem("y_olay") || "[]")); } catch { return []; } };
 const hafta = () => { const e = oku("y_hafta"); return e && e.w === haftaAdi() && Number.isSafeInteger(e.p) && e.p > 0 ? { w: e.w, p: Math.min(e.p, 1e7) } : null; };
 const profil = (v: V, t: any) => temiz({ uid: kim.uid, fav: t.favAcik ? v.fav : [], son: t.sonAcik ? v.son : [], ...(t.sonAcik ? { aktif: Date.now() } : {}), ...(hafta() ? { hafta: hafta() } : {}), ...(olaylarim().length ? { olaylar: olaylarim() } : {}), listeler: v.listeler.filter(x => t.acikListeler.includes(x.id)) });
-// Spotify'da çalan şarkı: canli/{ad} (yalnızca takipleşilenler okur); null → siler
-export function canliYaz(c: { b: string; a: string; u: string } | null) {
-  if (!db || !kim || !h.ad) return; const r = db.doc("canli/" + h.ad);
-  if (!c) { r.delete().catch(() => {}); return; } r.set({ uid: kim.uid, t: Date.now(), ...c }).catch(() => {});
-}
-export function canliIzle(ad: string, geldi: (v: any) => void) {
-  try { const r = db.doc("canli/" + ad); if (r.onSnapshot) { const k = r.onSnapshot((d: any) => geldi(d.exists ? d.data() : null), () => geldi(null)); return () => k?.(); } r.get().then((d: any) => geldi(d.exists ? d.data() : null), () => geldi(null)); } catch {} return () => {};
-}
 let adTHam: any = null; // kullanıcı adı son değişim zamanı (Firestore zaman damgası); her kayıtta aynen geri yazılır
 async function gonder() {
   clearTimeout(bekleyen); if (!kim || !h.ad) return; const v = yerel(), isaret = bayrak("kirli"), b = db.batch();
@@ -290,7 +281,6 @@ function ProfilIc() {
     <div className="dugmeler"><button className="dugme ikincil" onClick={() => dosya.current!.click()}>Fotoğraf seç</button>{b.foto ? <button className="dugme ikincil" onClick={() => k({ foto: "" })}>Fotoğrafı kaldır</button> : <button className="dugme ikincil" onClick={() => k({ simge: SIMGELER[(SIMGELER.indexOf(b.simge || SIMGELER[0]) + 1) % SIMGELER.length] })}>Simgeyi değiştir</button>}<input ref={dosya} id="bendosya" type="file" accept="image/*" hidden onChange={e => { foto(e.target.files?.[0]); e.target.value = ""; }} /></div>
     <div className="renkler" role="group" aria-label="Profil rengi">{RENKLER.map(r => <button key={r} aria-label={"Profil rengi " + r} aria-pressed={(b.renk || RENKLER[0]) === r} style={{ background: r }} onClick={() => k({ renk: r })} />)}</div>
     </details>
-<SpotifyKarti />
 <SevilenSanatcilar son />
     {!!d.gecmis.length && <Bolum baslik="Son dinlenen şarkılar" hepsi="#/gecmis"><div className="serit">{d.gecmis.slice(0, 8).map((p, i) => <Kart key={p.id} baslik={p.title} alt={p.artist.name} src={p.album.cover_medium} yol={"#/album/" + p.album.id} oynatF={() => cal(d.gecmis, i)} />)}</div></Bolum>}
 </>;
@@ -335,10 +325,9 @@ async function tepkiGonder(ad: string, p: Sarki, e: string) {
   try { await db.doc("gelen/" + ad + "/ogeler/" + h.ad + "_t" + p.id).set(temiz({ kimden: h.ad, uid: kim.uid, t: Date.now(), tip: "tepki", ad: e, sarkilar: [mini(p)] })); bildir("Tepkin gönderildi"); } catch { bildir("Gönderilemedi."); }
 }
 function KisiGovde({ ad, pr }: { ad: string; pr: any }) {
-  const sp = useSpArkadas(ad);
   const k = useCanli("kartlar/" + ad).v as Ben | null, sonlar = guvenli(pr?.son), son = sonlar[0]; const [, tik] = useState(0); const [ac, setAc] = useState(false);
   useEffect(() => { const i = setInterval(() => tik(x => x + 1), 6e4); return () => clearInterval(i); }, []); const simdi = !!son && typeof pr?.aktif == "number" && Date.now() - pr.aktif < 4 * 6e4, aktif = simdi ? "Şu an dinliyor" : zaman(pr?.aktif), z = zevk(guvenli(pr?.fav).concat(guvenli(pr?.son)));
-  return <li className="panel kisi"><div className="kisisatir"><a href={"#/u/" + ad}><Yuz boy={52} b={k || {}} /><span translate="no"><b>{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</b>{son ? <><small>{son.title + " · " + son.artist.name}</small></> : <small translate="yes">Paylaşılan etkinlik yok</small>}{aktif && <small className={"aktif" + (simdi ? " simdi" : "")} translate="yes">{(simdi ? "🎧 " : "") + aktif}</small>}{sp && <small className="aktif simdi"><span translate="yes">{"🟢 Spotify'da çalıyor: "}</span><span translate="no">{sp.b + " · " + sp.a}</span></small>}{z && <small className="zevk" translate="yes">{`Ortak zevk %${z.yuzde}`}</small>}</span></a>
+  return <li className="panel kisi"><div className="kisisatir"><a href={"#/u/" + ad}><Yuz boy={52} b={k || {}} /><span translate="no"><b>{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</b>{son ? <><small>{son.title + " · " + son.artist.name}</small></> : <small translate="yes">Paylaşılan etkinlik yok</small>}{aktif && <small className={"aktif" + (simdi ? " simdi" : "")} translate="yes">{(simdi ? "🎧 " : "") + aktif}</small>}{z && <small className="zevk" translate="yes">{`Ortak zevk %${z.yuzde}`}</small>}</span></a>
     {son && <button className="yuvar sondinledi" aria-label={"Çal: " + son.title} onClick={() => cal([son])}><Ikon a="cal" /></button>}
     {sonlar.length > 0 && <button className="yuvar" aria-expanded={ac} aria-label="Son dinlediklerini göster" onClick={() => setAc(!ac)}>{ac ? "▴" : "▾"}</button>}</div>
     {ac && <ol className="son5">{sonlar.slice(0, 5).map(p => <li key={p.id}><span translate="no">{p.title + " · " + p.artist.name}</span><button className="yuvar" aria-label={"Çal: " + p.title} onClick={() => cal([p])}><Ikon a="cal" /></button><button className="yuvar" aria-label={"Favoriye ekle: " + p.title} onClick={() => { if (al().fav.sarki.some(x => x.id === p.id)) bildir("Zaten favorilerinde"); else { favDegistir("sarki", sade(p)); bildir("Favorilere eklendi"); } }}>♡</button><span className="tepkiler">{TEPKILER.map(e => <button key={e} aria-label={"Tepki: " + e} onClick={() => tepkiGonder(ad, p, e)}>{e}</button>)}</span></li>)}</ol>}</li>;
