@@ -100,7 +100,7 @@ with app(account="out") as (p, err, calls):
     R.check("girişsizken yan menüde Playlist, Favoriler, Geçmiş yok", p.locator(".yan a:text-is('Playlist'), .yan a:text-is('Favoriler'), .yan a:text-is('Geçmiş')").count() == 0 and p.locator(".yan a:text-is('Keşfet'), .yan a:text-is('Oyunlar')").count() == 2)
     p.evaluate("location.hash='#/'"); p.wait_for_selector(".kisayol"); R.check("girişsizken ana sayfa kısayollarında da yok", p.locator(".kisayol a").count() == 1)
     p.evaluate("location.hash='#/kitaplik'"); p.wait_for_selector(".kitaplik")
-    R.check("girişsizken Kitaplık sayfasında kişisel girişler yok", p.locator(".kitaplik a:text-is('Profil'), .kitaplik a:text-is('Arkadaşlar'), .kitaplik a:text-is('Sana özel')").count() == 0 and p.locator(".kitaplik a:text-is('Favoriler'), .kitaplik a:text-is('Geçmiş'), .kitaplik a:text-is(\"Playlist'lerim\")").count() == 0 and p.locator(".kitaplik a:text-is('Oyunlar')").count() == 1)
+    R.check("girişsizken Kitaplık sayfasında kişisel girişler yok", p.locator(".kitaplik a:text-is('Albümler'), .kitaplik a:text-is('Profil'), .kitaplik a:text-is('Arkadaşlar'), .kitaplik a:text-is('Sana özel')").count() == 0 and p.locator(".kitaplik a:text-is('Favoriler'), .kitaplik a:text-is('Geçmiş'), .kitaplik a:text-is(\"Playlist'lerim\")").count() == 0 and p.locator(".kitaplik a:text-is('Oyunlar')").count() == 1)
 with app(viewport=(1280, 800), account="in") as (p, err, calls):
     p.goto(SITE + "yeni/index.html"); p.wait_for_selector(".yan a:text-is('Arkadaşlar')"); R.check("girişliyken menü tam", p.locator(".yan a:text-is('Playlist'), .yan a:text-is('Favoriler'), .yan a:text-is('Geçmiş')").count() == 3 and p.locator(".kisayol a").count() == 4)
 with app() as (p, err, calls):
