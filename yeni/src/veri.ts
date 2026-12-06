@@ -4,7 +4,7 @@ export type Sanatci = { id: number; name: string; picture_medium?: string; pictu
 export type Album = { id: number; title?: string; cover_small?: string; cover_medium?: string; cover_xl?: string; release_date?: string; record_type?: string; duration?: number; artist?: Sanatci; tracks?: { data: Sarki[] } };
 export type Sarki = { id: number; title: string; preview?: string; duration?: number; artist: Sanatci; album: Album };
 export type Liste = { id: number; title: string; picture_medium?: string; picture_xl?: string; nb_tracks?: number; tracks?: { data: Sarki[] } };
-export type Benim = { id: number; ad: string; aciklama?: string; l: Sarki[] };
+export type Benim = { id: number; ad: string; aciklama?: string; simge?: string; renk?: string; l: Sarki[] };
 
 const zamanlar: number[] = []; const bellek = new Map<string, Promise<any>>(); let no = 0;
 async function sira() { for (;;) { const s = Date.now(); while (zamanlar.length && s - zamanlar[0] > 5000) zamanlar.shift(); if (zamanlar.length < 45) { zamanlar.push(s); return; } await new Promise(r => setTimeout(r, 200)); } }
