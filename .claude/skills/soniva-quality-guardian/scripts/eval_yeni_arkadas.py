@@ -63,14 +63,14 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         p.click("[aria-label='Hesap']" if boy[0] < 1000 else ".hesapdugme")
         kutu = p.get_by_label("Adım, fotoğrafım ve hakkımda yazım herkese açık")
         R.check(f"{boy} profil kartı varsayılan kapalı", not kutu.is_checked() and p.evaluate("!db['kartlar/deneme']"))
-        kutu.check(); p.click("dialog button:text-is('Paylaşımı kaydet')")
+        kutu.check(); p.click("dialog button:text-is('Kaydet')")
         if kapali:
             p.wait_for_selector("dialog >> text=Profil kartı kaydedilemedi.")
             R.check("kurallar yayınlanmadan: dürüst hata, gerisi çalışıyor", p.evaluate("db['users/u1'].tercih.kartAcik") is False)
         else:
             p.wait_for_selector("dialog >> text=Eşitlendi.")
             R.check("kart açılınca yazılıyor", p.evaluate("db['kartlar/deneme'].uid") == "u1")
-            kutu.uncheck(); p.click("dialog button:text-is('Paylaşımı kaydet')"); p.wait_for_function("!db['kartlar/deneme']")
+            kutu.uncheck(); p.click("dialog button:text-is('Kaydet')"); p.wait_for_function("!db['kartlar/deneme']")
             R.check("kart kapatınca siliniyor", True)
         R.check(f"{boy} sayfa hatası yok", not err, err)
 with app(account="out") as (p, err, calls):

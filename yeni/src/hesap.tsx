@@ -54,7 +54,7 @@ let izleKapat: any;
 function izle(uid: string) { izleKapat?.(); izleKapat = db.doc("users/" + uid).onSnapshot?.((d: any) => { if (!d.exists || d.metadata?.hasPendingWrites || kim?.uid !== uid || !h.ad) return; const yeni = arkadaslar(d.data().tercih); if (yeni.join() !== arkadaslar(h.tercih).join()) koy({ tercih: { ...h.tercih, arkadaslar: yeni } }); }, () => {}); }
 async function paylasimKaydet(t: any) {
   const eski = !!h.tercih.kartAcik; let kartAcik = !!t.kartAcik, olmadi = false;
-  if (kartAcik !== eski || kartAcik) try { await (kartAcik ? kartYaz() : db.doc("kartlar/" + h.ad).delete()); } catch { olmadi = true; kartAcik = eski; }
+  if (kartAcik !== eski || kartAcik) try { await (kartAcik ? kartYaz() : db.doc("kartlar/" + h.ad).delete()); } catch (e: any) { olmadi = true; kartAcik = eski; console.warn("kart", e?.code || e); }
   h.tercih = { ...h.tercih, favAcik: t.favAcik, sonAcik: t.sonAcik, acikListeler: t.acikListeler, kartAcik }; await gonder(); koy({ tercih: h.tercih, mesaj: olmadi ? "Profil kartı kaydedilemedi." : "Eşitlendi." });
 }
 // Arkadaş listesi kişiye özeldir (users belgesinde tercih.arkadaslar)
@@ -134,9 +134,10 @@ export async function hesapBaslat() {
 }
 const AD = /^[a-z0-9_]{3,20}$/;
 export function HesapPenceresi() {
-  const s = useHesap(), d = useDurum(); const [ad, setAd] = useState(""); const [ara, setAra] = useState(""); const [silSor, setSilSor] = useState(false);
+  const s = useHesap(), d = useDurum(); const [ad, setAd] = useState(""); const [silSor, setSilSor] = useState(false);
   const [t, setT] = useState<any>(() => ({ ...bosTercih(), ...h.tercih }));
   useEffect(() => setT({ ...bosTercih(), ...s.tercih }), [s.ad]);
+  const kayitli = { ...bosTercih(), ...s.tercih }, degisti = JSON.stringify([t.favAcik, t.sonAcik, !!t.kartAcik, t.acikListeler]) !== JSON.stringify([kayitli.favAcik, kayitli.sonAcik, !!kayitli.kartAcik, kayitli.acikListeler]);
   const dene = (f: () => Promise<unknown>) => async () => { koy({ mesaj: "" }); try { await f(); } catch { koy({ mesaj: "İşlem tamamlanamadı." }); } };
   const giris = dene(async () => { await auth.signInWithPopup(new (fb().auth.GoogleAuthProvider)()); koy({ pencere: false }); });
   const cikis = dene(async () => { await gonder(); await auth.signOut(); bosalt(); bayrak("sahip", null); bayrak("kirli", null); koy({ pencere: false }); });
@@ -147,12 +148,15 @@ export function HesapPenceresi() {
     s.durum === "kapali" ? <><p>Giriş yapınca favorilerin, listelerin ve profilin eşitlenir.</p><button className="dugme" onClick={giris}>Google ile giriş yap</button></> :
     !s.ad ? <form onSubmit={e => { e.preventDefault(); const a = ad.trim().toLowerCase(); if (!AD.test(a)) { koy({ mesaj: "3-20 karakter: a-z, 0-9, _" }); return; } dene(async () => { if (!(await hesapOlustur(a))) koy({ mesaj: "Bu kullanıcı adı alınmış." }); else bildir("Hesabın hazır"); })(); }}>
       <input autoFocus value={ad} onChange={e => setAd(e.target.value)} placeholder="Kullanıcı adı seç" aria-label="Kullanıcı adı seç" maxLength={20} autoCapitalize="none" /><small>3-20 karakter: a-z, 0-9, _</small><button className="dugme">Hesabı oluştur</button><button type="button" className="dugme ikincil" onClick={dene(async () => { await auth.signOut(); koy({ pencere: false }); })}>Çıkış yap</button></form> : <>
-      <b translate="no">@{s.ad}</b><button className="dugme" onClick={() => { koy({ pencere: false }); git("#/profil"); }}>Profilimi düzenle</button><button className="dugme ikincil" onClick={() => { koy({ pencere: false }); git("#/arkadaslar"); }}>Arkadaş etkinliği</button>
+      <div className="hesapust"><Avatar boy={56} /><span translate="no"><b>{d.ben.ad || "@" + s.ad}</b><small>@{s.ad}</small></span></div>
+      <div className="hizli">{([["#/profil", "Profilimi düzenle"], ["#/u/" + s.ad, "Profilim nasıl görünüyor"], ["#/arkadaslar", "Arkadaş etkinliği"], ["#/takipciler", "Takipçiler"], ["#/arkadas-ara", "Arkadaş bul"]] as const).map(x => <button key={x[0]} className="dugme ikincil" onClick={() => { koy({ pencere: false }); git(x[0]); }}>{x[1]}</button>)}</div>
+      <h3>Herkese açık olanlar</h3><small>Kapalı olan hiçbir şey başkalarına görünmez.</small>
       <Kutu c="Adım, fotoğrafım ve hakkımda yazım herkese açık" v={t.kartAcik} f={x => setT({ ...t, kartAcik: x })} />
       <Kutu c="Favorilerim herkese açık" v={t.favAcik} f={x => setT({ ...t, favAcik: x })} /><Kutu c="Son dinlediklerim herkese açık" v={t.sonAcik} f={x => setT({ ...t, sonAcik: x })} />
       {!!d.listeler.length && <small>Herkese açık listeler</small>}{d.listeler.map(l => <Kutu key={l.id} ozel c={l.ad} v={t.acikListeler.includes(l.id)} f={x => setT({ ...t, acikListeler: x ? [...t.acikListeler, l.id] : t.acikListeler.filter((i: any) => i !== l.id) })} />)}
-      <button className="dugme ikincil" onClick={dene(() => paylasimKaydet(t))}>Paylaşımı kaydet</button>
-      <form className="yanyana" onSubmit={e => { e.preventDefault(); const a = ara.trim().replace(/^@/, "").toLowerCase(); if (AD.test(a)) { koy({ pencere: false }); git("#/u/" + a); } else koy({ mesaj: "Kullanıcı bulunamadı." }); }}><input value={ara} onChange={e => setAra(e.target.value)} placeholder="Kullanıcı ara" aria-label="Kullanıcı ara" maxLength={21} autoCapitalize="none" /><button className="dugme ikincil">Profili gör</button></form>
+      <button className="dugme" disabled={!degisti} onClick={dene(() => paylasimKaydet(t))}>Kaydet</button>
+      {degisti && <small>Kaydedilmemiş değişiklikler var.</small>}
+      <button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + s.ad, location.origin + location.pathname + "#/u/" + s.ad)}>Profil linkimi paylaş</button>
       <button className="dugme ikincil" onClick={cikis}>Çıkış yap</button><button className="dugme tehlike" onClick={() => setSilSor(true)}>Hesabımı sil</button></>}
     <p role="status">{s.mesaj}</p><a href="../gizlilik.html" target="_blank" rel="noopener">Gizlilik</a>
   </div>{silSor && <Sor baslik="Hesabın ve buluttaki verilerin silinsin mi?" evet="Hesabı sil" tamam={sil} kapat={() => setSilSor(false)} />}</Pencere>;
