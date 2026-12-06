@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Yeni sürümde arkadaşlar ve profil görme. Sahte Firebase (belgeler window.db'de)."""
+from harness import app, track, SITE, Report
+R = Report("yeni sürüm arkadaşlar")
+def sahte(kartKapali):
+    fav = track(3)
+    db = {"users/u1": {"kullanici": "deneme", "fav": [], "listeler": [], "son": []}, "profiles/deneme": {"uid": "u1", "fav": [], "son": [], "listeler": []},
+          "profiles/ayse": {"uid": "u2", "fav": [fav], "son": [], "listeler": []}, "kartlar/ayse": {"uid": "u2", "ad": "Ayşe <b>x</b>", "hakkinda": "Merhaba", "foto": "https://kotu.test/x.png", "simge": "🎸", "renk": "#1d9bf0"}}
+    import json
+    return ("window.SONIVA_FIREBASE={};(()=>{const db=JSON.parse(localStorage.sdb||'null')||" + json.dumps(db) + ";window.db=db;const yaz=()=>localStorage.sdb=JSON.stringify(db);"
+            "const kapali=p=>" + ("p.startsWith('kartlar/')" if kartKapali else "false") + ";const red=()=>{throw Error('permission-denied')};"
+            "const doc=p=>({p,get:async()=>{if(kapali(p))red();return{exists:!!db[p],data:()=>db[p]}},set:async v=>{if(kapali(p))red();db[p]=v;yaz()},delete:async()=>{if(kapali(p)||!db[p])red();delete db[p];yaz()}});"
+            "const batch=()=>{const i=[];return{set(r,v){i.push(()=>db[r.p]=v)},delete(r){i.push(()=>delete db[r.p])},commit:async()=>{i.forEach(f=>f());yaz()}}};"
+            "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){setTimeout(()=>g({uid:'u1'}),0)},async signOut(){}}),firestore:()=>({doc,batch})}})();")
+for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
+    with app(viewport=boy, account="in") as (p, err, calls):
+        p.context.route(SITE + "firebase-config.js*", lambda r: r.fulfill(content_type="application/javascript", body=sahte(kapali)))
+        p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_selector("text=Henüz arkadaş eklemedin.")
+        def ekle(ad):
+            p.fill("[aria-label='Arkadaşının kullanıcı adı']", ad); p.click(".arkadaslar form button")
+        ekle("yokboyle"); p.wait_for_selector(".bildirim >> text=Kullanıcı bulunamadı.")
+        ekle("deneme"); p.wait_for_selector(".bildirim >> text=Kendini ekleyemezsin.")
+        ekle("@Ayse"); p.wait_for_selector(".arkadaslar li")
+        R.check(f"{boy} arkadaş özel belgede", p.evaluate("db['users/u1'].tercih.arkadaslar.join()") == "ayse")
+        R.check(f"{boy} herkese açık profilde arkadaş listesi yok", p.evaluate("!('arkadaslar' in db['profiles/deneme'])"))
+        R.check(f"{boy} taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        p.click(".arkadaslar li a"); p.wait_for_selector("main .satirlar li")
+        if not kapali:
+            R.check("kart: ad düz metin, hakkında görünür", p.inner_text("main .profil b") == "Ayşe <b>x</b>" and "Merhaba" in p.inner_text("main .profil"))
+            R.check("kart: dış adresli fotoğraf kullanılmıyor", p.locator("main .profil img").count() == 0)
+        R.check(f"{boy} profilde taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        p.click("main button:text-is('Arkadaşlıktan çıkar')"); p.wait_for_selector("main button:text-is('Arkadaş ekle')")
+        p.click("main button:text-is('Arkadaş ekle')"); p.wait_for_selector("main button:text-is('Arkadaşlıktan çıkar')")
+        p.reload(); p.wait_for_selector("main button:text-is('Arkadaşlıktan çıkar')")
+        R.check(f"{boy} yeniden açınca arkadaş duruyor", True)
+        p.evaluate("location.hash='#/arkadaslar'"); p.click("[aria-label='Çıkar: @ayse']"); p.wait_for_selector("text=Henüz arkadaş eklemedin.")
+        R.check(f"{boy} çıkarma kaydedildi", p.evaluate("db['users/u1'].tercih.arkadaslar.length") == 0)
+        p.click("[aria-label='Hesap']" if boy[0] < 1000 else ".hesapdugme")
+        kutu = p.get_by_label("Adım, fotoğrafım ve hakkımda yazım herkese açık")
+        R.check(f"{boy} profil kartı varsayılan kapalı", not kutu.is_checked() and p.evaluate("!db['kartlar/deneme']"))
+        kutu.check(); p.click("dialog button:text-is('Paylaşımı kaydet')")
+        if kapali:
+            p.wait_for_selector("dialog >> text=Profil kartı kaydedilemedi.")
+            R.check("kurallar yayınlanmadan: dürüst hata, gerisi çalışıyor", p.evaluate("db['users/u1'].tercih.kartAcik") is False)
+        else:
+            p.wait_for_selector("dialog >> text=Eşitlendi.")
+            R.check("kart açılınca yazılıyor", p.evaluate("db['kartlar/deneme'].uid") == "u1")
+            kutu.uncheck(); p.click("dialog button:text-is('Paylaşımı kaydet')"); p.wait_for_function("!db['kartlar/deneme']")
+            R.check("kart kapatınca siliniyor", True)
+        R.check(f"{boy} sayfa hatası yok", not err, err)
+with app(account="out") as (p, err, calls):
+    p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_selector("text=Arkadaşlarını görmek için giriş yap.")
+    R.check("girişsiz kilitli", p.locator(".arkadaslar").count() == 0)
+with app() as (p, err, calls):
+    p.evaluate("localStorage.dil='en'"); p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_timeout(500)
+    R.check("hesap kapalıyken hata yok", not err, err)
+R.done()

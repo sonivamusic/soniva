@@ -1,5 +1,6 @@
 // Hesap: Google ile giriş, kullanıcı adı, eşitleme, profil. Klasik sürümle aynı Firebase projesi ve aynı belge biçimi.
 import { SevilenSanatcilar } from "./kisisel";
+import { paylas } from "./oyun";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Ben, Sarki, al, bildir, degistir, dizi, oku, resimUygun, sarkilar, useDurum, yerelDegisti } from "./veri";
 import { Bolum, Bos, Pencere, Satirlar, Sor, Yukle, git, useVeri } from "./bilesen";
@@ -12,7 +13,7 @@ export const useHesap = () => useSyncExternalStore(f => { dinleyen.add(f); retur
 export const hesapPenceresi = (pencere = true) => koy({ pencere, mesaj: "" });
 const fb = () => (window as any).firebase;
 let auth: any, db: any, kim: any = null, bekleyen: any;
-const bosTercih = () => ({ favAcik: false, sonAcik: false, acikListeler: [] as any[] });
+const bosTercih = () => ({ favAcik: false, sonAcik: false, kartAcik: false, acikListeler: [] as any[] });
 const bayrak = (k: string, v?: string | null) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} return null; };
 const temiz = (v: any) => JSON.parse(JSON.stringify(v));
 const birlestir = (a: any[], b: any[]) => [...new Map([...a, ...b].map(x => [x.id, x])).values()];
@@ -28,6 +29,30 @@ async function gonder() {
   const tercih = { ...h.tercih, ben: oku("ben") || {}, yeni: yeniFav() }; h.tercih = tercih;
   b.set(db.doc("users/" + kim.uid), temiz({ kullanici: h.ad, ...v, tercih })); b.set(db.doc("profiles/" + h.ad), profil(v, tercih)); await b.commit();
   if (bayrak("kirli") === isaret) bayrak("kirli", null);
+  if (tercih.kartAcik) await kartYaz().catch(() => {});
+}
+// Profil kartı (ad, hakkında, fotoğraf): ayrı belge, yalnızca kullanıcı açarsa. Klasik sürüm bu belgeye dokunmaz.
+const kart = (b: any) => temiz({ uid: kim.uid, ad: String(b.ad || "").slice(0, 30), hakkinda: String(b.hakkinda || "").slice(0, 120), foto: fotoUygun(b.foto) ? b.foto : "", simge: String(b.simge || "").slice(0, 8), renk: String(b.renk || "").slice(0, 7) });
+const kartYaz = () => db.doc("kartlar/" + h.ad).set(kart(oku("ben") || {}));
+const kartOku = async (ad: string): Promise<Ben | null> => { try { const d = await db.doc("kartlar/" + ad).get(); return d.exists ? d.data() : null; } catch { return null; } };
+async function paylasimKaydet(t: any) {
+  const eski = !!h.tercih.kartAcik; let kartAcik = !!t.kartAcik, olmadi = false;
+  if (kartAcik !== eski || kartAcik) try { await (kartAcik ? kartYaz() : db.doc("kartlar/" + h.ad).delete()); } catch { olmadi = true; kartAcik = eski; }
+  h.tercih = { ...h.tercih, favAcik: t.favAcik, sonAcik: t.sonAcik, acikListeler: t.acikListeler, kartAcik }; await gonder(); koy({ tercih: h.tercih, mesaj: olmadi ? "Profil kartı kaydedilemedi." : "Eşitlendi." });
+}
+// Arkadaş listesi kişiye özeldir (users belgesinde tercih.arkadaslar)
+const arkadaslar = (t: any): string[] => dizi<any>(t?.arkadaslar).filter(x => typeof x == "string" && AD.test(x)).slice(0, 200);
+async function arkadasDegistir(ad: string, ekle: boolean) {
+  if (!h.ad) { hesapPenceresi(); return false; }
+  if (ekle) {
+    if (ad === h.ad) { bildir("Kendini ekleyemezsin."); return false; }
+    try { if (!(await db.doc("profiles/" + ad).get()).exists) { bildir("Kullanıcı bulunamadı."); return false; } } catch { bildir("İşlem tamamlanamadı."); return false; }
+  }
+  const once = h.tercih, l = arkadaslar(once).filter(x => x !== ad);
+  if (ekle && l.length >= 200) { bildir("Arkadaş listen dolu."); return false; }
+  koy({ tercih: { ...once, arkadaslar: ekle ? [ad, ...l] : l } });
+  try { await gonder(); } catch { koy({ tercih: once }); bildir("Eşitlenemedi. İnternetini kontrol et."); return false; }
+  bildir(ekle ? "Arkadaş eklendi" : "Arkadaş çıkarıldı"); return true;
 }
 const esitlenemedi = () => bildir("Eşitlenemedi. İnternetini kontrol et.");
 yerelDegisti.f = () => { if (!ayar) return; bayrak("kirli", String(Date.now() + Math.random())); clearTimeout(bekleyen); bekleyen = setTimeout(() => gonder().catch(esitlenemedi), 2000); };
@@ -70,17 +95,18 @@ export function HesapPenceresi() {
   const dene = (f: () => Promise<unknown>) => async () => { koy({ mesaj: "" }); try { await f(); } catch { koy({ mesaj: "İşlem tamamlanamadı." }); } };
   const giris = dene(async () => { await auth.signInWithPopup(new (fb().auth.GoogleAuthProvider)()); koy({ pencere: false }); });
   const cikis = dene(async () => { await gonder(); await auth.signOut(); bosalt(); bayrak("sahip", null); bayrak("kirli", null); koy({ pencere: false }); });
-  const sil = dene(async () => { await kim.reauthenticateWithPopup(new (fb().auth.GoogleAuthProvider)()); clearTimeout(bekleyen); const b = db.batch(); for (const y of ["profiles/" + h.ad, "usernames/" + h.ad, "users/" + kim.uid]) b.delete(db.doc(y)); await b.commit(); koy({ ad: null }); bayrak("sahip", null); bayrak("kirli", null); await kim.delete(); koy({ pencere: false }); });
+  const sil = dene(async () => { await kim.reauthenticateWithPopup(new (fb().auth.GoogleAuthProvider)()); clearTimeout(bekleyen); try { await db.doc("kartlar/" + h.ad).delete(); } catch (e) { if (h.tercih.kartAcik) throw e; } const b = db.batch(); for (const y of ["profiles/" + h.ad, "usernames/" + h.ad, "users/" + kim.uid]) b.delete(db.doc(y)); await b.commit(); koy({ ad: null }); bayrak("sahip", null); bayrak("kirli", null); await kim.delete(); koy({ pencere: false }); });
   const Kutu = ({ v, f, c, ozel }: { v: boolean; f: (x: boolean) => void; c: string; ozel?: boolean }) => <label className="ayar"><span translate={ozel ? "no" : undefined}>{c}</span><input type="checkbox" checked={v} onChange={e => f(e.target.checked)} /></label>;
   return <Pencere baslik="Hesap" kapat={() => koy({ pencere: false })}><div className="hesapic">
     {s.durum === "hata" ? <p>Hesap servisine ulaşılamadı. İnternetini kontrol et.</p> : s.durum === "bekliyor" ? <p>Bağlanılıyor…</p> :
     s.durum === "kapali" ? <><p>Giriş yapınca favorilerin, listelerin ve profilin eşitlenir.</p><button className="dugme" onClick={giris}>Google ile giriş yap</button></> :
     !s.ad ? <form onSubmit={e => { e.preventDefault(); const a = ad.trim().toLowerCase(); if (!AD.test(a)) { koy({ mesaj: "3-20 karakter: a-z, 0-9, _" }); return; } dene(async () => { if (!(await hesapOlustur(a))) koy({ mesaj: "Bu kullanıcı adı alınmış." }); else bildir("Hesabın hazır"); })(); }}>
       <input autoFocus value={ad} onChange={e => setAd(e.target.value)} placeholder="Kullanıcı adı seç" aria-label="Kullanıcı adı seç" maxLength={20} autoCapitalize="none" /><small>3-20 karakter: a-z, 0-9, _</small><button className="dugme">Hesabı oluştur</button><button type="button" className="dugme ikincil" onClick={dene(async () => { await auth.signOut(); koy({ pencere: false }); })}>Çıkış yap</button></form> : <>
-      <b translate="no">@{s.ad}</b><button className="dugme" onClick={() => { koy({ pencere: false }); git("#/profil"); }}>Profilimi düzenle</button>
+      <b translate="no">@{s.ad}</b><button className="dugme" onClick={() => { koy({ pencere: false }); git("#/profil"); }}>Profilimi düzenle</button><button className="dugme ikincil" onClick={() => { koy({ pencere: false }); git("#/arkadaslar"); }}>Arkadaşlarım</button>
+      <Kutu c="Adım, fotoğrafım ve hakkımda yazım herkese açık" v={t.kartAcik} f={x => setT({ ...t, kartAcik: x })} />
       <Kutu c="Favorilerim herkese açık" v={t.favAcik} f={x => setT({ ...t, favAcik: x })} /><Kutu c="Son dinlediklerim herkese açık" v={t.sonAcik} f={x => setT({ ...t, sonAcik: x })} />
       {!!d.listeler.length && <small>Herkese açık listeler</small>}{d.listeler.map(l => <Kutu key={l.id} ozel c={l.ad} v={t.acikListeler.includes(l.id)} f={x => setT({ ...t, acikListeler: x ? [...t.acikListeler, l.id] : t.acikListeler.filter((i: any) => i !== l.id) })} />)}
-      <button className="dugme ikincil" onClick={dene(async () => { h.tercih = { ...h.tercih, favAcik: t.favAcik, sonAcik: t.sonAcik, acikListeler: t.acikListeler }; await gonder(); koy({ mesaj: "Eşitlendi." }); })}>Paylaşımı kaydet</button>
+      <button className="dugme ikincil" onClick={dene(() => paylasimKaydet(t))}>Paylaşımı kaydet</button>
       <form className="yanyana" onSubmit={e => { e.preventDefault(); const a = ara.trim().replace(/^@/, "").toLowerCase(); if (AD.test(a)) { koy({ pencere: false }); git("#/u/" + a); } else koy({ mesaj: "Kullanıcı bulunamadı." }); }}><input value={ara} onChange={e => setAra(e.target.value)} placeholder="Kullanıcı ara" aria-label="Kullanıcı ara" maxLength={21} autoCapitalize="none" /><button className="dugme ikincil">Profili gör</button></form>
       <button className="dugme ikincil" onClick={cikis}>Çıkış yap</button><button className="dugme tehlike" onClick={() => setSilSor(true)}>Hesabımı sil</button></>}
     <p role="status">{s.mesaj}</p><a href="../gizlilik.html" target="_blank" rel="noopener">Gizlilik</a>
@@ -92,7 +118,8 @@ export function Kilit({ metin, children }: { metin: string; children: React.Reac
 }
 export const SIMGELER = ["🎧", "🎤", "🎸", "🎹", "🥁", "🌙", "🔥", "💜"], RENKLER = ["#6b34ff", "#e0367a", "#1d9bf0", "#12a36d", "#f08a1d", "#d93a3a"];
 const fotoUygun = (f: unknown): f is string => typeof f == "string" && f.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f);
-export function Avatar({ boy }: { boy: number }) { const b = useDurum().ben; return <span className="avatar" translate="no" style={{ width: boy, height: boy, fontSize: boy * 0.48, background: RENKLER.includes(b.renk!) ? b.renk : RENKLER[0] }}>{fotoUygun(b.foto) ? <img src={b.foto} alt="" /> : SIMGELER.includes(b.simge!) ? b.simge : SIMGELER[0]}</span>; }
+export function Avatar({ boy }: { boy: number }) { return <Yuz boy={boy} b={useDurum().ben} />; }
+function Yuz({ boy, b }: { boy: number; b: Ben }) { return <span className="avatar" translate="no" style={{ width: boy, height: boy, fontSize: boy * 0.48, background: RENKLER.includes(b.renk!) ? b.renk : RENKLER[0] }}>{fotoUygun(b.foto) ? <img src={b.foto} alt="" /> : SIMGELER.includes(b.simge!) ? b.simge : SIMGELER[0]}</span>; }
 function ProfilIc() {
   const d = useDurum(), s = useHesap(), b = d.ben, dosya = useRef<HTMLInputElement>(null);
   const k = (y: Ben) => degistir(x => ({ ben: { ...x.ben, ...y } }));
@@ -103,14 +130,32 @@ function ProfilIc() {
     <textarea value={typeof b.hakkinda == "string" ? b.hakkinda : ""} onChange={e => k({ hakkinda: e.target.value })} maxLength={120} rows={2} placeholder="Hakkında bir şeyler yaz" aria-label="Hakkında" translate="no" />
     <div className="dugmeler"><button className="dugme ikincil" onClick={() => dosya.current!.click()}>Fotoğraf seç</button>{b.foto ? <button className="dugme ikincil" onClick={() => k({ foto: "" })}>Fotoğrafı kaldır</button> : <button className="dugme ikincil" onClick={() => k({ simge: SIMGELER[(SIMGELER.indexOf(b.simge || SIMGELER[0]) + 1) % SIMGELER.length] })}>Simgeyi değiştir</button>}<input ref={dosya} id="bendosya" type="file" accept="image/*" hidden onChange={e => { foto(e.target.files?.[0]); e.target.value = ""; }} /></div>
     <div className="renkler" role="group" aria-label="Profil rengi">{RENKLER.map(r => <button key={r} aria-label={"Profil rengi " + r} aria-pressed={(b.renk || RENKLER[0]) === r} style={{ background: r }} onClick={() => k({ renk: r })} />)}</div>
-    {s.durum === "acik" && <button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button>}</div>
+    {s.durum === "acik" && <><a className="dugme" href="#/arkadaslar">Arkadaşlarım</a><button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button></>}</div>
     <div className="sayilar">{sayi.map(x => <a key={x[1]} className="panel" href={x[0]}><b>{x[2]}</b><small>{x[1]}</small></a>)}</div><SevilenSanatcilar /></>;
 }
 export const Profil = () => <Kilit metin="Profilini görmek için giriş yap."><ProfilIc /></Kilit>;
 // başkasının profili: yalnızca beklenen alanlar alınır, resimler yalnızca Deezer'dan
 const guvenli = (l: any): Sarki[] => sarkilar(l).filter(p => Number.isSafeInteger(p.id) && Number.isSafeInteger(p.artist.id) && typeof p.artist.name == "string").slice(0, 200).map(p => ({ id: p.id, title: p.title.slice(0, 200), preview: "", artist: { id: p.artist.id, name: p.artist.name.slice(0, 100) }, album: { id: Number(p.album?.id) || 0, cover_small: resimUygun(p.album?.cover_small), cover_medium: resimUygun(p.album?.cover_medium) } }));
 function Baskasi({ ad }: { ad: string }) {
-  const s = useVeri(async () => { const d = await db.doc("profiles/" + ad).get(); if (!d.exists) return []; const v = d.data(); return ([["Favoriler", guvenli(v.fav), false], ["Son dinlenenler", guvenli(v.son), false], ...dizi(v.listeler).slice(0, 20).map(x => [String(x?.ad).slice(0, 60), guvenli(x?.l), true])] as [string, Sarki[], boolean][]).filter(x => x[1].length); }, "u" + ad);
-  return <><h1 translate="no">@{ad}</h1><Yukle s={s}>{l => (l.length ? <>{l.map((x, i) => <Bolum key={i} baslik={x[0]}><Satirlar l={x[1]} /></Bolum>)}</> : <Bos baslik="Kullanıcı bulunamadı ya da paylaşılan bir şey yok." />)}</Yukle></>;
+  const ben = useHesap(), arkadas = arkadaslar(ben.tercih).includes(ad); const [mesgul, setMesgul] = useState(false);
+  const s = useVeri(async () => { const d = await db.doc("profiles/" + ad).get(); if (!d.exists) return [null]; const v = d.data(), k = await kartOku(ad); return [{ k, l: ([["Favoriler", guvenli(v.fav), false], ["Son dinlenenler", guvenli(v.son), false], ...dizi(v.listeler).slice(0, 20).map(x => [String(x?.ad).slice(0, 60), guvenli(x?.l), true])] as [string, Sarki[], boolean][]).filter(x => x[1].length) }]; }, "u" + ad);
+  return <><h1 translate="no">@{ad}</h1><Yukle s={s}>{([v]) => !v ? <Bos baslik="Kullanıcı bulunamadı." /> : <>
+    <div className="panel profil"><Yuz boy={96} b={v.k || {}} />{v.k?.ad && <b translate="no">{String(v.k.ad).slice(0, 30)}</b>}{v.k?.hakkinda && <p translate="no">{String(v.k.hakkinda).slice(0, 120)}</p>}
+      {ben.ad === ad ? <small>Bu senin profilin. Başkaları böyle görür.</small> : <button className={"dugme" + (arkadas ? " ikincil" : "")} disabled={mesgul || ben.durum !== "acik"} onClick={async () => { setMesgul(true); await arkadasDegistir(ad, !arkadas); setMesgul(false); }}>{arkadas ? "Arkadaşlıktan çıkar" : "Arkadaş ekle"}</button>}
+      <a className="dugme ikincil" href="#/arkadaslar">Arkadaşlarım</a></div>
+    {v.l.length ? v.l.map((x, i) => <Bolum key={i} baslik={x[0]}><Satirlar l={x[1]} /></Bolum>) : <Bos baslik="Paylaşılan bir şey yok." />}</>}</Yukle></>;
 }
+function ArkadasSatiri({ ad }: { ad: string }) {
+  const [k, setK] = useState<Ben | null>(null); useEffect(() => { let canli = true; kartOku(ad).then(x => canli && setK(x)); return () => { canli = false; }; }, [ad]);
+  return <li className="panel"><a href={"#/u/" + ad}><Yuz boy={44} b={k || {}} /><span translate="no">{k?.ad && <b>{String(k.ad).slice(0, 30)}</b>}<small>@{ad}</small></span></a><button className="dugme ikincil" aria-label={"Çıkar: @" + ad} onClick={() => arkadasDegistir(ad, false)}>Çıkar</button></li>;
+}
+function ArkadasIc() {
+  const s = useHesap(), l = arkadaslar(s.tercih); const [ad, setAd] = useState(""); const [mesgul, setMesgul] = useState(false);
+  if (!s.ad) return <><h1>Arkadaşlarım</h1><Bos baslik="Önce bir kullanıcı adı seçmelisin."><button className="dugme" onClick={() => hesapPenceresi()}>Hesap</button></Bos></>;
+  const ekle = async (e: React.FormEvent) => { e.preventDefault(); const a = ad.trim().replace(/^@/, "").toLowerCase(); if (!AD.test(a)) { bildir("Kullanıcı bulunamadı."); return; } setMesgul(true); if (await arkadasDegistir(a, true)) setAd(""); setMesgul(false); };
+  return <><h1>Arkadaşlarım</h1><div className="arkadaslar"><form onSubmit={ekle}><input value={ad} onChange={e => setAd(e.target.value)} placeholder="Arkadaşının kullanıcı adı" aria-label="Arkadaşının kullanıcı adı" maxLength={21} autoCapitalize="none" /><button className="dugme" disabled={mesgul}>Arkadaş ekle</button></form>
+    <button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + s.ad, location.origin + location.pathname + "#/u/" + s.ad)}>Profil linkimi paylaş</button>
+    {l.length ? <ul>{l.map(x => <ArkadasSatiri key={x} ad={x} />)}</ul> : <Bos baslik="Henüz arkadaş eklemedin." metin="Arkadaşının kullanıcı adını yaz ya da ona profil linkini gönder." />}</div></>;
+}
+export const Arkadaslar = () => (ayar ? <Kilit metin="Arkadaşlarını görmek için giriş yap."><ArkadasIc /></Kilit> : <Bos baslik="Hesap servisine ulaşılamadı. İnternetini kontrol et." />);
 export const KullaniciSayfa = ({ ad }: { ad: string }) => (AD.test(ad) && ayar ? <Kilit metin="Profilleri görmek için giriş yap."><Baskasi ad={ad} /></Kilit> : <Bos baslik="Kullanıcı bulunamadı." />);
