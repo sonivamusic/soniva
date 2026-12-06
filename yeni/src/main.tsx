@@ -13,6 +13,7 @@ import { MuzikProfili, SanaOzel, say } from "./kisisel";
 import { Cevrimdisi, PaylasilanListe } from "./ek";
 import { Oyunlar } from "./oyun";
 import { AktarPenceresi, spotifyDonus } from "./aktarim";
+import { spBaslat, spDonus } from "./spcanli";
 import { BenzerSayfa, Orta } from "./benzer";
 import { Arkadaslar, Avatar, GelenRozet, GonderPenceresi, HesapPenceresi, Kilit, KullaniciSayfa, Profil, hesapBaslat, hesapPenceresi, useHesap } from "./hesap";
 const MENU = [["", "ev", "Ana Sayfa"], ["ara", "ara", "Ara"], ["kesfet", "kesif", "Keşfet"], ["listelerim", "liste", "Playlist"], ["favoriler", "kalp", "Favoriler"], ["gecmis", "saat", "Geçmiş"], ["oyunlar", "oyun", "Oyunlar"]];
@@ -52,7 +53,8 @@ function Uygulama() {
 }
 sayac.f = say;
 hesapBaslat();
-spotifyDonus();
+if (!spDonus()) spotifyDonus();
+spBaslat();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js").catch(() => {});
 dilBaslat();
 createRoot(document.getElementById("kok")!).render(<Uygulama />);

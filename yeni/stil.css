@@ -144,3 +144,4 @@ main{overflow-x:clip}
 .adduzen{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--cizgi,#3333)}
 .adduzen small{opacity:.75}
 .satirlar li.etiketli{flex-wrap:wrap}.etiketler{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 8px 62px}.etiketler span{background:var(--yuzey);color:var(--acik);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600}
+.spkart{max-width:640px;margin:0 auto 14px;display:flex;flex-direction:column;gap:8px}.spkart h2{margin:0;font-size:1.1rem}.spsimdi{margin:0}

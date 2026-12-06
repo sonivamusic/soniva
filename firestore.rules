@@ -166,5 +166,18 @@ service cloud.firestore {
         && resource.data.kimden == request.resource.data.kimden;
       allow delete: if giris() && (benimAdim(ad) || resource.data.uid == request.auth.uid);
     }
+
+    // Spotify'da şu an çalan şarkı: yalnızca sahibi yazar; yalnızca sahibi ve karşılıklı takipleştiği kişiler okur (tek belge, liste yok).
+    match /canli/{ad} {
+      allow get: if giris() && (benimAdim(ad)
+        || karsilikli(ad, get(/databases/$(database)/documents/users/$(request.auth.uid)).data.kullanici));
+      allow create, update: if giris() && benimAdim(ad)
+        && request.resource.data.keys().hasOnly(['uid', 't', 'b', 'a', 'u'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.t is int
+        && metin(request.resource.data, 'b', 120) && metin(request.resource.data, 'a', 120) && metin(request.resource.data, 'u', 120)
+        && (request.resource.data.u == '' || request.resource.data.u.matches('^https://open[.]spotify[.]com/.*'));
+      allow delete: if giris() && resource.data.uid == request.auth.uid;
+    }
   }
 }
