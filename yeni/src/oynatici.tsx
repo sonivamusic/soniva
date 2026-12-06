@@ -17,7 +17,7 @@ function Dugmeler({ tam }: { tam?: boolean }) {
   </div>;
 }
 function Ilerleme() { const c = useCalar(); return <div className="ilerleme"><small>{sure(c.t)}</small><input type="range" min={0} max={1000} aria-label="İlerleme" value={c.sure ? Math.round((c.t / c.sure) * 1000) : 0} onChange={e => { if (ses.duration) ses.currentTime = (+e.target.value / 1000) * ses.duration; }} style={{ ["--dolu" as any]: (c.sure ? (c.t / c.sure) * 100 : 0) + "%" }} /><small>{sure(c.sure)}</small></div>; }
-function Ses() { const d = useDurum(); return <label className="sesayar"><Ikon a="ses" /><input type="range" min={0} max={100} aria-label="Ses düzeyi" value={Math.round(d.ses * 100)} onChange={e => sesAyar(+e.target.value / 100)} style={{ ["--dolu" as any]: d.ses * 100 + "%" }} /></label>; }
+export function Ses() { const d = useDurum(); return <label className="sesayar"><Ikon a="ses" /><input type="range" min={0} max={100} aria-label="Ses düzeyi" value={Math.round(d.ses * 100)} onChange={e => sesAyar(+e.target.value / 100)} style={{ ["--dolu" as any]: d.ses * 100 + "%" }} /></label>; }
 function Kalp({ p }: { p: Sarki }) { const d = useDurum(), v = d.fav.sarki.some(x => x.id === p.id); return <button className={"yuvar" + (v ? " secili" : "")} aria-label="Favori" aria-pressed={v} onClick={() => favDegistir("sarki", sade(p))}><Ikon a="kalp" dolu={v} /></button>; }
 export function AltCalar() {
   const c = useCalar(), p = c.kuyruk[c.i]; if (!p) return null;
