@@ -37,7 +37,7 @@ const kodla = (v: unknown) => btoa(JSON.stringify(v)).replace(/\+/g, "-").replac
 // Joker: günde 3 hak (cihazda), her oyunda en çok 1 joker
 const JOKER_GUNLUK = 3;
 const jokerKalan = () => { const e = oku("y_joker"); return Math.max(0, JOKER_GUNLUK - (e && e.g === gunAdi() && Number.isFinite(e.n) ? Number(e.n) : 0)); };
-const jokerYaz = () => { const e = oku("y_joker"), g = gunAdi(); yazK("y_joker", { g, n: (e && e.g === g && Number.isFinite(e.n) ? Number(e.n) : 0) + 1 }); };
+const jokerYaz = () => { const e = oku("y_joker"), g = gunAdi(); yazK("y_joker", { g, n: (e && e.g === g && Number.isFinite(e.n) ? Number(e.n) : 0) + 1 }); yerelDegisti.f(); };
 const gunAdi = (d = new Date()) => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
 export async function paylas(metin: string, url?: string) { try { if (navigator.share) await navigator.share({ title: "SONİVA", text: metin, url }); else { await navigator.clipboard.writeText(url || metin); bildir("Kopyalandı"); } } catch (e: any) { if (e?.name !== "AbortError") window.prompt("SONİVA", url || metin); } }
 function useSes() {

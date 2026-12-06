@@ -76,4 +76,23 @@ with app(viewport=(1280, 800), account="in") as (p, err, calls):
     p.evaluate("db['users/u1'].adT={toMillis:()=>0}"); p.evaluate("location.hash='#/'"); p.evaluate("location.reload()")
     p.wait_for_selector("body"); p.evaluate("location.hash='#/profil'")
     R.check("sayfa hatası yok (eski ad)", not err, err)
+# oyun jokerleri hesaba bağlı
+from datetime import date
+bugun = f"{date.today().year}-{date.today().month}-{date.today().day}"
+with app(viewport=(1280, 800), account="in") as (p, err, calls):
+    db = temel(); db["users/u1"]["tercih"]["joker"] = {"g": bugun, "n": 2}
+    p.context.route(SITE + "firebase-config.js*", lambda r: r.fulfill(content_type="application/javascript", body=sahte(db)))
+    p.goto(SITE + "yeni/index.html#/oyunlar"); p.wait_for_selector(".oyunmenu")
+    p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    R.check("hesaptaki joker kullanımı başka cihazdan gelir (1/3 kaldı)", "1/3" in p.inner_text(".jokerhak"), p.inner_text(".jokerhak"))
+    p.click("button.joker:has-text('İpucu')"); p.wait_for_function("window.db['users/u1'].tercih.joker && window.db['users/u1'].tercih.joker.n===3", timeout=8000)
+    R.check("joker kullanımı hesaba yazıldı (3/3 kullanıldı)", True)
+    p.click("text=Oyun menüsü"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    R.check("hak bitince joker yok", p.locator("button.joker").count() == 0 and "0/3" in p.inner_text(".jokerhak"))
+    R.check("sayfa hatası yok (joker hesap)", not err, err)
+with app(viewport=(1280, 800), account="in") as (p, err, calls):
+    db = temel(); db["users/u1"]["tercih"]["joker"] = {"g": "1999-1-1", "n": 3}
+    p.context.route(SITE + "firebase-config.js*", lambda r: r.fulfill(content_type="application/javascript", body=sahte(db)))
+    p.goto(SITE + "yeni/index.html#/oyunlar"); p.wait_for_selector(".oyunmenu"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    R.check("eski günün kullanımı bugünü etkilemiyor (3/3)", "3/3" in p.inner_text(".jokerhak"))
 R.done()

@@ -37,7 +37,7 @@ const profil = (v: V, t: any) => temiz({ uid: kim.uid, fav: t.favAcik ? v.fav : 
 let adTHam: any = null; // kullanıcı adı son değişim zamanı (Firestore zaman damgası); her kayıtta aynen geri yazılır
 async function gonder() {
   clearTimeout(bekleyen); if (!kim || !h.ad) return; const v = yerel(), isaret = bayrak("kirli"), b = db.batch();
-  const tercih = { ...h.tercih, ben: oku("ben") || {}, yeni: yeniFav() }; h.tercih = tercih;
+  const tercih = { ...h.tercih, ben: oku("ben") || {}, yeni: yeniFav(), joker: oku("y_joker") || undefined }; h.tercih = tercih;
   b.set(db.doc("users/" + kim.uid), { ...temiz({ kullanici: h.ad, ...v, tercih }), ...(adTHam ? { adT: adTHam } : {}) }); b.set(db.doc("profiles/" + h.ad), profil(v, tercih)); await b.commit();
   if (bayrak("kirli") === isaret) bayrak("kirli", null);
   if (tercih.kartAcik) await kartYaz().catch(() => {});
@@ -128,7 +128,7 @@ yerelDegisti.f = () => { if (!ayar) return; bayrak("kirli", String(Date.now() + 
 async function yukle(u: any) {
   kim = u; adTHam = null; izleKapat?.(); izleKapat = null; koy({ ad: null, adT: 0 }); if (!u) return;
   const d = await db.doc("users/" + u.uid).get(); if (!d.exists) return;
-  const v = d.data(); adTHam = v.adT || null; koy({ adT: ms(v.adT), ad: v.kullanici, tercih: { ...bosTercih(), ...v.tercih } }); setTimeout(() => izle(u.uid), 0);
+  const v = d.data(); adTHam = v.adT || null; jokerBirlestir(v.tercih?.joker); koy({ adT: ms(v.adT), ad: v.kullanici, tercih: { ...bosTercih(), ...v.tercih } }); setTimeout(() => izle(u.uid), 0);
   const sahip = bayrak("sahip"), bt = v.tercih?.ben, dolu = bt && Object.keys(bt).length;
   if (sahip === u.uid) {
     if (!bayrak("kirli")) uygula(v, dolu ? bt : undefined, v.tercih?.yeni); else await gonder();
@@ -139,7 +139,13 @@ async function yukle(u: any) {
     bayrak("sahip", u.uid); await gonder();
   }
 }
-const bosalt = () => { try { localStorage.removeItem("y_olay"); localStorage.removeItem("y_hafta"); } catch {} uygula({}, null, null); };
+// Oyun jokerleri hesaba bağlı (tercih.joker = { g: gün, n: kullanılan }); aynı günde cihazlar arasında büyük olan geçerli
+function jokerBirlestir(c: any) {
+  const d = new Date(), bugun = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(), gec = (x: any) => (x && typeof x.g == "string" && Number.isSafeInteger(x.n) && x.n >= 0 ? { g: x.g, n: x.n } : null), a = gec(c), b = gec(oku("y_joker"));
+  const s = a && b && a.g === bugun && b.g === bugun ? { g: bugun, n: Math.max(a.n, b.n) } : a && a.g === bugun ? a : b && b.g === bugun ? b : null;
+  try { if (s) localStorage.setItem("y_joker", JSON.stringify(s)); else localStorage.removeItem("y_joker"); } catch {}
+}
+const bosalt = () => { try { localStorage.removeItem("y_olay"); localStorage.removeItem("y_hafta"); localStorage.removeItem("y_joker"); } catch {} uygula({}, null, null); };
 const ms = (t: any) => (typeof t?.toMillis == "function" ? Number(t.toMillis()) || 0 : 0);
 const SURE_AD = 7 * 864e5;
 const eskiAdlar = (t: any): string[] => dizi<any>(t?.eskiAdlar).filter(x => typeof x == "string" && AD.test(x)).slice(0, 5);
