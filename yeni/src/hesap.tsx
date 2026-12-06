@@ -10,9 +10,9 @@ import { Logo } from "./ikon";
 import { Ben, Sarki, al, bildir, degistir, dizi, favDegistir, gonderAc, haftaAdi, oku, olayEkle, resimUygun, sade, sarkilar, useDurum, yerelDegisti } from "./veri";
 import { Bolum, Bos, Kart, Pencere, Satirlar, Sor, Yukle, git } from "./bilesen";
 
-type H = { durum: "yok" | "bekliyor" | "acik" | "kapali" | "hata"; ad: string | null; tercih: any; pencere: boolean; mesaj: string };
+type H = { adT: number; durum: "yok" | "bekliyor" | "acik" | "kapali" | "hata"; ad: string | null; tercih: any; pencere: boolean; mesaj: string };
 const ayar = (window as any).SONIVA_FIREBASE;
-let h: H = { durum: ayar ? "bekliyor" : "yok", ad: null, tercih: {}, pencere: false, mesaj: "" };
+let h: H = { adT: 0, durum: ayar ? "bekliyor" : "yok", ad: null, tercih: {}, pencere: false, mesaj: "" };
 const dinleyen = new Set<() => void>(); const koy = (y: Partial<H>) => { h = { ...h, ...y }; dinleyen.forEach(f => f()); };
 export const useHesap = () => useSyncExternalStore(f => { dinleyen.add(f); return () => { dinleyen.delete(f); }; }, () => h);
 export const hesapPenceresi = (pencere = true) => koy({ pencere, mesaj: "" });
@@ -34,10 +34,11 @@ const olaylar = (l: any): { t: number; tip: string; ad: string; p?: number }[] =
 const olaylarim = () => { try { return olaylar(JSON.parse(localStorage.getItem("y_olay") || "[]")); } catch { return []; } };
 const hafta = () => { const e = oku("y_hafta"); return e && e.w === haftaAdi() && Number.isSafeInteger(e.p) && e.p > 0 ? { w: e.w, p: Math.min(e.p, 1e7) } : null; };
 const profil = (v: V, t: any) => temiz({ uid: kim.uid, fav: t.favAcik ? v.fav : [], son: t.sonAcik ? v.son : [], ...(t.sonAcik ? { aktif: Date.now() } : {}), ...(hafta() ? { hafta: hafta() } : {}), ...(olaylarim().length ? { olaylar: olaylarim() } : {}), listeler: v.listeler.filter(x => t.acikListeler.includes(x.id)) });
+let adTHam: any = null; // kullanıcı adı son değişim zamanı (Firestore zaman damgası); her kayıtta aynen geri yazılır
 async function gonder() {
   clearTimeout(bekleyen); if (!kim || !h.ad) return; const v = yerel(), isaret = bayrak("kirli"), b = db.batch();
   const tercih = { ...h.tercih, ben: oku("ben") || {}, yeni: yeniFav() }; h.tercih = tercih;
-  b.set(db.doc("users/" + kim.uid), temiz({ kullanici: h.ad, ...v, tercih })); b.set(db.doc("profiles/" + h.ad), profil(v, tercih)); await b.commit();
+  b.set(db.doc("users/" + kim.uid), { ...temiz({ kullanici: h.ad, ...v, tercih }), ...(adTHam ? { adT: adTHam } : {}) }); b.set(db.doc("profiles/" + h.ad), profil(v, tercih)); await b.commit();
   if (bayrak("kirli") === isaret) bayrak("kirli", null);
   if (tercih.kartAcik) await kartYaz().catch(() => {});
 }
@@ -125,9 +126,9 @@ function Takipciler() {
 const esitlenemedi = () => bildir("Eşitlenemedi. İnternetini kontrol et.");
 yerelDegisti.f = () => { if (!ayar) return; bayrak("kirli", String(Date.now() + Math.random())); clearTimeout(bekleyen); bekleyen = setTimeout(() => gonder().catch(esitlenemedi), 2000); };
 async function yukle(u: any) {
-  kim = u; izleKapat?.(); izleKapat = null; koy({ ad: null }); if (!u) return;
+  kim = u; adTHam = null; izleKapat?.(); izleKapat = null; koy({ ad: null, adT: 0 }); if (!u) return;
   const d = await db.doc("users/" + u.uid).get(); if (!d.exists) return;
-  const v = d.data(); koy({ ad: v.kullanici, tercih: { ...bosTercih(), ...v.tercih } }); setTimeout(() => izle(u.uid), 0);
+  const v = d.data(); adTHam = v.adT || null; koy({ adT: ms(v.adT), ad: v.kullanici, tercih: { ...bosTercih(), ...v.tercih } }); setTimeout(() => izle(u.uid), 0);
   const sahip = bayrak("sahip"), bt = v.tercih?.ben, dolu = bt && Object.keys(bt).length;
   if (sahip === u.uid) {
     if (!bayrak("kirli")) uygula(v, dolu ? bt : undefined, v.tercih?.yeni); else await gonder();
@@ -139,6 +140,53 @@ async function yukle(u: any) {
   }
 }
 const bosalt = () => { try { localStorage.removeItem("y_olay"); localStorage.removeItem("y_hafta"); } catch {} uygula({}, null, null); };
+const ms = (t: any) => (typeof t?.toMillis == "function" ? Number(t.toMillis()) || 0 : 0);
+const SURE_AD = 7 * 864e5;
+const eskiAdlar = (t: any): string[] => dizi<any>(t?.eskiAdlar).filter(x => typeof x == "string" && AD.test(x)).slice(0, 5);
+export const adHakki = () => (h.adT ? h.adT + SURE_AD : 0);
+// Kullanıcı adını değiştirir; eski ad yeni adı gösteren bir yönlendirme olarak kalır. Boş dönerse tamam, doluysa hata metni.
+async function adDegistir(yeni: string): Promise<string> {
+  const eski = h.ad; if (!kim || !eski) return "İşlem tamamlanamadı.";
+  if (!AD.test(yeni)) return "3-20 karakter: a-z, 0-9, _";
+  if (yeni === eski) return "Bu zaten kullanıcı adın.";
+  if (adHakki() > Date.now()) return "Kullanıcı adını haftada bir kez değiştirebilirsin.";
+  if ((await db.doc("usernames/" + yeni).get()).exists) return "Bu kullanıcı adı alınmış.";
+  await gonder();
+  const v = yerel(), tercih = { ...h.tercih, ben: oku("ben") || {}, yeni: yeniFav(), eskiAdlar: [eski, ...eskiAdlar(h.tercih).filter(x => x !== eski)].slice(0, 5) };
+  const [ayar, kartVar, ...hedefler] = await Promise.all([db.doc("takipciler/" + eski).get(), db.doc("kartlar/" + eski).get().catch(() => null),
+    ...arkadaslar(tercih).map(x => db.doc("takipciler/" + x + "/kisiler/" + eski).get().then((d: any) => (d.exists ? [x, d.data().hedef] : null)).catch(() => null))]);
+  const b = db.batch(), pr = (a: string) => db.doc("profiles/" + a);
+  b.set(db.doc("usernames/" + yeni), { uid: kim.uid }); b.update(db.doc("usernames/" + eski), { yeni });
+  b.set(db.doc("users/" + kim.uid), { ...temiz({ kullanici: yeni, ...v, tercih }), adT: fb().firestore.FieldValue.serverTimestamp() });
+  b.set(pr(yeni), profil(v, tercih)); b.delete(pr(eski));
+  if (kartVar?.exists) { if (tercih.kartAcik) b.set(db.doc("kartlar/" + yeni), kart(oku("ben") || {})); b.delete(db.doc("kartlar/" + eski)); }
+  await b.commit();
+  const g = await db.doc("users/" + kim.uid).get().catch(() => null); adTHam = g?.data?.()?.adT || null;
+  h.tercih = tercih; koy({ ad: yeni, adT: ms(adTHam) || Date.now(), tercih });
+  // yeni ad kayıtlıyken: takipçi ayarı ve benim takip kayıtlarım yeni ada taşınır (başarısız olursa bir sonraki açılışta yeniden denenir)
+  bayrak("y_tasima", JSON.stringify({ eski, yeni, ayar: ayar.exists ? !!ayar.data().acik : null, hedefler: hedefler.filter(Boolean) }));
+  await tasimaBitir().catch(() => {});
+  return "";
+}
+async function tasimaBitir() {
+  const r = bayrak("y_tasima"); if (!r || !kim) return; let t: any; try { t = JSON.parse(r); } catch { bayrak("y_tasima", null); return; }
+  if (t.yeni !== h.ad || !AD.test(t.eski) || !AD.test(t.yeni)) { bayrak("y_tasima", null); return; }
+  const b = db.batch();
+  if (t.ayar !== null) { b.set(db.doc("takipciler/" + t.yeni), { uid: kim.uid, acik: !!t.ayar }); }
+  for (const [x, hedef] of t.hedefler as [string, string][]) if (AD.test(x) && typeof hedef == "string") { b.set(db.doc("takipciler/" + x + "/kisiler/" + t.yeni), { uid: kim.uid, hedef }); b.delete(db.doc("takipciler/" + x + "/kisiler/" + t.eski)); }
+  await b.commit(); if (t.ayar !== null) await db.doc("takipciler/" + t.eski).delete().catch(() => {}); bayrak("y_tasima", null);
+}
+// Takip ettiğim biri adını değiştirdiyse listemdeki adı güncellerim (en çok 12 saatte bir bakılır)
+async function adlariDuzelt() {
+  if (!kim || !h.ad) return; const t = h.tercih, adlar = [...new Set([...arkadaslar(t), ...takipListe(t).map(x => x.u)])]; if (!adlar.length) return;
+  if (Date.now() - (Number(bayrak("y_adkontrol")) || 0) < 12 * 36e5) return; bayrak("y_adkontrol", String(Date.now()));
+  const harita = new Map<string, string>();
+  await Promise.all(adlar.map(async a => { try { let x = a; for (let i = 0; i < 5; i++) { const d = await db.doc("usernames/" + x).get(), y = d.exists && d.data().yeni; if (typeof y != "string" || !AD.test(y)) break; x = y; } if (x !== a) harita.set(a, x); } catch {} }));
+  if (!harita.size) return;
+  const f = (a: string) => harita.get(a) || a, once = arkadaslar(t);
+  koy({ tercih: { ...t, arkadaslar: [...new Set(once.map(f))].filter(x => x !== h.ad), takipListe: takipListe(t).map(x => ({ ...x, u: f(x.u) })) } }); await gonder();
+  for (const [a, y] of harita) if (once.includes(a)) { await takipciYaz(y, true).catch(() => {}); db.doc("takipciler/" + a + "/kisiler/" + h.ad).delete().catch(() => {}); }
+}
 async function hesapOlustur(ad: string) {
   const ref = db.doc("usernames/" + ad); if ((await ref.get()).exists) return false;
   const sahip = bayrak("sahip"); if (sahip && sahip !== kim.uid) bosalt();
@@ -152,7 +200,7 @@ export async function hesapBaslat() {
   try {
     if (!fb()) { await betik("app"); await Promise.all([betik("auth"), betik("firestore")]); }
     fb().initializeApp(ayar); auth = fb().auth(); db = fb().firestore();
-    auth.onAuthStateChanged((u: any) => { kim = u; koy({ durum: u ? "acik" : "kapali" }); yukle(u).then(() => { if (u && !h.ad) hesapPenceresi(); }).catch(esitlenemedi); });
+    auth.onAuthStateChanged((u: any) => { kim = u; koy({ durum: u ? "acik" : "kapali" }); yukle(u).then(() => { if (u && !h.ad) hesapPenceresi(); else if (u) tasimaBitir().then(adlariDuzelt).catch(() => {}); }).catch(esitlenemedi); });
   } catch { koy({ durum: "hata" }); }
 }
 const AD = /^[a-z0-9_]{3,20}$/;
@@ -172,7 +220,7 @@ export function HesapPenceresi({ kapi }: { kapi?: boolean }) {
   });
   const linkKopyala = async () => { try { await navigator.clipboard.writeText(location.href); bildir("Adres kopyalandı, tarayıcına yapıştır."); } catch { window.prompt("SONİVA", location.href); } };
   const cikis = dene(async () => { await gonder(); await auth.signOut(); bosalt(); bayrak("sahip", null); bayrak("kirli", null); koy({ pencere: false }); });
-  const sil = dene(async () => { await kim.reauthenticateWithPopup(new (fb().auth.GoogleAuthProvider)()); clearTimeout(bekleyen); await takipcileriTemizle(); try { await db.doc("kartlar/" + h.ad).delete(); } catch (e) { if (h.tercih.kartAcik) throw e; } const b = db.batch(); for (const y of ["profiles/" + h.ad, "usernames/" + h.ad, "users/" + kim.uid]) b.delete(db.doc(y)); await b.commit(); koy({ ad: null }); bayrak("sahip", null); bayrak("kirli", null); await kim.delete(); koy({ pencere: false }); });
+  const sil = dene(async () => { await kim.reauthenticateWithPopup(new (fb().auth.GoogleAuthProvider)()); clearTimeout(bekleyen); await takipcileriTemizle(); try { await db.doc("kartlar/" + h.ad).delete(); } catch (e) { if (h.tercih.kartAcik) throw e; } const b = db.batch(); await Promise.all(eskiAdlar(h.tercih).map(x => db.doc("usernames/" + x).delete().catch(() => {}))); for (const y of ["profiles/" + h.ad, "usernames/" + h.ad, "users/" + kim.uid]) b.delete(db.doc(y)); await b.commit(); koy({ ad: null }); bayrak("sahip", null); bayrak("kirli", null); await kim.delete(); koy({ pencere: false }); });
   const Kutu = ({ v, f, c, ozel }: { v: boolean; f: (x: boolean) => void; c: string; ozel?: boolean }) => <label className="ayar"><span translate={ozel ? "no" : undefined}>{c}</span><input type="checkbox" checked={v} onChange={e => f(e.target.checked)} /></label>;
   // kapi: giriş yapılmadan uygulama kullanılamaz; pencere yerine tam sayfa giriş ekranı
   const kap = (c: React.ReactNode) => kapi ? <main className="girisekrani"><Logo boy={64} /><h1>SONİVA</h1><p className="soluk">Devam etmek için giriş yap.</p>{c}</main> : <Pencere baslik="Hesap" kapat={() => koy({ pencere: false })}>{c}</Pencere>;
@@ -202,6 +250,18 @@ export const SIMGELER = ["🎧", "🎤", "🎸", "🎹", "🥁", "🌙", "🔥",
 const fotoUygun = (f: unknown): f is string => typeof f == "string" && f.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f);
 export function Avatar({ boy }: { boy: number }) { return <Yuz boy={boy} b={useDurum().ben} />; }
 function Yuz({ boy, b }: { boy: number; b: Ben }) { return <span className="avatar" translate="no" style={{ width: boy, height: boy, fontSize: boy * 0.48, background: RENKLER.includes(b.renk!) ? b.renk : RENKLER[0] }}>{fotoUygun(b.foto) ? <img src={b.foto} alt="" /> : SIMGELER.includes(b.simge!) ? b.simge : SIMGELER[0]}</span>; }
+function AdDegistir() {
+  const s = useHesap(); const [a, setA] = useState(""), [sor, setSor] = useState(false), [m, setM] = useState(""), [mesgul, setMesgul] = useState(false);
+  if (s.durum !== "acik" || !s.ad) return null;
+  const hak = adHakki(), bekle = hak > Date.now(), yeni = a.trim().toLowerCase();
+  const yap = async () => { setSor(false); setMesgul(true); setM(""); try { const r = await adDegistir(yeni); if (r) setM(r); else { setA(""); bildir("Kullanıcı adın değişti"); } } catch { setM("İşlem tamamlanamadı."); } setMesgul(false); };
+  return <div className="adduzen"><b>Kullanıcı adı</b><small translate="no">@{s.ad}</small>
+    <input type="text" value={a} onChange={e => setA(e.target.value)} placeholder="Yeni kullanıcı adı" aria-label="Yeni kullanıcı adı" maxLength={20} autoCapitalize="none" translate="no" disabled={bekle || mesgul} />
+    <button className="dugme ikincil" disabled={bekle || mesgul || !AD.test(yeni) || yeni === s.ad} onClick={() => setSor(true)}>Kullanıcı adını değiştir</button>
+    <small>{bekle ? "Bir sonraki değiştirme hakkın: " + new Date(hak).toLocaleDateString(document.documentElement.lang || "tr", { day: "numeric", month: "long" }) : "Haftada bir kez değiştirebilirsin. 3-20 karakter: a-z, 0-9, _"}</small>
+    {m && <small role="alert">{m}</small>}
+    {sor && <Sor baslik={`Kullanıcı adın @${s.ad} yerine @${yeni} olsun mu? Bir hafta boyunca tekrar değiştiremezsin.`} evet="Değiştir" tamam={yap} kapat={() => setSor(false)} />}</div>;
+}
 function ProfilIc() {
   const d = useDurum(), s = useHesap(), b = d.ben, dosya = useRef<HTMLInputElement>(null);
   const k = (y: Ben) => degistir(x => ({ ben: { ...x.ben, ...y } }));
@@ -213,6 +273,7 @@ function ProfilIc() {
     <div className="dugmeler">
 {s.durum === "acik" && <>{s.ad && <a className="dugme" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a>}<button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button></>}</div></section>
     <div className="sayilar">{sayi.map(x => <a key={x[1]} className="panel" href={x[0]}><b>{x[2]}</b><small>{x[1]}</small></a>)}</div>    <details className="panel pduzenle" open><summary>Profili düzenle</summary>
+    <AdDegistir />
     <input type="text" value={typeof b.ad == "string" ? b.ad : ""} onChange={e => k({ ad: e.target.value })} maxLength={30} placeholder="Adını yaz" aria-label="Adını yaz" translate="no" />
     <textarea value={typeof b.hakkinda == "string" ? b.hakkinda : ""} onChange={e => k({ hakkinda: e.target.value })} maxLength={120} rows={2} placeholder="Hakkında bir şeyler yaz" aria-label="Hakkında" translate="no" />
     <div className="dugmeler"><button className="dugme ikincil" onClick={() => dosya.current!.click()}>Fotoğraf seç</button>{b.foto ? <button className="dugme ikincil" onClick={() => k({ foto: "" })}>Fotoğrafı kaldır</button> : <button className="dugme ikincil" onClick={() => k({ simge: SIMGELER[(SIMGELER.indexOf(b.simge || SIMGELER[0]) + 1) % SIMGELER.length] })}>Simgeyi değiştir</button>}<input ref={dosya} id="bendosya" type="file" accept="image/*" hidden onChange={e => { foto(e.target.files?.[0]); e.target.value = ""; }} /></div>
@@ -232,6 +293,7 @@ function Baskasi({ ad }: { ad: string }) {
   const benim = ben.ad === ad, listeler = v ? v.l.filter(x => x[2]) : [], digerleri = v ? v.l.filter(x => !x[2]) : [];
   const [acik, setAcik] = useState(-1), [tumu, setTumu] = useState<string[]>([]), [kimler, setKimler] = useState(false);
   const t = useTakipciler(ad, typeof p.v?.uid == "string" ? p.v.uid : undefined);
+  useEffect(() => { if (p.bitti && !p.v && !p.hata) db.doc("usernames/" + ad).get().then((d: any) => { const y = d.exists && d.data().yeni; if (typeof y == "string" && AD.test(y)) git("#/u/" + y); }).catch(() => {}); }, [p.bitti, p.v, p.hata, ad]);
   if (!p.bitti) return <p className="soluk">Yükleniyor…</p>;
   if (!v) return <Bos baslik={p.hata ? "İşlem tamamlanamadı." : "Kullanıcı bulunamadı."} />;
   const renk = RENKLER.includes(k?.renk!) ? k!.renk : RENKLER[0], ortak = zevk(guvenli(p.v?.fav).concat(guvenli(p.v?.son)));
@@ -361,6 +423,12 @@ export function TakipListeleri() {
   const s = useHesap(), l = takipListe(s.tercih); if (!s.ad || !l.length) return null;
   return <Bolum baslik="Takip ettiğin playlist'ler"><ul className="arkadaslar">{l.map(x => <TakipListeKart key={x.u + "/" + x.id} x={x} />)}</ul></Bolum>;
 }
+// Gelen kutusu: güncel ad ve (varsa) eski adlar birlikte izlenir; belgelere hangi kutudan geldiği (_k) eklenir
+function gelenIzle(adlar: string[], geldi: (q: any) => void, olmadi: () => void) {
+  const parca: Record<string, any[]> = {}, kapatlar: any[] = [];
+  for (const a of adlar) { const c = db.collection("gelen/" + a + "/ogeler").limit(50), ok = (q: any) => { parca[a] = q.docs.map((d: any) => ({ id: d.id, data: () => ({ ...d.data(), _k: a }) })); geldi({ docs: Object.values(parca).flat() }); }; if (c.onSnapshot) kapatlar.push(c.onSnapshot(ok, a === adlar[0] ? olmadi : () => {})); else c.get().then(ok, a === adlar[0] ? olmadi : () => {}); }
+  return () => kapatlar.forEach(k => k?.());
+}
 // gelen kutusundaki öğe sayısı (canlı); menüde ve sekmede küçük rozet olarak görünür
 export function GelenRozet() {
   const s = useHesap(); const [n, setN] = useState(0);
@@ -368,7 +436,7 @@ export function GelenRozet() {
     if (!s.ad) { setN(0); return; } let canli = true, kapat: any, t: any;
     const geldi = (q: any) => canli && setN(q.docs.filter((d: any) => { const x = d.data(); return AD.test(String(x.kimden)) && ["sarki", "liste", "takip", "tepki"].includes(x.tip); }).length);
     const olmadi = () => { if (!canli) return; clearTimeout(t); t = setTimeout(bagla, 30000); };
-    function bagla() { try { kapat?.(); const c = db.collection("gelen/" + s.ad + "/ogeler").limit(50); if (c.onSnapshot) kapat = c.onSnapshot(geldi, olmadi); else c.get().then(geldi, olmadi); } catch { olmadi(); } }
+    function bagla() { try { kapat?.(); kapat = gelenIzle([s.ad!, ...eskiAdlar(s.tercih)], geldi, olmadi); } catch { olmadi(); } }
     bagla(); return () => { canli = false; clearTimeout(t); kapat?.(); };
   }, [s.ad]);
   return n ? <span className="rozet" aria-label={`${n} yeni`} translate="no">{n}</span> : null;
@@ -427,11 +495,11 @@ function GelenKutusu() {
     if (!s.ad) return; let canli = true, kapat: any, t: any;
     const geldi = (q: any) => canli && (setHata(false), setL(q.docs.map((d: any) => ({ ...d.data(), id: d.id })).filter((x: any) => typeof x.id == "string" && x.id.length < 100 && AD.test(String(x.kimden)) && (x.tip == "sarki" || x.tip == "liste" || x.tip == "takip" || x.tip == "tepki") && typeof x.t == "number").sort((a: any, b: any) => b.t - a.t).slice(0, 50)));
     const olmadi = () => { if (!canli) return; setHata(true); setL(x => x || []); clearTimeout(t); t = setTimeout(bagla, 30000); };
-    function bagla() { try { kapat?.(); const c = db.collection("gelen/" + s.ad + "/ogeler").limit(50); if (c.onSnapshot) kapat = c.onSnapshot(geldi, olmadi); else c.get().then(geldi, olmadi); } catch { olmadi(); } }
+    function bagla() { try { kapat?.(); kapat = gelenIzle([s.ad!, ...eskiAdlar(s.tercih)], geldi, olmadi); } catch { olmadi(); } }
     bagla(); const i = setInterval(() => tik(x => x + 1), 6e4); return () => { canli = false; clearTimeout(t); clearInterval(i); kapat?.(); };
   }, [s.ad]);
   if (!l) return <p className="soluk">Yükleniyor…</p>;
-  const sil = async (id: string) => { try { await db.doc("gelen/" + s.ad + "/ogeler/" + id).delete(); setL(l.filter(x => x.id !== id)); } catch { bildir("İşlem tamamlanamadı."); } };
+  const sil = async (id: string) => { try { await db.doc("gelen/" + (l.find(x => x.id === id)?._k || s.ad) + "/ogeler/" + id).delete(); setL(l.filter(x => x.id !== id)); } catch { bildir("İşlem tamamlanamadı."); } };
   return <>{hata && <p className="soluk" role="status">Gelen kutusu şu an alınamadı.</p>}{l.length ? <ul>{l.map(x => { const sk = guvenli(x.sarkilar), baslik = String(x.ad || "").slice(0, 60);
     if (x.tip == "tepki") return <li key={x.id} className="panel gelen"><span><small translate="yes">{"Tepki · " + gecen(x.t)}</small><b translate="no">@{x.kimden} {TEPKILER.includes(x.ad) ? x.ad : ""}</b><small translate="no">{sk[0] ? sk[0].title + " · " + sk[0].artist.name : ""}</small></span>
       <div className="dugmeler"><button className="dugme" disabled={!sk.length} onClick={() => cal(sk)}>Çal</button><button className="dugme ikincil" onClick={() => sil(x.id)}>Sil</button></div></li>;

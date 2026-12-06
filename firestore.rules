@@ -7,7 +7,7 @@ service cloud.firestore {
       return getAfter(/databases/$(database)/documents/usernames/$(ad)).data.uid == request.auth.uid;
     }
 
-    // Kullanıcı adı -> hesap. Değiştirilemez; yalnızca adlar sınırlı sayıda listelenir.
+    // Kullanıcı adı -> hesap. Haftada bir değiştirilebilir (eski ad 'yeni' alanıyla yönlendirme olarak kalır); yalnızca adlar sınırlı sayıda listelenir.
     match /usernames/{ad} {
       allow get: if giris();
       // "Arkadaş bul" listesi: yalnızca kullanıcı adları (içinde başka bilgi yok), en çok 50'şer
@@ -17,6 +17,14 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.kullanici == ad;
+      // eski ad: yalnızca bir kez, yeni adı gösteren yönlendirmeye çevrilir
+      allow update: if giris() && resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'yeni'])
+        && request.resource.data.uid == resource.data.uid
+        && !('yeni' in resource.data)
+        && request.resource.data.yeni is string && request.resource.data.yeni.matches('^[a-z0-9_]{3,20}$')
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.kullanici == request.resource.data.yeni
+        && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.yeni)).data.uid == request.auth.uid;
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }
 
@@ -24,15 +32,27 @@ service cloud.firestore {
     function dizi(d, alan, en) { return !(alan in d) || (d[alan] is list && d[alan].size() <= en); }
     function olculu(d) { return dizi(d, 'fav', 500) && dizi(d, 'listeler', 200) && dizi(d, 'son', 30); }
     function kullaniciVerisi() {
-      return request.resource.data.keys().hasOnly(['kullanici', 'fav', 'listeler', 'son', 'tercih'])
+      return request.resource.data.keys().hasOnly(['kullanici', 'adT', 'fav', 'listeler', 'son', 'tercih'])
         && olculu(request.resource.data);
+    }
+
+    function adDegisimi() {
+      return request.resource.data.kullanici != resource.data.kullanici
+        && adSahibi(request.resource.data.kullanici)
+        && getAfter(/databases/$(database)/documents/usernames/$(resource.data.kullanici)).data.yeni == request.resource.data.kullanici
+        && request.resource.data.get('adT', null) == request.time
+        && (!('adT' in resource.data) || resource.data.adT + duration.value(7, 'd') <= request.time);
     }
 
     // Özel veriler: yalnızca sahibi
     match /users/{uid} {
       allow get, delete: if ben(uid);
       allow create: if ben(uid) && kullaniciVerisi() && adSahibi(request.resource.data.kullanici);
-      allow update: if ben(uid) && kullaniciVerisi() && request.resource.data.kullanici == resource.data.kullanici;
+      // kullanıcı adı: haftada en çok bir kez (adT sunucu saatiyle yazılır), eski ad yönlendirmeye dönmeli
+      allow update: if ben(uid) && kullaniciVerisi() && (
+        (request.resource.data.kullanici == resource.data.kullanici
+          && request.resource.data.get('adT', null) == resource.data.get('adT', null))
+        || adDegisimi());
     }
 
     // Herkese açık profil: giriş yapanlar adını bilerek okuyabilir
