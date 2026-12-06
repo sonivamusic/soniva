@@ -1,7 +1,7 @@
 // Ortak parçalar: kartlar, şarkı satırı, pencereler, yükleme/boş/hata durumları.
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Album, Liste, Sanatci, Sarki, bildir, degistir, favDegistir, resimUygun, sade, useDurum } from "./veri";
-import { cal, simdiki, sirayaEkle, useCalar } from "./calar";
+import { cal, simdiki, sirayaEkle, useCalar, ses } from "./calar";
 import { Ikon, Logo } from "./ikon";
 export const git = (yol: string) => { location.hash = yol; };
 export const sure = (s: number) => (Number.isFinite(s) ? Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0") : "0:00");
@@ -39,11 +39,17 @@ export function YeniListe({ kapat, ekle }: { kapat: () => void; ekle?: Sarki[] }
   const [ad, setAd] = useState("");
   return <Pencere baslik="Yeni playlist" kapat={kapat}><form onSubmit={e => { e.preventDefault(); if (!ad.trim()) return; degistir(d => ({ listeler: [{ id: Date.now(), ad: ad.trim().slice(0, 60), l: (ekle || []).map(sade) }, ...d.listeler] })); bildir("Playlist oluşturuldu"); kapat(); }}><input autoFocus value={ad} onChange={e => setAd(e.target.value)} placeholder="Playlist adı" aria-label="Playlist adı" maxLength={60} /><button className="dugme" disabled={!ad.trim()}>Oluştur</button></form></Pencere>;
 }
+// Şarkıyı dış uygulamada açma: sanatçı ve şarkı adıyla arama sayfasına gider.
+export function DisaridaAc({ p, sinif }: { p: Sarki; sinif?: string }) {
+  const q = encodeURIComponent(p.artist.name + " " + p.title);
+  return <>{[["Spotify'da aç", "https://open.spotify.com/search/" + q], ["YouTube'da aç", "https://www.youtube.com/results?search_query=" + q]].map(x => <a key={x[0]} className={sinif} href={x[1]} target="_blank" rel="noopener noreferrer" onClick={() => ses.pause()}>{x[0]}</a>)}</>;
+}
 function SarkiMenu({ p, kapat, ek }: { p: Sarki; kapat: () => void; ek?: ReactNode }) {
   const d = useDurum(); const [yeni, setYeni] = useState(false);
   if (yeni) return <YeniListe ekle={[p]} kapat={kapat} />;
   return <Pencere baslik={p.title} kapat={kapat}><div className="menu">
     <a href={"#/benzer/" + p.id} onClick={kapat}>Benzer şarkıları bul</a>
+    <DisaridaAc p={p} />
     <button onClick={() => { sirayaEkle(p); kapat(); }}>Sıraya ekle</button>
     <a href={"#/sanatci/" + p.artist.id} onClick={kapat}>Sanatçıya git</a>
     {!!p.album?.id && <a href={"#/album/" + p.album.id} onClick={kapat}>Albüme git</a>}

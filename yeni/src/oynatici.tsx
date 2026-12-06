@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Sarki, favDegistir, sade, useDurum } from "./veri";
 import { atla, geri, ileri, koy, oynat, ses, sesAyar, siradanCikar, useCalar } from "./calar";
-import { Dalga, Resim, sure } from "./bilesen";
+import { Dalga, Resim, sure, DisaridaAc } from "./bilesen";
 import { Ikon } from "./ikon";
 import { TamSarki, tamKonum } from "./tamsarki";
 import { uykuKur } from "./calar";
@@ -55,7 +55,7 @@ export function TamEkran() {
   return <dialog ref={r} className="tam" onClose={kapat}><div className="aurora" aria-hidden="true" />
     <header><button className="yuvar" aria-label="Kapat" onClick={kapat}><Ikon a="asagi" /></button><small>30 saniyelik önizleme</small><span /></header>
     <div className="tamgovde"><div className="tamsol"><div className={"kapak" + (c.caliyor ? " canli" : "")}><Resim src={p.album.cover_xl || p.album.cover_medium} ad={p.title} /></div>
-      <div className="tambas"><div translate="no"><h2>{p.title}</h2><a href={"#/sanatci/" + p.artist.id} onClick={kapat}>{p.artist.name}</a></div><Kalp p={p} /></div><Ilerleme /><Dugmeler tam /><Ses /><TamSarki p={p} /><div className="dugmeler"><a className="dugme ikincil" href={"#/benzer/" + p.id}>Benzer şarkılar</a><select aria-label="Uyku zamanlayıcısı" value={c.uyku} onChange={e => uykuKur(+e.target.value)}><option value={0}>Uyku: kapalı</option>{[15, 30, 45, 60].map(n => <option key={n} value={n}>Uyku: {n} dk</option>)}</select></div></div>
+      <div className="tambas"><div translate="no"><h2>{p.title}</h2><a href={"#/sanatci/" + p.artist.id} onClick={kapat}>{p.artist.name}</a></div><Kalp p={p} /></div><Ilerleme /><Dugmeler tam /><Ses /><TamSarki p={p} /><div className="dugmeler"><DisaridaAc p={p} sinif="dugme ikincil" /><a className="dugme ikincil" href={"#/benzer/" + p.id}>Benzer şarkılar</a><select aria-label="Uyku zamanlayıcısı" value={c.uyku} onChange={e => uykuKur(+e.target.value)}><option value={0}>Uyku: kapalı</option>{[15, 30, 45, 60].map(n => <option key={n} value={n}>Uyku: {n} dk</option>)}</select></div></div>
       <div className="tamsag"><div className="cipler"><button aria-pressed={sekme === "soz"} onClick={() => setSekme("soz")}>Sözler</button><button aria-pressed={sekme === "sira"} onClick={() => setSekme("sira")}>Sıra</button></div>{sekme === "soz" ? <Sozler p={p} /> : <SiraListesi />}</div></div>
   </dialog>;
 }
