@@ -53,9 +53,9 @@ function useCanli(yol: string) {
 let izleKapat: any;
 function izle(uid: string) { izleKapat?.(); izleKapat = db.doc("users/" + uid).onSnapshot?.((d: any) => { if (!d.exists || d.metadata?.hasPendingWrites || kim?.uid !== uid || !h.ad) return; const yeni = arkadaslar(d.data().tercih); if (yeni.join() !== arkadaslar(h.tercih).join()) koy({ tercih: { ...h.tercih, arkadaslar: yeni } }); }, () => {}); }
 async function paylasimKaydet(t: any) {
-  const eski = !!h.tercih.kartAcik; let kartAcik = !!t.kartAcik, olmadi = false;
-  if (kartAcik !== eski || kartAcik) try { await (kartAcik ? kartYaz() : db.doc("kartlar/" + h.ad).delete()); } catch (e: any) { olmadi = true; kartAcik = eski; console.warn("kart", e?.code || e); }
-  h.tercih = { ...h.tercih, favAcik: t.favAcik, sonAcik: t.sonAcik, acikListeler: t.acikListeler, kartAcik }; await gonder(); koy({ tercih: h.tercih, mesaj: olmadi ? "Profil kartı kaydedilemedi." : "Eşitlendi." });
+  const eski = !!h.tercih.kartAcik; let kartAcik = !!t.kartAcik, olmadi = false, kod = "";
+  if (kartAcik !== eski || kartAcik) try { await (kartAcik ? kartYaz() : db.doc("kartlar/" + h.ad).delete()); } catch (e: any) { olmadi = true; kartAcik = eski; kod = String(e?.code || e?.message || "").slice(0, 60); }
+  h.tercih = { ...h.tercih, favAcik: t.favAcik, sonAcik: t.sonAcik, acikListeler: t.acikListeler, kartAcik }; await gonder(); koy({ tercih: h.tercih, mesaj: olmadi ? "Profil kartı kaydedilemedi. (" + kod + ")" : "Eşitlendi." });
 }
 // Arkadaş listesi kişiye özeldir (users belgesinde tercih.arkadaslar)
 const arkadaslar = (t: any): string[] => dizi<any>(t?.arkadaslar).filter(x => typeof x == "string" && AD.test(x)).slice(0, 200);
