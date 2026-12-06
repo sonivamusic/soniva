@@ -259,7 +259,7 @@ function ArkadasArama() {
   return <><form onSubmit={ara}><input value={ad} onChange={e => setAd(e.target.value)} placeholder="Arkadaşının kullanıcı adı" aria-label="Arkadaşının kullanıcı adı" maxLength={21} autoCapitalize="none" /><button className="dugme" disabled={mesgul}>Ara</button></form>
     <small className="soluk">Kullanıcı adını tam olarak yaz ya da aşağıdaki listeden seç.</small>
     {sonuc.ad && <ul><KisiSatiri key={sonuc.ad} ad={sonuc.ad} /></ul>}<p role="status">{sonuc.mesaj}</p>
-    <div className="dugmeler"><button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + s.ad, location.origin + location.pathname + "#/u/" + s.ad)}>Profil linkimi paylaş</button><a className="dugme ikincil" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a></div><SonivaKullanicilari /></>;
+    <SonivaKullanicilari /></>;
 }
 // SONİVA'yı kullanan kişiler: her yenilemede kullanıcı adı sırasında rastgele bir noktadan başlayıp farklı kişileri getirir
 function SonivaKullanicilari() {
