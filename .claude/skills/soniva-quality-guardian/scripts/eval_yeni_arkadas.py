@@ -13,7 +13,7 @@ def sahte(kartKapali):
             "const kapali=p=>" + ("p.startsWith('kartlar/')" if kartKapali else "false") + ";const red=()=>{throw Error('permission-denied')};"
             "const izleyen=window.izleyen={};window.degis=(p,v)=>{db[p]=v;(izleyen[p]||[]).forEach(f=>f())};"
             "const doc=p=>({p,onSnapshot:(g,h)=>{const f=()=>{if(kapali(p))return h(Error());g({exists:!!db[p],data:()=>db[p]})};(izleyen[p]||=new Set()).add(f);setTimeout(f,0);return()=>izleyen[p].delete(f)},get:async()=>{if(kapali(p))red();return{exists:!!db[p],data:()=>db[p]}},set:async v=>{if(kapali(p))red();db[p]=v;yaz()},delete:async()=>{if(kapali(p)||!db[p])red();delete db[p];yaz()}});"
-            "const collection=y=>{const q=async()=>{if(window.kapaliTakip)red();return{docs:Object.keys(db).filter(k=>k.startsWith(y+'/')).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))}};const c={limit:()=>c,get:q};return c};"
+            "const collection=y=>{const q=async()=>{if(window.kapaliTakip)red();return{docs:Object.keys(db).filter(k=>k.startsWith(y+'/')).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))}};const c={limit:()=>c,orderBy:()=>c,startAt:()=>c,get:q};return c};"
             "const batch=()=>{const i=[];return{set(r,v){i.push(()=>db[r.p]=v)},delete(r){i.push(()=>delete db[r.p])},commit:async()=>{i.forEach(f=>f());yaz()}}};"
             "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){setTimeout(()=>g({uid:'u1'}),0)},async signOut(){}}),firestore:()=>({doc,batch,collection})}})();")
 for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
@@ -26,6 +26,10 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         ekle("yokboyle"); p.wait_for_selector(".arkadaslar >> text=Kullanıcı bulunamadı.")
         ekle("@Ayse"); p.wait_for_selector(".arkadaslar li")
         R.check(f"{boy} arama kimseyi eklemiyor", p.evaluate("!(db['users/u1'].tercih?.arkadaslar||[]).length"))
+        R.check(f"{boy} kullanıcı listesi başlığı ve yenile düğmesi", p.locator("h2:text-is('SONİVA kullanıcıları')").count() == 1 and p.locator(".arkadaslar button:text-is('Yenile')").count() == 1)
+        p.evaluate("db['usernames/yenikisi']={uid:'u9'}"); p.click(".arkadaslar button:text-is('Yenile')"); p.wait_for_selector(".arkadaslar li a[href='#/u/yenikisi']")
+        R.check(f"{boy} yenile yeni kullanıcıyı getirir, kendimi göstermez", p.locator(".arkadaslar li a[href='#/u/deneme']").count() == 0)
+        p.evaluate("delete db['usernames/yenikisi']")
         p.click(".arkadaslar li a"); p.wait_for_selector("main .satirlar li")
         p.click("main button:text-is('Takip et')"); p.wait_for_selector("main button:text-is('Takip ediliyor')")
         p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector(".arkadaslar li")

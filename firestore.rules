@@ -7,9 +7,11 @@ service cloud.firestore {
       return getAfter(/databases/$(database)/documents/usernames/$(ad)).data.uid == request.auth.uid;
     }
 
-    // Kullanıcı adı -> hesap. Liste alınamaz, değiştirilemez.
+    // Kullanıcı adı -> hesap. Değiştirilemez; yalnızca adlar sınırlı sayıda listelenir.
     match /usernames/{ad} {
       allow get: if giris();
+      // "Arkadaş bul" listesi: yalnızca kullanıcı adları (içinde başka bilgi yok), en çok 50'şer
+      allow list: if giris() && request.query.limit <= 50;
       allow create: if giris()
         && ad.matches('^[a-z0-9_]{3,20}$')
         && request.resource.data.keys().hasOnly(['uid'])

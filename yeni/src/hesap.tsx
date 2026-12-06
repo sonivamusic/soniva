@@ -257,9 +257,28 @@ function ArkadasArama() {
     setMesgul(true); setSonuc({}); try { setSonuc((await db.doc("profiles/" + a).get()).exists ? { ad: a } : { mesaj: "Kullanıcı bulunamadı." }); } catch { setSonuc({ mesaj: "İşlem tamamlanamadı." }); } setMesgul(false);
   };
   return <><form onSubmit={ara}><input value={ad} onChange={e => setAd(e.target.value)} placeholder="Arkadaşının kullanıcı adı" aria-label="Arkadaşının kullanıcı adı" maxLength={21} autoCapitalize="none" /><button className="dugme" disabled={mesgul}>Ara</button></form>
-    <small className="soluk">Kullanıcı adını tam olarak yaz.</small>
+    <small className="soluk">Kullanıcı adını tam olarak yaz ya da aşağıdaki listeden seç.</small>
     {sonuc.ad && <ul><KisiSatiri key={sonuc.ad} ad={sonuc.ad} /></ul>}<p role="status">{sonuc.mesaj}</p>
-    <div className="dugmeler"><button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + s.ad, location.origin + location.pathname + "#/u/" + s.ad)}>Profil linkimi paylaş</button><a className="dugme ikincil" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a></div></>;
+    <div className="dugmeler"><button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + s.ad, location.origin + location.pathname + "#/u/" + s.ad)}>Profil linkimi paylaş</button><a className="dugme ikincil" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a></div><SonivaKullanicilari /></>;
+}
+// SONİVA'yı kullanan kişiler: her yenilemede kullanıcı adı sırasında rastgele bir noktadan başlayıp farklı kişileri getirir
+function SonivaKullanicilari() {
+  const s = useHesap(); const [l, setL] = useState<string[] | null>(null); const [hata, setHata] = useState(false); const [mesgul, setMesgul] = useState(false);
+  const getir = async () => {
+    setMesgul(true); setHata(false);
+    try {
+      const FP = (window as any).firebase?.firestore?.FieldPath?.documentId?.(), harf = "abcdefghijklmnopqrstuvwxyz0123456789_"[Math.floor(Math.random() * 37)], c = () => db.collection("usernames"), id = (q: any) => q.docs.map((d: any) => String(d.id));
+      let a: string[] = id(await (FP ? c().orderBy(FP).startAt(harf).limit(30) : c().limit(30)).get());
+      if (FP && a.length < 20) a = [...a, ...id(await c().orderBy(FP).limit(30).get())];
+      setL([...new Set(a)].filter(x => AD.test(x) && x !== s.ad).sort(() => Math.random() - 0.5).slice(0, 20));
+    } catch { setHata(true); setL(x => x || []); }
+    setMesgul(false);
+  };
+  useEffect(() => { if (s.ad) getir(); }, [s.ad]);
+  return <><h2 className="oyunbaslik">SONİVA kullanıcıları</h2>
+    <div className="dugmeler"><button className="dugme ikincil" disabled={mesgul} onClick={getir}>{mesgul ? "Yenileniyor…" : "Yenile"}</button></div>
+    {hata && <p className="soluk" role="status">Liste şu an alınamadı.</p>}
+    {l && (l.length ? <ul>{l.map(x => <KisiSatiri key={x} ad={x} />)}</ul> : !hata && <p className="soluk">Henüz başka kullanıcı yok.</p>)}</>;
 }
 function ArkadasIc({ sayfa }: { sayfa: string }) {
   const s = useHesap(), baslik = sayfa === "arkadas-ara" ? "Arkadaş bul" : sayfa === "takipciler" ? "Takipçiler" : sayfa === "gelen" ? "Gelen kutusu" : "Arkadaş etkinliği";
