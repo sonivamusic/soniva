@@ -4,6 +4,7 @@ import { cal, karisikCal, sesAyar } from "./calar";
 import { AlbumKart, Bolum, Bos, Kart, ListeKart, Resim, SanatciKart, Satirlar, Sor, YeniListe, Yukle, git, useVeri } from "./bilesen";
 import { Ikon, Logo } from "./ikon";
 import { aktarAc } from "./aktarim";
+import { GununSarkisi, ListeEk, TarifleOlustur, Yedek } from "./ek";
 const veri = <T,>(yol: string) => api<{ data: T[] }>(yol).then(r => r.data || []);
 export const KARISIMLAR = [["Günün Mix'i", "top hits", "k1"], ["Rahatlatan", "chill relax", "k2"], ["Enerji Yükle", "workout energy", "k3"], ["Odaklanma", "focus", "k4"]];
 export const TURLER = [["Trend", "trending", "k1"], ["Pop", "pop", "k2"], ["Rock", "rock", "k3"], ["Hip-Hop", "hip hop", "k4"], ["Elektronik", "electronic", "k1"], ["Caz", "jazz", "k2"], ["Klasik", "classical", "k3"], ["Ambient", "ambient", "k4"], ["Odak", "focus", "k1"], ["Spor", "workout", "k2"], ["Rahatlama", "relax", "k3"], ["Akustik", "acoustic", "k4"]];
@@ -57,7 +58,7 @@ export function AraSayfa({ q }: { q: string }) {
 }
 export function Kesfet() {
   const yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y"), pop = useVeri(() => veri<Sarki>("chart/0/tracks?limit=15"), "k-p");
-  return <><h1>Keşfet</h1><div className="dugmeler"><a className="dugme" href="#/oyunlar">Oyunlar</a><a className="dugme ikincil" href="#/orta">İki şarkının ortası</a></div><Bolum baslik="Türlere ve ruh haline göre"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
+  return <><h1>Keşfet</h1><div className="dugmeler"><a className="dugme" href="#/oyunlar">Oyunlar</a><a className="dugme ikincil" href="#/orta">İki şarkının ortası</a></div><GununSarkisi /><Bolum baslik="Türlere ve ruh haline göre"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
     <Bolum baslik="Editörün seçtikleri"><Yukle s={yeni} bos={l => !l.length}>{l => <div className="serit">{l.map(x => <AlbumKart key={x.id} a={x} />)}</div>}</Yukle></Bolum>
     <Bolum baslik="Popüler"><Yukle s={pop}>{l => <Satirlar l={l} numara />}</Yukle></Bolum></>;
 }
@@ -92,7 +93,7 @@ export function ListeSayfa({ id }: { id: string }) {
 }
 export function Listelerim() {
   const d = useDurum(); const [yeni, setYeni] = useState(false);
-  return <><h1>Playlist'lerim</h1><div className="dugmeler"><button className="dugme" onClick={() => setYeni(true)}><Ikon a="arti" /> Yeni playlist</button></div>
+  return <><h1>Playlist'lerim</h1><div className="dugmeler"><button className="dugme" onClick={() => setYeni(true)}><Ikon a="arti" /> Yeni playlist</button></div><TarifleOlustur />
     {d.listeler.length ? <div className="izgara">{d.listeler.map(x => <Kart key={x.id} baslik={x.ad} alt={x.l.length + " şarkı"} src={x.l[0]?.album.cover_medium} yol={"#/benim-liste/" + x.id} oynatF={x.l.length ? () => cal(x.l) : undefined} />)}</div> : <Bos baslik="Henüz playlist'in yok" metin="İlkini oluştur, şarkıların ⋯ menüsünden ekle." />}
     {!!d.fav.liste.length && <Bolum baslik="Kaydettiğin playlist'ler"><div className="izgara">{d.fav.liste.map(x => <ListeKart key={x.id} l={x} />)}</div></Bolum>}
     {yeni && <YeniListe kapat={() => setYeni(false)} />}</>;
@@ -104,6 +105,7 @@ export function BenimListe({ id }: { id: string }) {
   const tasi = (i: number, n: number) => guncelle(l => { const y = l.slice(), j = i + n; if (j < 0 || j >= y.length) return l; [y[i], y[j]] = [y[j], y[i]]; return y; });
   return <><Basi src={x.l[0]?.album.cover_medium} ust="Playlist'in" ad={x.ad} alt={x.l.length + " şarkı"} />
     <Dugmeler l={x.l} ad={x.ad}><button className="dugme ikincil" aria-pressed={duzen} onClick={() => setDuzen(!duzen)}>{duzen ? "Bitti" : "Düzenle"}</button></Dugmeler>
+    <ListeEk key={x.id} x={x} />
     {duzen && <div className="duzen"><input defaultValue={x.ad} aria-label="Playlist adı" maxLength={60} translate="no" onChange={e => { const v = e.target.value.trim(); if (v) degistir(s => ({ listeler: s.listeler.map(y => (y.id === x.id ? { ...y, ad: v } : y)) })); }} /><button className="dugme tehlike" onClick={() => setSil(true)}>Playlist'i sil</button>
       <ol className="satirlar">{x.l.map((p, i) => <li key={p.id}><span className="satiric"><span className="metin" translate="no"><b>{p.title}</b><small>{p.artist.name}</small></span></span><button className="yuvar" aria-label="Yukarı taşı" disabled={!i} onClick={() => tasi(i, -1)}><Ikon a="yukari" /></button><button className="yuvar" aria-label="Aşağı taşı" disabled={i === x.l.length - 1} onClick={() => tasi(i, 1)}><Ikon a="asagi" /></button><button className="yuvar" aria-label="Listeden çıkar" onClick={() => guncelle(l => l.filter(q => q.id !== p.id))}><Ikon a="kapat" /></button></li>)}</ol></div>}
     {!duzen && (x.l.length ? <Satirlar l={x.l} ek={p => <button onClick={() => guncelle(l => l.filter(q => q.id !== p.id))}>Bu listeden çıkar</button>} /> : <Bos baslik="Liste boş" metin="Şarkıların ⋯ menüsünden ekle." />)}
@@ -130,6 +132,7 @@ export function Ayarlar() {
     <Bolum baslik="Görünüm"><div className="temalar">{TEMALAR.map(t => <button key={t[0]} data-tema={t[0]} aria-pressed={d.tema === t[0]} onClick={() => degistir(() => ({ tema: t[0] }))}><Logo boy={56} /><b>{t[1]}</b><small>{t[2]}</small></button>)}</div></Bolum>
     <Bolum baslik="Çalma tercihleri"><div className="panel"><Anahtar ad="Bitince sıradaki şarkıya geç" v={d.otoSonraki} k="otoSonraki" /><label className="ayar"><span>Ses düzeyi</span><input type="range" min={0} max={100} value={Math.round(d.ses * 100)} onChange={e => sesAyar(+e.target.value / 100)} /></label></div></Bolum>
     <Bolum baslik="Gizlilik"><div className="panel"><Anahtar ad="Dinleme ve arama geçmişini kaydet" v={d.gecmisAcik} k="gecmisAcik" /><button className="dugme ikincil" onClick={() => { degistir(() => ({ gecmis: [], aramalar: [] })); bildir("Geçmiş silindi"); }}>Geçmişi sil</button><a href="../gizlilik.html">Gizlilik bilgisi</a></div></Bolum>
+    <Yedek />
     <Bolum baslik="Hesap, profil ve dil"><div className="panel"><a className="dugme" href="#/profil">Profilim</a><p>Diğer diller henüz bu deneme sürümüne taşınmadı.</p><a className="dugme ikincil" href="../">Klasik sürümü aç</a></div></Bolum></>;
 }
 export function Premium() {

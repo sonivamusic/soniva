@@ -84,3 +84,5 @@ select{min-height:44px;border-radius:99px;background:var(--yuzey);color:inherit;
 .oyunkapak{width:200px;height:200px;border-radius:18px;overflow:hidden}.oyunkapak.bulanik>*{filter:blur(14px)}.kacan{width:100%;text-align:left}
 .oyunmenu{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:14px}.oyunmenu .turkart{flex-direction:column;align-items:flex-start;justify-content:flex-end;text-align:left}.oyunmenu b{max-width:100%}.oyunmenu small{color:#ffffffbb;font-size:12px}.sureli{display:flex;align-items:center;gap:8px;min-height:44px}.oyundavet{padding-bottom:16px;margin-bottom:14px}
 details summary{cursor:pointer;min-height:44px;line-height:44px;color:var(--acik)}
+.listeek{display:flex;flex-direction:column;gap:8px;margin:12px 0}textarea{width:100%;background:var(--yuzey);color:inherit;border:1px solid var(--cizgi);border-radius:12px;padding:10px;font:inherit}.cevrimdisi{position:fixed;top:0;left:0;right:0;z-index:50;text-align:center;padding:6px;background:#8a1f3d;color:#fff}
+.ayar:has(input[type=file]){flex-direction:column;align-items:flex-start}input[type=file]{max-width:100%;min-width:0;width:100%}

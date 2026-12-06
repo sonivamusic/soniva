@@ -6,6 +6,7 @@ import { AltCalar, SiraListesi, TamEkran } from "./oynatici";
 import { Bos } from "./bilesen";
 import { Ikon, Logo } from "./ikon";
 import * as S from "./sayfalar";
+import { Cevrimdisi, PaylasilanListe } from "./ek";
 import { Oyunlar } from "./oyun";
 import { AktarPenceresi, spotifyDonus } from "./aktarim";
 import { BenzerSayfa, Orta } from "./benzer";
@@ -14,7 +15,7 @@ const MENU = [["", "ev", "Ana Sayfa"], ["ara", "ara", "Ara"], ["kesfet", "kesif"
 const oku = () => location.hash.replace(/^#\/?/, "").split("/").map(x => { try { return decodeURIComponent(x); } catch { return x; } });
 function Sayfa({ y }: { y: string[] }) {
   const [a, b = ""] = y, sayi = /^\d+$/.test(b);
-  if (!a) return <S.Ana />; if (a === "ara") return <S.AraSayfa q={b} />; if (a === "kesfet") return <S.Kesfet />; if (a === "benzer" && sayi) return <BenzerSayfa id={b} />; if (a === "orta") return <Orta />; if (a === "oyunlar") return <Oyunlar />; if (a.startsWith("yaris=")) return <Oyunlar yaris={a.slice(6)} />; if (a === "tur" && b) return <S.Tur q={b} />;
+  if (!a) return <S.Ana />; if (a === "ara") return <S.AraSayfa q={b} />; if (a === "kesfet") return <S.Kesfet />; if (a === "benzer" && sayi) return <BenzerSayfa id={b} />; if (a === "orta") return <Orta />; if (a === "oyunlar") return <Oyunlar />; if (a.startsWith("liste=")) return <PaylasilanListe kod={a.slice(6)} />; if (a.startsWith("yaris=")) return <Oyunlar yaris={a.slice(6)} />; if (a === "tur" && b) return <S.Tur q={b} />;
   if (a === "sanatci" && sayi) return <S.SanatciSayfa id={b} />; if (a === "album" && sayi) return <S.AlbumSayfa id={b} />; if (a === "liste" && sayi) return <S.ListeSayfa id={b} />;
   if (a === "listelerim") return <S.Listelerim />; if (a === "benim-liste") return <S.BenimListe id={b} />; if (a === "favoriler") return <S.Favoriler t={b || "sarki"} />;
   if (a === "gecmis") return <S.Gecmis />; if (a === "ayarlar") return <Kilit metin="Ayarları görmek için giriş yap."><S.Ayarlar /></Kilit>; if (a === "profil") return <Profil />; if (a === "u") return <KullaniciSayfa ad={b} />; if (a === "premium") return <S.Premium />;
@@ -33,7 +34,7 @@ function Uygulama() {
       <small>Kitaplığım</small><nav><a href="#/profil" aria-current={secili("profil")}><Ikon a="kisi" />Profil</a><a href="#/favoriler/album"><Ikon a="kitap" />Albümler</a><a href="#/favoriler/sanatci"><Ikon a="mik" />Sanatçılar</a><a href="#/ayarlar" aria-current={secili("ayarlar")}><Ikon a="ayar" />Ayarlar</a></nav>
       {h.durum !== "yok" && <button className="hesapdugme" onClick={() => hesapPenceresi()}>{h.durum === "acik" ? <><Avatar boy={28} /><span translate="no">{h.ad ? "@" + h.ad : "Hesap"}</span></> : <><Ikon a="kisi" />Giriş yap</>}</button>}<a className="premiumkutu" href="#/premium"><Ikon a="tac" /><b>SONİVA Premium</b><small>Yakında</small></a></aside>
     <header className="ust"><a className="marka" href="#/"><Logo boy={30} /><b>SONİVA</b></a><span className="deneme">Deneme sürümü</span>{h.durum !== "yok" && <button className="yuvar" aria-label="Hesap" onClick={() => hesapPenceresi()}>{h.durum === "acik" ? <Avatar boy={32} /> : <Ikon a="kisi" />}</button>}<a className="yuvar" href="#/ayarlar" aria-label="Ayarlar"><Ikon a="ayar" /></a></header>
-    <main key={y.join("/")}><Sayfa y={y} /></main>
+    <Cevrimdisi /><main key={y.join("/")}><Sayfa y={y} /></main>
     {c.sirada && !!c.kuyruk.length && <aside className="sirapanel"><header><h3>Çalma sırası</h3><button className="yuvar" aria-label="Sırayı kapat" onClick={() => koy({ sirada: false })}><Ikon a="kapat" /></button></header><SiraListesi /></aside>}
     <footer className="alt"><AltCalar /><nav className="altmenu">{[MENU[0], MENU[1], MENU[2]].map(m => <a key={m[0]} href={"#/" + m[0]} aria-current={secili(m[0]) || (m[0] === "" && !su ? "page" : undefined)}><Ikon a={m[1]} /><span>{m[2]}</span></a>)}<a href="#/kitaplik" aria-current={kitaplikta ? "page" : undefined}><Ikon a="kitap" /><span>Kitaplık</span></a></nav></footer>
     {c.tam && <TamEkran />}{h.pencere && <HesapPenceresi />}<AktarPenceresi /><div className="bildirim" role="status">{mesaj}</div>
