@@ -62,14 +62,15 @@ function SarkiMenu({ p, kapat, ek }: { p: Sarki; kapat: () => void; ek?: ReactNo
     <button onClick={() => setYeni(true)}>＋ Yeni playlist</button>
   </div></Pencere>;
 }
-export function Satirlar({ l, numara, ek, alt }: { l: Sarki[]; numara?: boolean; ek?: (p: Sarki, i: number) => ReactNode; alt?: (p: Sarki, i: number) => string }) {
+export function Satirlar({ l, numara, ek, alt, etiket }: { l: Sarki[]; numara?: boolean; ek?: (p: Sarki, i: number) => ReactNode; alt?: (p: Sarki, i: number) => string; etiket?: (p: Sarki, i: number) => string[] }) {
   const d = useDurum(), c = useCalar(); const [menu, setMenu] = useState<number | null>(null); const su = c.kuyruk[c.i]?.id;
-  return <ol className="satirlar">{l.map((p, i) => { const fav = d.fav.sarki.some(x => x.id === p.id); return <li key={p.id + "-" + i} className={su === p.id ? "etkin" : ""}>
+  return <ol className="satirlar">{l.map((p, i) => { const fav = d.fav.sarki.some(x => x.id === p.id); const et = etiket?.(p, i) || []; return <li key={p.id + "-" + i} className={(su === p.id ? "etkin" : "") + (et.length ? " etiketli" : "")}>
     <button className="satiric" onClick={() => cal(l, i)} aria-label={p.title + " çal"}>{numara ? <span className="sirano">{i + 1}</span> : <span className="kucuk"><Resim src={p.album?.cover_small || p.album?.cover_medium} ad={p.title} /></span>}<span className="metin" translate="no"><b>{p.title}</b><small>{p.artist.name}{alt ? " · " + alt(p, i) : ""}</small></span>{su === p.id && c.caliyor && <Dalga />}</button>
     <button className={"yuvar" + (fav ? " secili" : "")} aria-label="Favori" aria-pressed={fav} onClick={() => favDegistir("sarki", sade(p))}><Ikon a="kalp" dolu={fav} /></button>
     <a className="benzerd" href={"#/benzer/" + p.id}>Benzer</a>
     <button className="yuvar" aria-label="Diğer" onClick={() => setMenu(i)}><Ikon a="nokta" /></button>
     {menu === i && <SarkiMenu p={p} kapat={() => setMenu(null)} ek={ek?.(p, i)} />}
+    {!!et.length && <div className="etiketler">{et.map(x => <span key={x}>{x}</span>)}</div>}
   </li>; })}</ol>;
 }
 export const Dalga = () => <span className="dalga" aria-hidden="true"><i /><i /><i /><i /></span>;

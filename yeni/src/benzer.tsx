@@ -27,9 +27,12 @@ async function analiz(url: string): Promise<A> {
 function kos(x: number[], y: number[]) { let u = 0, v = 0, w = 0; x.forEach((n, i) => { u += n * y[i]; v += n * n; w += y[i] ** 2; }); return (u / Math.sqrt(v * w || 1) + 1) / 2; }
 const sinir = (v: number) => Math.max(0, Math.min(1, v));
 export function puan(a: A, b: A): P {
-  const f = Math.min(...[0.5, 1, 2].map(k => Math.abs(a.bpm - b.bpm * k))), beat = (Math.max(0, 1 - f / 30) + kos(a.ritim, b.ritim)) / 2, melodi = kos(a.kroma, b.kroma), enerji = sinir(1 - Math.abs(a.db - b.db) / 12);
+  // tempo farkı: aynı tempo en iyi; yarı/çift tempo (64 ↔ 128) yalnızca 8 BPM ceza ile kabul edilir
+  const f = Math.min(Math.abs(a.bpm - b.bpm), Math.min(Math.abs(a.bpm - b.bpm * 2), Math.abs(a.bpm - b.bpm / 2)) + 8), tempo = sinir(1 - f / 24);
+  const beat = (Math.max(0, 1 - f / 30) + kos(a.ritim, b.ritim)) / 2, melodi = kos(a.kroma, b.kroma), enerji = sinir(1 - Math.abs(a.db - b.db) / 12);
   const tini = (sinir(1 - Math.abs(Math.log2((a.parlak || 1) / (b.parlak || 1))) / 1.5) + sinir(1 - Math.abs(a.bas - b.bas) / 0.4)) / 2;
-  return { beat, melodi, enerji, tini, ikisi: 0.3 * beat + 0.3 * melodi + 0.2 * enerji + 0.2 * tini };
+  // genel puan: tempo uzaksa belirgin şekilde düşer (yakın BPM'li şarkılar üstte çıkar)
+  return { beat, melodi, enerji, tini, ikisi: (0.3 * beat + 0.3 * melodi + 0.2 * enerji + 0.2 * tini) * (0.55 + 0.45 * tempo) };
 }
 // analiz sonuçları klasik sürümle ortak "analiz2" anahtarında saklanır: yalnızca çıkarılan sayılar, ses saklanmaz
 const sayiMi = (a: any) => a && [a.db, a.parlak, a.bas, a.bpm].every(Number.isFinite) && Array.isArray(a.kroma) && Array.isArray(a.ritim);
@@ -79,7 +82,7 @@ export function BenzerSayfa({ id }: { id: string }) {
     {d.hal === "hata" && <Bos baslik="Analiz yapılamadı" metin="İnternet bağlantını kontrol et."><button className="dugme" onClick={() => setBastan(x => x + 1)}>Tekrar dene</button></Bos>}
     {d.hal === "durdu" && <div className="dugmeler"><button className="dugme ikincil" onClick={() => setBastan(x => x + 1)}>Yeniden analiz et</button></div>}
     {d.hal === "bitti" && !g.length && <Bos baslik="Karşılaştırılacak şarkı bulunamadı." />}
-    <Satirlar l={g} alt={p => { const s = p as S; return `~${s.bpm} BPM · %${Math.round(ayar.deger(s.s) * 100)}` + (ana ? nedenler(s, ana, sevdi).map(x => " · " + x).join("") : ""); }} ek={p => <><button onClick={() => sev(p)}>👍 {sevdi.some(x => x.id === p.id) ? "Beğeniyi geri al" : "Beğendim"}</button><button onClick={() => gizle(p)}>👎 Bir daha önerme</button></>} />
+    <Satirlar l={g} etiket={p => { const s = p as S; return [`~${s.bpm} BPM`, `%${Math.round(ayar.deger(s.s) * 100)} benzerlik`, ...(ana ? nedenler(s, ana, sevdi) : [])]; }} ek={p => <><button onClick={() => sev(p)}>👍 {sevdi.some(x => x.id === p.id) ? "Beğeniyi geri al" : "Beğendim"}</button><button onClick={() => gizle(p)}>👎 Bir daha önerme</button></>} />
     {!!sevmedi.length && <div className="dugmeler"><button className="dugme ikincil" onClick={() => { setSevmedi([]); yazK("sevmedi", []); }}>Gizlenenleri geri getir</button></div>}</>;
 }
 export function Orta() {

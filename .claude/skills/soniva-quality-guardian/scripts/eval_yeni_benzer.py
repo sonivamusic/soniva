@@ -12,7 +12,7 @@ with app() as (p, err, calls):
     p.wait_for_function("!document.querySelector('.ilerlemekutu')", timeout=60000)
     adlar = lambda: p.locator("main .satirlar >> nth=1").locator(".metin b").all_inner_texts()
     l = adlar(); R.check("benzerlik sıralaması", len(l) == 5 and set(l[:2]) == {"Şarkı 2", "Şarkı 3"}, l)
-    R.check("yüzde gösteriliyor", "BPM · %" in p.inner_text("main"))
+    R.check("yüzde gösteriliyor", "benzerlik" in p.inner_text(".etiketler") and "BPM" in p.inner_text(".etiketler"))
     p.click("main .satirlar >> nth=1 >> [aria-label=Diğer] >> nth=0"); p.click("dialog >> text=Bir daha önerme")
     R.check("gizleme", len(adlar()) == 4 and len(p.evaluate("JSON.parse(localStorage.sevmedi)")) == 1)
     p.click(".cipler >> text=Özel ayar"); R.check("özel ayar", p.locator(".agirlik input").count() == 4)
