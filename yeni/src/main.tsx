@@ -37,6 +37,8 @@ function Uygulama() {
   const [dilsor, setDilsor] = useState(() => { try { return !localStorage.getItem("dil_secildi"); } catch { return false; } });
   const girisli = h.durum === "yok" || h.durum === "acik", su = y[0]; const secili = (k: string) => (su === k ? "page" : undefined);
   const kitaplikta = ["kitaplik", "oyunlar", "profil", "arkadaslar", "arkadas-ara", "takipciler", "u", "listelerim", "benim-liste", "favoriler", "gecmis", "ayarlar", "premium", "muzik", "ozel"].includes(su);
+  // giriş yapılmadan hiçbir şey yapılamaz (hesap servisi kapalıysa uygulama eskisi gibi açılır)
+  if (!girisli) return <>{mesaj && <div className="bildirim" role="status">{mesaj}</div>}<HesapPenceresi kapi /></>;
   return <div className={"duzenek" + (c.sirada && c.kuyruk.length ? " sirali" : "") + (c.kuyruk.length ? " calarli" : "")}>
     <aside className="yan"><a className="marka" href="#/"><Logo /><b>SONİVA</b></a><nav>{MENU.filter(m => girisli || !GIRIS.includes(m[0])).map(m => <a key={m[0]} href={"#/" + m[0]} aria-current={secili(m[0])}><Ikon a={m[1]} />{m[2]}</a>)}</nav>
       {girisli && <><small>Kitaplığım</small><nav><a href="#/ozel" aria-current={secili("ozel")}><Ikon a="kesif" />Sana özel</a><a href="#/muzik" aria-current={secili("muzik")}><Ikon a="mik" />Müzik profilim</a><a href="#/profil" aria-current={secili("profil")}><Ikon a="kisi" />Profil</a><a href="#/arkadaslar" aria-current={secili("arkadaslar") || secili("arkadas-ara") || secili("takipciler")}><Ikon a="kisi" />Arkadaşlar</a><a href="#/favoriler/album"><Ikon a="kitap" />Albümler</a><a href="#/ayarlar" aria-current={secili("ayarlar")}><Ikon a="ayar" />Ayarlar</a></nav></>}

@@ -116,3 +116,6 @@ main{overflow-x:clip}
 .hafta li b{width:1.6em;text-align:center}.hafta li a{flex:1}.hafta li.ben{outline:2px solid var(--vurgu,#1db954)}
 .gelen{display:grid;gap:8px}.gelen>span{display:grid;gap:2px}
 .zevk{color:var(--vurgu,#1db954)}.aktif.simdi{color:var(--vurgu,#1db954);font-weight:600}
+/* giriş ekranı: giriş yapılmadan uygulama açılmaz */
+.girisekrani{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:12px;padding:24px 16px;text-align:center}
+.girisekrani .hesapic{display:grid;gap:12px;justify-items:center;max-width:420px;width:100%}

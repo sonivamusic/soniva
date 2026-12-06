@@ -6,6 +6,7 @@ import { listeEkle } from "./ek";
 import { aktarAc } from "./aktarim";
 import { Ikon } from "./ikon";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Logo } from "./ikon";
 import { Ben, Sarki, al, bildir, degistir, dizi, favDegistir, gonderAc, haftaAdi, oku, resimUygun, sade, sarkilar, useDurum, yerelDegisti } from "./veri";
 import { Bolum, Bos, Kart, Pencere, Satirlar, Sor, Yukle, git } from "./bilesen";
 
@@ -148,7 +149,7 @@ export async function hesapBaslat() {
   } catch { koy({ durum: "hata" }); }
 }
 const AD = /^[a-z0-9_]{3,20}$/;
-export function HesapPenceresi() {
+export function HesapPenceresi({ kapi }: { kapi?: boolean }) {
   const s = useHesap(), d = useDurum(); const [ad, setAd] = useState(""); const [silSor, setSilSor] = useState(false);
   const [t, setT] = useState<any>(() => ({ ...bosTercih(), ...h.tercih }));
   useEffect(() => setT({ ...bosTercih(), ...s.tercih }), [s.ad]);
@@ -166,8 +167,10 @@ export function HesapPenceresi() {
   const cikis = dene(async () => { await gonder(); await auth.signOut(); bosalt(); bayrak("sahip", null); bayrak("kirli", null); koy({ pencere: false }); });
   const sil = dene(async () => { await kim.reauthenticateWithPopup(new (fb().auth.GoogleAuthProvider)()); clearTimeout(bekleyen); await takipcileriTemizle(); try { await db.doc("kartlar/" + h.ad).delete(); } catch (e) { if (h.tercih.kartAcik) throw e; } const b = db.batch(); for (const y of ["profiles/" + h.ad, "usernames/" + h.ad, "users/" + kim.uid]) b.delete(db.doc(y)); await b.commit(); koy({ ad: null }); bayrak("sahip", null); bayrak("kirli", null); await kim.delete(); koy({ pencere: false }); });
   const Kutu = ({ v, f, c, ozel }: { v: boolean; f: (x: boolean) => void; c: string; ozel?: boolean }) => <label className="ayar"><span translate={ozel ? "no" : undefined}>{c}</span><input type="checkbox" checked={v} onChange={e => f(e.target.checked)} /></label>;
-  return <Pencere baslik="Hesap" kapat={() => koy({ pencere: false })}><div className="hesapic">
-    {s.durum === "hata" ? <p>Hesap servisine ulaşılamadı. İnternetini kontrol et.</p> : s.durum === "bekliyor" ? <p>Bağlanılıyor…</p> :
+  // kapi: giriş yapılmadan uygulama kullanılamaz; pencere yerine tam sayfa giriş ekranı
+  const kap = (c: React.ReactNode) => kapi ? <main className="girisekrani"><Logo boy={64} /><h1>SONİVA</h1><p className="soluk">Devam etmek için giriş yap.</p>{c}</main> : <Pencere baslik="Hesap" kapat={() => koy({ pencere: false })}>{c}</Pencere>;
+  return kap(<><div className="hesapic">
+    {s.durum === "hata" ? <><p>Hesap servisine ulaşılamadı. İnternetini kontrol et.</p><button className="dugme" onClick={() => location.reload()}>Tekrar dene</button></> : s.durum === "bekliyor" ? <p>Bağlanılıyor…</p> :
     s.durum === "kapali" ? <><p>Giriş yapınca favorilerin, listelerin ve profilin eşitlenir.</p><button className="dugme" onClick={giris}>Google ile giriş yap</button>{gomulu && <><small>Bu pencerede Google girişi çalışmayabilir.</small><button className="dugme ikincil" onClick={linkKopyala}>Adresi kopyala (Chrome / Edge'de aç)</button></>}</> :
     !s.ad ? <form onSubmit={e => { e.preventDefault(); const a = ad.trim().toLowerCase(); if (!AD.test(a)) { koy({ mesaj: "3-20 karakter: a-z, 0-9, _" }); return; } dene(async () => { if (!(await hesapOlustur(a))) koy({ mesaj: "Bu kullanıcı adı alınmış." }); else bildir("Hesabın hazır"); })(); }}>
       <input autoFocus value={ad} onChange={e => setAd(e.target.value)} placeholder="Kullanıcı adı seç" aria-label="Kullanıcı adı seç" maxLength={20} autoCapitalize="none" /><small>3-20 karakter: a-z, 0-9, _</small><button className="dugme">Hesabı oluştur</button><button type="button" className="dugme ikincil" onClick={dene(async () => { await auth.signOut(); koy({ pencere: false }); })}>Çıkış yap</button></form> : <>
@@ -182,7 +185,7 @@ export function HesapPenceresi() {
       <button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + s.ad, location.origin + location.pathname + "#/u/" + s.ad)}>Profil linkimi paylaş</button>
       <button className="dugme ikincil" onClick={cikis}>Çıkış yap</button><button className="dugme tehlike" onClick={() => setSilSor(true)}>Hesabımı sil</button></>}
     <p role="status">{s.mesaj}</p><a href="../gizlilik.html" target="_blank" rel="noopener">Gizlilik</a>
-  </div>{silSor && <Sor baslik="Hesabın ve buluttaki verilerin silinsin mi?" evet="Hesabı sil" tamam={sil} kapat={() => setSilSor(false)} />}</Pencere>;
+  </div>{silSor && <Sor baslik="Hesabın ve buluttaki verilerin silinsin mi?" evet="Hesabı sil" tamam={sil} kapat={() => setSilSor(false)} />}</>);
 }
 export function Kilit({ metin, children }: { metin: string; children: React.ReactNode }) {
   const s = useHesap(); if (s.durum === "yok" || s.durum === "acik") return <>{children}</>;

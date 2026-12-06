@@ -132,15 +132,11 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
             R.check("kart kapatınca siliniyor", True)
         R.check(f"{boy} sayfa hatası yok", not err, err)
 with app(account="out") as (p, err, calls):
-    p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_selector("text=Arkadaşlarını görmek için giriş yap.")
-    p.evaluate("location.hash='#/arkadas-ara'"); p.wait_for_selector("text=Arkadaşlarını görmek için giriş yap.")
-    R.check("girişsiz kilitli", p.locator(".arkadaslar").count() == 0)
-    p.evaluate("location.hash='#/'"); p.set_viewport_size({"width": 1280, "height": 800}); p.wait_for_selector(".yan")
-    R.check("girişsizken Kitaplığım bölümü yok", p.locator(".yan a:text-is('Müzik profilim'), .yan a:text-is('Arkadaşlar'), .yan a:text-is('Ayarlar')").count() == 0)
-    R.check("girişsizken yan menüde Playlist, Favoriler, Geçmiş yok", p.locator(".yan a:text-is('Playlist'), .yan a:text-is('Favoriler'), .yan a:text-is('Geçmiş')").count() == 0 and p.locator(".yan a:text-is('Keşfet'), .yan a:text-is('Oyunlar')").count() == 2)
-    p.evaluate("location.hash='#/'"); p.wait_for_selector(".kisayol"); R.check("girişsizken ana sayfa kısayollarında da yok", p.locator(".kisayol a").count() == 1)
-    p.evaluate("location.hash='#/kitaplik'"); p.wait_for_selector(".kitaplik")
-    R.check("girişsizken Kitaplık sayfasında kişisel girişler yok", p.locator(".kitaplik a:text-is('Albümler'), .kitaplik a:text-is('Profil'), .kitaplik a:text-is('Arkadaşlar'), .kitaplik a:text-is('Sana özel')").count() == 0 and p.locator(".kitaplik a:text-is('Favoriler'), .kitaplik a:text-is('Geçmiş'), .kitaplik a:text-is(\"Playlist'lerim\")").count() == 0 and p.locator(".kitaplik a:text-is('Oyunlar')").count() == 1)
+    for h in ["#/arkadaslar", "#/arkadas-ara", "#/", "#/oyunlar", "#/ara/test", "#/u/ayse"]:
+        p.goto(SITE + "yeni/index.html" + h); p.reload(); p.wait_for_selector(".girisekrani")
+        R.check(f"girişsiz {h}: yalnızca giriş ekranı, uygulama açılmıyor", p.locator(".girisekrani button:text-is('Google ile giriş yap')").count() == 1 and p.locator(".yan, .ust, .altsekme, nav.kitaplik, .arkadaslar").count() == 0)
+    R.check("girişsiz ekranda taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+    R.check("girişsiz sayfa hatası yok", not err, err)
 with app(viewport=(1280, 800), account="in") as (p, err, calls):
     p.goto(SITE + "yeni/index.html"); p.wait_for_selector(".yan a:text-is('Arkadaşlar')"); R.check("girişliyken menü tam", p.locator(".yan a:text-is('Playlist'), .yan a:text-is('Favoriler'), .yan a:text-is('Geçmiş')").count() == 3 and p.locator(".kisayol a").count() == 4)
 with app() as (p, err, calls):

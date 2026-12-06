@@ -4,10 +4,10 @@ from harness import app, track, SITE, Report
 R = Report("yeni sürüm hesap")
 for boy in [(320, 640), (1280, 800)]:
     with app(viewport=boy, account="out") as (p, err, calls):
-        p.goto(SITE + "yeni/index.html#/ayarlar"); p.wait_for_selector("main >> text=Ayarları görmek için giriş yap.")
-        R.check(f"{boy} ayarlar kilitli", p.locator("main .temalar").count() == 0)
-        p.evaluate("location.hash='#/profil'"); p.wait_for_selector("main >> text=Profilini görmek için giriş yap.")
-        p.click("main button:text-is('Google ile giriş yap')"); R.check(f"{boy} giriş penceresi", p.is_visible("dialog >> text=Google ile giriş yap"))
+        p.goto(SITE + "yeni/index.html#/ayarlar"); p.wait_for_selector(".girisekrani")
+        R.check(f"{boy} girişsiz: ayarlar ve uygulama kilitli", p.locator("main .temalar, .yan, .ust").count() == 0)
+        R.check(f"{boy} giriş ekranı kullanıcı adı sormuyor, Google düğmesi var", p.locator(".girisekrani button:text-is('Google ile giriş yap')").count() == 1)
+        p.click(".girisekrani button:text-is('Google ile giriş yap')"); p.wait_for_timeout(300)
         R.check(f"{boy} sayfa hatası yok", not err, err)
     with app(viewport=boy, account="in") as (p, err, calls):
         p.goto(SITE + "yeni/index.html#/profil"); p.wait_for_selector(".profil")
@@ -24,7 +24,7 @@ for boy in [(320, 640), (1280, 800)]:
         p.click("dialog button:text-is('Çıkış yap')"); p.wait_for_function("!localStorage.sahip")
         R.check(f"{boy} çıkışta cihazdan siliniyor", p.evaluate("localStorage.ben==='{}' && localStorage.fav==='[]'"))
         R.check(f"{boy} sayfa hatası yok (girişli)", not err, err)
-with app(account="out") as (p, err, calls):
+with app() as (p, err, calls):
     p.evaluate("v=>{localStorage.fav=JSON.stringify([v]);localStorage.y_veri=JSON.stringify({fav:{sarki:[{...v,id:5}]},listeler:[{id:1,ad:'Deneme',l:[]}],gecmis:[]})}", track(2))
     p.goto(SITE + "yeni/index.html#/favoriler"); p.wait_for_selector(".satirlar li")
     R.check("ilk denemedeki kayıtlar ortak kayda eklendi", p.evaluate("[JSON.parse(localStorage.fav).map(x=>x.id).join(), JSON.parse(localStorage.listeler)[0].ad]") == ["2,5", "Deneme"])
