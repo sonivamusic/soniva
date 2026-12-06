@@ -5,7 +5,7 @@ R = Report("yeni sürüm arkadaşlar")
 def sahte(kartKapali):
     fav = track(3)
     db = {"users/u1": {"kullanici": "deneme", "fav": [], "listeler": [], "son": []}, "profiles/deneme": {"uid": "u1", "fav": [], "son": [], "listeler": []},
-          "profiles/ayse": {"uid": "u2", "fav": [fav], "son": [], "listeler": []}, "kartlar/ayse": {"uid": "u2", "ad": "Ayşe <b>x</b>", "hakkinda": "Merhaba", "foto": "https://kotu.test/x.png", "simge": "🎸", "renk": "#1d9bf0"}}
+          "profiles/ayse": {"uid": "u2", "fav": [fav], "son": [], "listeler": [{"id": 1, "ad": "Yaz", "l": [fav]}]}, "kartlar/ayse": {"uid": "u2", "ad": "Ayşe <b>x</b>", "hakkinda": "Merhaba", "foto": "https://kotu.test/x.png", "simge": "🎸", "renk": "#1d9bf0"}}
     import json
     return ("window.SONIVA_FIREBASE={};(()=>{const db=JSON.parse(localStorage.sdb||'null')||" + json.dumps(db) + ";window.db=db;const yaz=()=>localStorage.sdb=JSON.stringify(db);"
             "const kapali=p=>" + ("p.startsWith('kartlar/')" if kartKapali else "false") + ";const red=()=>{throw Error('permission-denied')};"
@@ -16,15 +16,15 @@ def sahte(kartKapali):
 for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
     with app(viewport=boy, account="in") as (p, err, calls):
         p.context.route(SITE + "firebase-config.js*", lambda r: r.fulfill(content_type="application/javascript", body=sahte(kapali)))
-        p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_selector("text=Henüz arkadaş eklemedin.")
+        p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_selector("text=Henüz kimseyi takip etmiyorsun.")
         def ekle(ad):
             p.fill("[aria-label='Arkadaşının kullanıcı adı']", ad); p.click(".arkadaslar form button")
-        p.click(".arkadaslar a:text-is('Arkadaş ara') >> nth=0"); p.wait_for_selector("h1:text-is('Arkadaş ara')")
+        p.click(".arkadaslar a:text-is('Arkadaş bul') >> nth=0"); p.wait_for_selector("h1:text-is('Arkadaş bul')")
         ekle("yokboyle"); p.wait_for_selector(".arkadaslar >> text=Kullanıcı bulunamadı.")
         ekle("@Ayse"); p.wait_for_selector(".arkadaslar li")
         R.check(f"{boy} arama kimseyi eklemiyor", p.evaluate("!(db['users/u1'].tercih?.arkadaslar||[]).length"))
         p.click(".arkadaslar li a"); p.wait_for_selector("main .satirlar li")
-        p.click("main button:text-is('Arkadaş ekle')"); p.wait_for_selector("main button:text-is('Arkadaşlıktan çıkar')")
+        p.click("main button:text-is('Takip et')"); p.wait_for_selector("main button:text-is('Takip ediliyor')")
         p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector(".arkadaslar li")
         R.check(f"{boy} arkadaş listesinde arama kutusu yok", p.locator(".arkadaslar form").count() == 0)
         R.check(f"{boy} arkadaş özel belgede", p.evaluate("db['users/u1'].tercih.arkadaslar.join()") == "ayse")
@@ -32,22 +32,23 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         R.check(f"{boy} taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         p.click(".arkadaslar li a"); p.wait_for_selector("main .satirlar li")
         if not kapali:
-            R.check("kart: ad düz metin, hakkında görünür", p.inner_text("main .profil b") == "Ayşe <b>x</b>" and "Merhaba" in p.inner_text("main .profil"))
-            R.check("kart: dış adresli fotoğraf kullanılmıyor", p.locator("main .profil img").count() == 0)
+            R.check("kart: ad düz metin, hakkında görünür", p.inner_text(".kisiprofil h1") == "Ayşe <b>x</b>" and "Merhaba" in p.inner_text(".kisiprofil>header"))
+            R.check("kart: dış adresli fotoğraf kullanılmıyor", p.locator(".kisiprofil>header img").count() == 0)
+        p.click(".plkartlar button"); R.check(f"{boy} playlist kartı açılıyor", p.locator(".kisiprofil .satirlar li").count() >= 2)
         R.check(f"{boy} profilde taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
-        R.check(f"{boy} profilde fazla düğme yok", p.locator("main a:text-is('Arkadaş ara'), main a:text-is('Arkadaşlarım')").count() == 0)
+        R.check(f"{boy} profilde fazla düğme yok", p.locator("main a:text-is('Arkadaş bul'), main a:text-is('Arkadaş etkinliği')").count() == 0)
         p.evaluate("degis('profiles/ayse',{...db['profiles/ayse'],son:[{id:9,title:'Yeni Dinlenen',artist:{id:1,name:'X'},album:{id:1}}]})")
-        p.wait_for_selector("main >> text=Yeni Dinlenen"); R.check(f"{boy} profil canlı güncelleniyor", True)
-        p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector(".sondinledi >> text=Yeni Dinlenen")
-        p.evaluate("degis('users/u1',{...db['users/u1'],tercih:{...db['users/u1'].tercih,arkadaslar:[]}})"); p.wait_for_selector("text=Henüz arkadaş eklemedin.")
+        p.wait_for_selector("main .satirlar >> text=Yeni Dinlenen"); R.check(f"{boy} profil canlı güncelleniyor", True)
+        p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector(".arkadaslar li >> text=Yeni Dinlenen")
+        p.evaluate("degis('users/u1',{...db['users/u1'],tercih:{...db['users/u1'].tercih,arkadaslar:[]}})"); p.wait_for_selector("text=Henüz kimseyi takip etmiyorsun.")
         p.evaluate("degis('users/u1',{...db['users/u1'],tercih:{...db['users/u1'].tercih,arkadaslar:['ayse']}})"); p.click(".arkadaslar li a")
         R.check(f"{boy} liste canlı güncelleniyor", True)
-        p.click("main button:text-is('Arkadaşlıktan çıkar')"); p.wait_for_selector("main button:text-is('Arkadaş ekle')")
-        p.click("main button:text-is('Arkadaş ekle')"); p.wait_for_selector("main button:text-is('Arkadaşlıktan çıkar')")
-        p.reload(); p.wait_for_selector("main button:text-is('Arkadaşlıktan çıkar')")
+        p.click("main button:text-is('Takip ediliyor')"); p.wait_for_selector("main button:text-is('Takip et')")
+        p.click("main button:text-is('Takip et')"); p.wait_for_selector("main button:text-is('Takip ediliyor')")
+        p.reload(); p.wait_for_selector("main button:text-is('Takip ediliyor')")
         R.check(f"{boy} yeniden açınca arkadaş duruyor", True)
-        p.click("main button:text-is('Arkadaşlıktan çıkar')"); p.wait_for_selector("main button:text-is('Arkadaş ekle')")
-        p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector("text=Henüz arkadaş eklemedin.")
+        p.click("main button:text-is('Takip ediliyor')"); p.wait_for_selector("main button:text-is('Takip et')")
+        p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector("text=Henüz kimseyi takip etmiyorsun.")
         R.check(f"{boy} çıkarma kaydedildi", p.evaluate("db['users/u1'].tercih.arkadaslar.length") == 0)
         p.click("[aria-label='Hesap']" if boy[0] < 1000 else ".hesapdugme")
         kutu = p.get_by_label("Adım, fotoğrafım ve hakkımda yazım herkese açık")
