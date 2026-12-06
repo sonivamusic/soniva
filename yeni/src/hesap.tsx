@@ -248,7 +248,7 @@ export function Kilit({ metin, children }: { metin: string; children: React.Reac
   const s = useHesap(); if (s.durum === "yok" || s.durum === "acik") return <>{children}</>;
   return <Bos baslik={metin} metin={s.durum === "hata" ? "Hesap servisine ulaşılamadı. İnternetini kontrol et." : undefined}><button className="dugme" disabled={s.durum === "bekliyor"} onClick={() => hesapPenceresi()}>Google ile giriş yap</button><a href="../gizlilik.html">Gizlilik</a></Bos>;
 }
-export const SIMGELER = ["🎧", "🎤", "🎸", "🎹", "🥁", "🌙", "🔥", "💜"], RENKLER = ["#6b34ff", "#e0367a", "#1d9bf0", "#12a36d", "#f08a1d", "#d93a3a"];
+export const SIMGELER = ["🎧", "🎤", "🎸", "🎹", "🥁", "🌙", "🔥", "💜"], RENKLER = ["#6b34ff", "#e0367a", "#1d9bf0", "#12a36d", "#f08a1d", "#d93a3a", "#00b8d9", "#14b8a6", "#84cc16", "#eab308", "#f97316", "#ef4444", "#ec4899", "#a855f7", "#8b5cf6", "#6366f1", "#64748b", "#78716c"];
 const fotoUygun = (f: unknown): f is string => typeof f == "string" && f.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f);
 export function Avatar({ boy }: { boy: number }) { return <Yuz boy={boy} b={useDurum().ben} />; }
 function Yuz({ boy, b }: { boy: number; b: Ben }) { return <span className="avatar" translate="no" style={{ width: boy, height: boy, fontSize: boy * 0.48, background: RENKLER.includes(b.renk!) ? b.renk : RENKLER[0] }}>{fotoUygun(b.foto) ? <img src={b.foto} alt="" /> : SIMGELER.includes(b.simge!) ? b.simge : SIMGELER[0]}</span>; }

@@ -140,6 +140,6 @@ main{overflow-x:clip}
 .sayilar{max-width:640px;margin:0 auto 14px}
 .pduzenle{max-width:640px;margin:0 auto 14px;display:flex;flex-direction:column;gap:10px}
 .pduzenle summary{cursor:pointer;font-weight:700}
-.pduzenle .renkler{justify-content:flex-start}
+.pduzenle .renkler{justify-content:flex-start}.pduzenle .renkler button{width:36px;height:36px}
 .adduzen{display:flex;flex-direction:column;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--cizgi,#3333)}
 .adduzen small{opacity:.75}
