@@ -34,6 +34,10 @@ const gorulen = (): number[] => { try { const v = JSON.parse(localStorage.getIte
 const gorulduYaz = (id: number) => { try { const v = [...gorulen().filter(x => x !== id), id].slice(-600); localStorage.setItem(GORULEN, JSON.stringify(v)); } catch {} };
 const karma = (t: string) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const kodla = (v: unknown) => btoa(JSON.stringify(v)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+// Joker: günde 3 hak (cihazda), her oyunda en çok 1 joker
+const JOKER_GUNLUK = 3;
+const jokerKalan = () => { const e = oku("y_joker"); return Math.max(0, JOKER_GUNLUK - (e && e.g === gunAdi() && Number.isFinite(e.n) ? Number(e.n) : 0)); };
+const jokerYaz = () => { const e = oku("y_joker"), g = gunAdi(); yazK("y_joker", { g, n: (e && e.g === g && Number.isFinite(e.n) ? Number(e.n) : 0) + 1 }); };
 const gunAdi = (d = new Date()) => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
 export async function paylas(metin: string, url?: string) { try { if (navigator.share) await navigator.share({ title: "SONİVA", text: metin, url }); else { await navigator.clipboard.writeText(url || metin); bildir("Kopyalandı"); } } catch (e: any) { if (e?.name !== "AbortError") window.prompt("SONİVA", url || metin); } }
 function useSes() {
@@ -46,7 +50,7 @@ type Ayar = { mod: string; sureli: boolean; sure?: number; zor?: string; tur: st
 function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => void }) {
   const o = useSes(); const [havuz, setH] = useState<Sarki[] | null>(null); const [hata, setHata] = useState("");
   const [q, setQ] = useState<{ d: Sarki; s: Sarki[]; soz?: string } | null>(null); const [secilen, setSec] = useState<Sarki | null>(null); const [adim, setAdim] = useState(0);
-  const [st, setSt] = useState({ dogru: 0, soru: 0, puan: 0, seri: 0, enSeri: 0, can: 3, p: [0, 0] }); const [bitti, setBitti] = useState(false); const [kalan, setKalan] = useState(a.sure || 60); const [eledi, setEledi] = useState<number[]>([]); const [jokerVar, setJoker] = useState(true); const [kazan, setKazan] = useState(0); const dd = useDurum();
+  const [st, setSt] = useState({ dogru: 0, soru: 0, puan: 0, seri: 0, enSeri: 0, can: 3, p: [0, 0] }); const [bitti, setBitti] = useState(false); const [kalan, setKalan] = useState(a.sure || 60); const [eledi, setEledi] = useState<number[]>([]); const [jk, setJk] = useState(false); const [hak, setHak] = useState(jokerKalan); const [ipucu, setIpucu] = useState(""); const [cift, setCift] = useState(false); const [ek, setEk] = useState(0); const [kazan, setKazan] = useState(0); const dd = useDurum();
   const deste = useRef<Sarki[]>([]), kacan = useRef<Sarki[]>([]), basla = useRef(0), eski = useRef(rekor(anahtar(a.mod, a.sureli, a.zor, a.sure))), zaman = useRef<any>(0);
   const gun = gunAdi(), sabit = a.tip === "gunluk" || a.tip === "yaris";
   const metin = (t: Sarki) => (a.mod === "sanatci" ? t.artist.name : t.title + " · " + t.artist.name);
@@ -68,12 +72,12 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
     setQ({ d, s }); setSec(null); setAdim(0); basla.current = Date.now(); if (a.mod !== "kapak") o.cal(d, a.mod === "kisa" ? 2 : undefined);
   };
   useEffect(() => { if (havuz) sor(0); }, [havuz]);
-  useEffect(() => { if (!a.sureli || !havuz || bitti) return; const son = Date.now() + kalan * 1000; const i = setInterval(() => { const s = Math.max(0, Math.ceil((son - Date.now()) / 1000)); setKalan(s); if (!s) { o.dur(); setBitti(true); } }, 250); return () => clearInterval(i); }, [havuz, bitti]);
+  useEffect(() => { if (!a.sureli || !havuz || bitti) return; const son = Date.now() + kalan * 1000; const i = setInterval(() => { const s = Math.max(0, Math.ceil((son - Date.now()) / 1000)); setKalan(s); if (!s) { o.dur(); setBitti(true); } }, 250); return () => clearInterval(i); }, [havuz, bitti, ek]);
   const sonraki = (s = st) => { if (s.soru >= toplam || s.can <= 0) { o.dur(); setBitti(true); } else sor(s.soru); };
   const sec = (t: Sarki) => {
     if (secilen || bitti || !q) return; o.dur(); setSec(t); const ok = t === q.d, y = { ...st, soru: st.soru + 1, p: st.p.slice() };
     setKazan(0);
-    if (ok) { y.dogru++; y.seri++; y.enSeri = Math.max(y.enSeri, y.seri); const taban = a.mod === "kisa" ? [150, 100, 60][adim] : 100; y.puan += Math.round((taban + Math.max(0, 50 - Math.floor((Date.now() - basla.current) / 200)) + 10 * Math.min(y.seri - 1, 10)) * (a.tip === "tek" ? CARPAN[a.zor || "orta"] : 1)); if (eledi.length) y.puan -= Math.min(40, Math.max(0, y.puan - st.puan - 10)); if (a.tip === "ikili") y.p[st.soru % 2]++; setKazan(y.puan - st.puan); }
+    if (ok) { y.dogru++; y.seri++; y.enSeri = Math.max(y.enSeri, y.seri); const taban = a.mod === "kisa" ? [150, 100, 60][adim] : 100; y.puan += Math.round((taban + Math.max(0, 50 - Math.floor((Date.now() - basla.current) / 200)) + 10 * Math.min(y.seri - 1, 10)) * (a.tip === "tek" ? CARPAN[a.zor || "orta"] : 1)); if (eledi.length) y.puan -= Math.min(40, Math.max(0, y.puan - st.puan - 10)); if (cift) y.puan += y.puan - st.puan; if (a.tip === "ikili") y.p[st.soru % 2]++; setKazan(y.puan - st.puan); }
     else { y.seri = 0; kacan.current.push(q.d); if (a.mod === "can") y.can--; }
     setSt(y); if ((a.tip === "tek" || a.tip === "gunluk") && y.puan > st.puan) haftaEkle(y.puan - st.puan);
     if (a.tip === "tek") { const k = anahtar(a.mod, a.sureli, a.zor, a.sure); if (y.dogru > rekor(k)) yazK("rekor_" + k, y.dogru); if (y.puan > rekor("puan")) yazK("rekor_puan", y.puan); }
@@ -81,7 +85,7 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
     if (a.sureli && y.can > 0) zaman.current = setTimeout(() => sonraki(y), 700);
   };
   useEffect(() => { if (bitti && a.tip === "tek" && st.puan > 0) olayEkle({ tip: "oyun", ad: String((MOD.find(m => m[0] === a.mod) || [])[1] || ""), p: st.puan }); }, [bitti]);
-  useEffect(() => { setEledi([]); }, [q]);
+  useEffect(() => { setEledi([]); setIpucu(""); setCift(false); }, [q]);
   // klavye: 1-4 cevap, Enter/→ sonraki soru
   useEffect(() => {
     const f = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (/INPUT|TEXTAREA|SELECT/.test(t?.tagName || "") || e.ctrlKey || e.metaKey || e.altKey || bitti || !q) return;
@@ -89,6 +93,7 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
       else if (secilen && !a.sureli && (e.key === "Enter" || e.key === "ArrowRight") && t?.tagName !== "BUTTON") { e.preventDefault(); sonraki(); } };
     addEventListener("keydown", f); return () => removeEventListener("keydown", f);
   });
+  const kullan = (f: () => void) => { if (jk || hak <= 0 || secilen) return; jokerYaz(); setHak(jokerKalan()); setJk(true); f(); };
   const geri = <button className="dugme ikincil" onClick={() => { o.dur(); cik(); }}>Oyun menüsü</button>;
   if (hata) return <Bos baslik={hata}>{geri}</Bos>; if (!havuz || !q) return <p role="status">Yükleniyor…</p>;
   const url = a.tip === "yaris" ? location.origin + location.pathname + "#yaris=" + kodla({ i: havuz.map(t => t.id), s: st.dogru }) : "";
@@ -100,15 +105,23 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
     {!!kacan.current.length && a.tip === "tek" && <div className="kacan"><h2>Kaçırdığın şarkılar</h2><Satirlar l={kacan.current.slice(0, 10)} /></div>}</div>;
   const SURE = [2, 5, 10];
   const yuzde = toplam !== Infinity ? Math.round((Math.min(st.soru, toplam) / toplam) * 100) : 0;
-  return <div className="oyun oyunyeni">{a.sureli && <><b className="skor">{kalan} sn</b><div className="sure2" aria-hidden="true"><i style={{ width: (kalan / (a.sure || 60)) * 100 + "%" }} /></div></>}
+  return <div className="oyun oyunyeni">{a.sureli && <><b className="skor">{kalan} sn</b><div className="sure2" aria-hidden="true"><i style={{ width: Math.min(100, (kalan / (a.sure || 60)) * 100) + "%" }} /></div></>}
     <div className="oyunust"><Ses />{dd.ses === 0 && <small className="sesuyari">Ses kapalı — kaydırıcıyı sağa çek.</small>}
       {toplam !== Infinity && <div className="ilerleme2" role="progressbar" aria-valuemin={0} aria-valuemax={toplam} aria-valuenow={Math.min(st.soru, toplam)}><i style={{ width: yuzde + "%" }} /></div>}
     <div className="oyunbilgi">{a.tip === "ikili" ? <><span>1. oyuncu: {st.p[0]}</span><span>2. oyuncu: {st.p[1]}</span></> : <><span>{st.dogru} / {st.soru}</span>{a.tip === "tek" && <><span>Puan: {st.puan}</span><span className={st.seri >= 3 ? "ates" : ""}>Seri: {st.seri}</span></>}</>}{toplam !== Infinity && <span>Soru {Math.min(st.soru + (secilen ? 0 : 1), toplam)}/{toplam}</span>}{a.mod === "can" && <span aria-label={st.can + " can"}>{"❤️".repeat(st.can) + "🖤".repeat(3 - st.can)}</span>}{a.rakip != null && <span>Rakip: {a.rakip}</span>}</div></div>
     <h2>{a.tip === "ikili" ? `Sıra: ${((secilen ? st.soru - 1 : st.soru) % 2) + 1}. oyuncu` : a.mod === "soz" ? "Bu sözler hangi şarkıdan?" : a.mod === "sanatci" ? "Hangi sanatçı?" : a.mod === "kapak" ? "Bu hangi albüm kapağı?" : "Hangi şarkı?"}</h2>
     {a.mod === "soz" ? <blockquote className="oyunsoz" translate="no">{q.soz}</blockquote> : a.mod === "kapak" ? <div className={"oyunkapak" + (secilen ? "" : " bulanik")}><Resim src={q.d.album.cover_medium || q.d.album.cover_small} ad="?" /></div> : <div className="dugmeler"><button className="dugme" disabled={!!secilen} onClick={() => o.cal(q.d, a.mod === "kisa" ? SURE[adim] : undefined)}>{a.mod === "kisa" ? SURE[adim] + " saniye dinle" : "Dinle"}</button>{a.mod === "kisa" && <button className="dugme ikincil" disabled={adim === 2 || !!secilen} onClick={() => { setAdim(adim + 1); o.cal(q.d, SURE[adim + 1]); }}>Biraz daha</button>}</div>}
-    {a.tip === "tek" && jokerVar && !secilen && q.s.length >= 4 && <button className="dugme ikincil joker" onClick={() => { setJoker(false); setEledi(karistir(q.s.filter(t => t !== q.d)).slice(0, Math.floor((q.s.length - 1) / 2)).map(t => t.id)); }}>50:50</button>}
+    {a.tip === "tek" && !secilen && <div className="jokerler" role="group" aria-label="Joker">{!jk && hak > 0 ? <>
+      {q.s.length >= 4 && <button className="dugme ikincil joker" title="İki yanlış seçeneği eler (-40 puan)" onClick={() => kullan(() => setEledi(karistir(q.s.filter(t => t !== q.d)).slice(0, Math.floor((q.s.length - 1) / 2)).map(t => t.id)))}>50:50</button>}
+      <button className="dugme ikincil joker" title="Baş harf ipucu" onClick={() => kullan(() => setIpucu(a.mod === "sanatci" ? "Sanatçı " + (q.d.artist.name.trim()[0] || "?").toLocaleUpperCase("tr") + " ile başlıyor" : "Şarkı adı " + (q.d.title.trim()[0] || "?").toLocaleUpperCase("tr") + " ile başlıyor"))}>İpucu</button>
+      <button className="dugme ikincil joker" title="Soruyu değiştirir, puan kaybetmezsin" onClick={() => kullan(() => { o.dur(); sor(st.soru); })}>Pas</button>
+      <button className="dugme ikincil joker" title="Bu soruyu doğru bilirsen puanın iki katı" onClick={() => kullan(() => setCift(true))}>2× puan</button>
+      {a.sureli && <button className="dugme ikincil joker" title="Süreye 15 saniye ekler" onClick={() => kullan(() => { setKalan(kalan + 15); setEk(ek + 1); })}>+15 sn</button>}</> : <small>{jk ? "Bu oyunda joker kullandın." : "Bugünkü joker hakların bitti."}</small>}
+      <small className="jokerhak">{`Günlük joker hakkı: ${hak}/${JOKER_GUNLUK}`}</small></div>}
+    {ipucu && !secilen && <p className="ipucu" role="note">💡 {ipucu}</p>}
+    {cift && !secilen && <p className="ipucu" role="note">2× puan aktif</p>}
     <div className="siklar">{q.s.map(t => <button key={t.id} translate="no" disabled={!!secilen || eledi.includes(t.id)} className={secilen ? (t === q.d ? "dogru" : t === secilen ? "yanlis" : "") : eledi.includes(t.id) ? "elendi" : ""} onClick={() => sec(t)}>{metin(t)}</button>)}</div>
-    <p role="status" className="geribildirim">{secilen ? (secilen === q.d ? <><span>Doğru!</span>{kazan > 0 && a.tip === "tek" && <b className="kazan"> +{kazan} puan</b>}</> : <><span>Yanlış.</span> <span>Doğru cevap:</span> <b translate="no">{metin(q.d)}</b></>) : ""}</p>
+    <p role="status" className="geribildirim">{secilen ? (secilen === q.d ? <><span>Doğru!</span>{kazan > 0 && a.tip === "tek" && <b className="kazan">{` +${kazan} puan`}</b>}</> : <><span>Yanlış.</span> <span>Doğru cevap:</span> <b translate="no">{metin(q.d)}</b></>) : ""}</p>
     <small className="kisayol">Kısayol: 1-4 ile cevapla, Enter ile devam et.</small>
     <div className="dugmeler">{secilen && !a.sureli && <button className="dugme" onClick={() => sonraki()}>{st.soru >= toplam || st.can <= 0 ? "Sonucu gör" : "Sonraki soru"}</button>}{geri}</div></div>;
 }
