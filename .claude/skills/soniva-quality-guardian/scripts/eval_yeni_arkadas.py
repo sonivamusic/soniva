@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Yeni sürümde arkadaşlar ve profil görme. Sahte Firebase (belgeler window.db'de)."""
+import json
+from datetime import date
 from harness import app, track, SITE, Report
 R = Report("yeni sürüm arkadaşlar")
 def sahte(kartKapali):
@@ -78,6 +80,37 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         if not kapali:
             g.click(); p.wait_for_function("db['takipciler/deneme']?.acik===true"); R.check("açma kaydediliyor", True)
         R.check(f"{boy} takipçi sayfasında taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        # şu an dinliyor, ortak zevk, gelen kutusu, haftalık sıralama
+        p.evaluate("delete db['takipciler/deneme/kisiler/ayse'];location.hash='#/u/ayse'"); p.wait_for_selector("main .satirlar li"); p.click("main button:text-is('Takip et')"); p.wait_for_selector("main button:text-is('Takip ediliyor')")
+        p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector(".arkadaslar li")
+        p.evaluate("degis('profiles/ayse',{...db['profiles/ayse'],aktif:Date.now()})"); p.wait_for_selector(".arkadaslar .aktif.simdi >> text=Şu an dinliyor")
+        p.evaluate("degis('profiles/ayse',{...db['profiles/ayse'],aktif:Date.now()-10*60000})"); p.wait_for_selector(".arkadaslar .aktif:not(.simdi) >> text=Son aktif")
+        R.check(f"{boy} şu an dinliyor yalnızca yeni aktiflikte", True)
+        p.evaluate("location.hash='#/u/ayse'"); p.wait_for_selector(".kisiprofil .satirlar li")
+        R.check(f"{boy} ortak veri yokken ortak zevk gösterilmiyor", p.locator(".kisiprofil .zevk").count() == 0)
+        p.click(".kisiprofil .satirlar li button[aria-label='Favori'] >> nth=0"); p.wait_for_selector(".kisiprofil .zevk >> text=ortak sanatçı")
+        R.check(f"{boy} ortak zevk yüzdesi", "Ortak zevk %" in p.inner_text(".kisiprofil .zevk"), p.inner_text(".kisiprofil .zevk"))
+        p.click(".kisiprofil .satirlar li button[aria-label='Diğer'] >> nth=0"); p.click("dialog button:text-is('Arkadaşa gönder')"); p.wait_for_selector("dialog >> text=karşılıklı takipleşmen gerekir")
+        R.check(f"{boy} karşılıklı takip yokken gönderilemiyor", p.locator("dialog button:text-is('@ayse')").count() == 0); p.keyboard.press("Escape"); p.evaluate("document.querySelector('dialog [aria-label]')?.click()")
+        p.evaluate("db['takipciler/deneme/kisiler/ayse']={uid:'u2',hedef:'u1'}")
+        p.click(".kisiprofil .satirlar li button[aria-label='Diğer'] >> nth=0"); p.click("dialog button:text-is('Arkadaşa gönder')"); p.click("dialog button:text-is('@ayse')")
+        p.wait_for_function("Object.keys(db).some(k=>k.startsWith('gelen/ayse/ogeler/deneme_s'))")
+        d = p.evaluate("db[Object.keys(db).find(k=>k.startsWith('gelen/ayse/ogeler/deneme_s'))]")
+        R.check(f"{boy} şarkı gönderildi, yalnızca beklenen alanlar", sorted(d) == ["ad", "kimden", "sarkilar", "t", "tip", "uid"] and d["tip"] == "sarki" and len(d["sarkilar"]) == 1 and "preview" not in d["sarkilar"][0])
+        p.evaluate("db['gelen/deneme/ogeler/ayse_s5']=" + json.dumps({"kimden": "ayse", "uid": "u2", "t": 1, "tip": "sarki", "ad": "x", "sarkilar": [track(5)]}) + ";db['gelen/deneme/ogeler/ayse_l1']=" + json.dumps({"kimden": "ayse", "uid": "u2", "t": 2, "tip": "liste", "ad": "<b>Yaz</b>", "sarkilar": [track(6), track(7)]}) + ";db['gelen/deneme/ogeler/kotu']={kimden:'KÖTÜ!',tip:'sarki',t:3,sarkilar:[]}")
+        p.evaluate("location.hash='#/gelen'"); p.wait_for_selector(".gelen")
+        R.check(f"{boy} gelen kutusu: iki geçerli öğe, bozuk olan yok", p.locator(".gelen").count() == 2 and "<b>Yaz</b>" in p.inner_text(".gelen >> nth=0") and p.locator(".gelen b b").count() == 0)
+        p.click(".gelen >> nth=1 >> button:text-is('Favoriye ekle')"); R.check(f"{boy} gelen şarkı favoriye eklenir", p.evaluate("JSON.parse(localStorage.fav).some(x=>x.id===5)"))
+        p.click(".gelen >> nth=1 >> button:text-is('Sil')"); p.wait_for_function("!db['gelen/deneme/ogeler/ayse_s5']"); R.check(f"{boy} gelen öğe silinir", True)
+        p.click(".gelen >> nth=0 >> button:text-is('Listeme ekle')"); p.wait_for_function("JSON.parse(localStorage.listeler||'[]').some(x=>x.ad==='<b>Yaz</b>' && x.l.length===2)"); R.check(f"{boy} gelen playlist listeye eklenir", True)
+        R.check(f"{boy} gelen kutusunda taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        W = "%d-W%02d" % date.today().isocalendar()[:2]
+        p.evaluate("localStorage.y_hafta=JSON.stringify({w:'%s',p:700});degis('profiles/ayse',{...db['profiles/ayse'],hafta:{w:'%s',p:500}})" % (W, W))
+        p.evaluate("location.hash='#/oyunlar'"); p.wait_for_selector(".hafta li")
+        R.check(f"{boy} haftalık sıralama: ben 700 önde, ayse 500", p.locator(".hafta li").count() == 2 and "ben" in (p.get_attribute(".hafta li >> nth=0", "class") or "") and "500 puan" in p.inner_text(".hafta li >> nth=1"))
+        p.evaluate("degis('profiles/ayse',{...db['profiles/ayse'],hafta:{w:'2020-W01',p:900}})"); p.evaluate("location.hash='#/'"); p.evaluate("location.hash='#/oyunlar'"); p.wait_for_selector(".hafta li")
+        R.check(f"{boy} eski haftanın puanı sayılmıyor", p.locator(".hafta li").count() == 1)
+        R.check(f"{boy} puan varsayılan gizli", p.evaluate("!('hafta' in db['profiles/deneme'])"))
         p.click("[aria-label='Hesap']" if boy[0] < 1000 else ".hesapdugme")
         kutu = p.get_by_label("Adım, fotoğrafım ve hakkımda yazım herkese açık")
         R.check(f"{boy} profil kartı varsayılan kapalı", not kutu.is_checked() and p.evaluate("!db['kartlar/deneme']"))
@@ -90,6 +123,8 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
             R.check("kart açılınca yazılıyor", p.evaluate("db['kartlar/deneme'].uid") == "u1")
             kutu.uncheck(); p.click("dialog button:text-is('Kaydet')"); p.wait_for_function("!db['kartlar/deneme']")
             R.check("kart kapatınca siliniyor", True)
+            p.get_by_label("Haftalık oyun puanım herkese açık").check(); p.click("dialog button:text-is('Kaydet')"); p.wait_for_function("db['profiles/deneme'].hafta && db['profiles/deneme'].hafta.p===700")
+            R.check("puan açılınca profile yazılıyor", True)
         R.check(f"{boy} sayfa hatası yok", not err, err)
 with app(account="out") as (p, err, calls):
     p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_selector("text=Arkadaşlarını görmek için giriş yap.")

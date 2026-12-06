@@ -14,16 +14,16 @@ import { Cevrimdisi, PaylasilanListe } from "./ek";
 import { Oyunlar } from "./oyun";
 import { AktarPenceresi, spotifyDonus } from "./aktarim";
 import { BenzerSayfa, Orta } from "./benzer";
-import { Arkadaslar, Avatar, HesapPenceresi, Kilit, KullaniciSayfa, Profil, hesapBaslat, hesapPenceresi, useHesap } from "./hesap";
+import { Arkadaslar, Avatar, GonderPenceresi, HesapPenceresi, Kilit, KullaniciSayfa, Profil, hesapBaslat, hesapPenceresi, useHesap } from "./hesap";
 const MENU = [["", "ev", "Ana Sayfa"], ["ara", "ara", "Ara"], ["kesfet", "kesif", "Keşfet"], ["listelerim", "liste", "Playlist"], ["favoriler", "kalp", "Favoriler"], ["gecmis", "saat", "Geçmiş"], ["oyunlar", "oyun", "Oyunlar"]];
 const GIRIS = ["listelerim", "favoriler", "gecmis"];
 const oku = () => location.hash.replace(/^#\/?/, "").split("/").map(x => { try { return decodeURIComponent(x); } catch { return x; } });
 function Sayfa({ y }: { y: string[] }) {
   const [a, b = ""] = y, sayi = /^\d+$/.test(b), hs = useHesap(), girisli = hs.durum === "yok" || hs.durum === "acik";
-  if (!a) return <S.Ana />; if (a === "ara") return <S.AraSayfa q={b} />; if (a === "kesfet") return <S.Kesfet />; if (a === "benzer" && sayi) return <BenzerSayfa id={b} />; if (a === "kaydir") return <Kaydir />; if (a === "muzik") return <MuzikProfili />; if (a === "ozel") return <SanaOzel />; if (a === "orta") return <Orta />; if (a === "oyunlar") return <Oyunlar />; if (a.startsWith("liste=")) return <PaylasilanListe kod={a.slice(6)} />; if (a.startsWith("yaris=")) return <Oyunlar yaris={a.slice(6)} />; if (a === "tur" && b) return <S.Tur q={b} />;
+  if (!a) return <S.Ana />; if (a === "ara") return <S.AraSayfa q={b} />; if (a === "kesfet") return <S.Kesfet />; if (a === "ruh") return <S.Ruh />; if (a === "benzer" && sayi) return <BenzerSayfa id={b} />; if (a === "kaydir") return <Kaydir />; if (a === "muzik") return <MuzikProfili />; if (a === "ozel") return <SanaOzel />; if (a === "orta") return <Orta />; if (a === "oyunlar") return <Oyunlar />; if (a.startsWith("liste=")) return <PaylasilanListe kod={a.slice(6)} />; if (a.startsWith("yaris=")) return <Oyunlar yaris={a.slice(6)} />; if (a === "tur" && b) return <S.Tur q={b} />;
   if (a === "sanatci" && sayi) return <S.SanatciSayfa id={b} />; if (a === "album" && sayi) return <S.AlbumSayfa id={b} />; if (a === "liste" && sayi) return <S.ListeSayfa id={b} />;
   if (a === "listelerim") return <S.Listelerim />; if (a === "benim-liste") return <S.BenimListe id={b} />; if (a === "favoriler") return <S.Favoriler t={b || "sarki"} />;
-  if (a === "gecmis") return <S.Gecmis />; if (a === "ayarlar") return <Kilit metin="Ayarları görmek için giriş yap."><S.Ayarlar /></Kilit>; if (a === "profil") return <Profil />; if (a === "arkadaslar" || a === "arkadas-ara" || a === "takipciler") return <Arkadaslar sayfa={a} />; if (a === "u") return <KullaniciSayfa ad={b} />; if (a === "premium") return <S.Premium />;
+  if (a === "gecmis") return <S.Gecmis />; if (a === "ayarlar") return <Kilit metin="Ayarları görmek için giriş yap."><S.Ayarlar /></Kilit>; if (a === "profil") return <Profil />; if (a === "arkadaslar" || a === "arkadas-ara" || a === "takipciler" || a === "gelen") return <Arkadaslar sayfa={a} />; if (a === "u") return <KullaniciSayfa ad={b} />; if (a === "premium") return <S.Premium />;
   if (a === "kitaplik") return <><h1>Kitaplık</h1><nav className="kitaplik">{[["profil", "kisi", "Profil"], ["arkadaslar", "kisi", "Arkadaşlar"], ["ozel", "kesif", "Sana özel"], ["muzik", "mik", "Müzik profilim"], ["listelerim", "liste", "Playlist'lerim"], ["favoriler/album", "kitap", "Albümler"], ["oyunlar", "oyun", "Oyunlar"], ["gecmis", "saat", "Geçmiş"], ["ayarlar", "ayar", "Ayarlar"], ["premium", "tac", "SONİVA Premium"]].filter(m => girisli || ![...GIRIS, "favoriler/album", "profil", "arkadaslar", "ozel", "muzik", "ayarlar"].includes(m[0])).map(m => <a key={m[0]} href={"#/" + m[0]}><Ikon a={m[1]} />{m[2]}</a>)}</nav></>;
   return <Bos baslik="Sayfa bulunamadı"><a className="dugme" href="#/">Ana sayfa</a></Bos>;
 }
@@ -45,7 +45,7 @@ function Uygulama() {
     <Cevrimdisi /><main key={y.join("/")}><Sayfa y={y} /></main>
     {c.sirada && !!c.kuyruk.length && <aside className="sirapanel"><header><h3>Çalma sırası</h3><button className="yuvar" aria-label="Sırayı kapat" onClick={() => koy({ sirada: false })}><Ikon a="kapat" /></button></header><SiraListesi /></aside>}
     <footer className="alt"><AltCalar /><nav className="altmenu">{[MENU[0], MENU[1], MENU[2]].map(m => <a key={m[0]} href={"#/" + m[0]} aria-current={secili(m[0]) || (m[0] === "" && !su ? "page" : undefined)}><Ikon a={m[1]} /><span>{m[2]}</span></a>)}<a href="#/kitaplik" aria-current={kitaplikta ? "page" : undefined}><Ikon a="kitap" /><span>Kitaplık</span></a></nav></footer>
-    {c.tam && <TamEkran />}{h.pencere && <HesapPenceresi />}<AktarPenceresi />{dilsor && <DilSorusu sonra={() => setDilsor(false)} />}{tanit && !dilsor && <Tanitim kapat={() => { try { localStorage.setItem("tanitildi", "1"); } catch {} setTanit(false); }} />}<div className="bildirim" role="status">{mesaj}</div>
+    {c.tam && <TamEkran />}{h.pencere && <HesapPenceresi />}<GonderPenceresi /><AktarPenceresi />{dilsor && <DilSorusu sonra={() => setDilsor(false)} />}{tanit && !dilsor && <Tanitim kapat={() => { try { localStorage.setItem("tanitildi", "1"); } catch {} setTanit(false); }} />}<div className="bildirim" role="status">{mesaj}</div>
   </div>;
 }
 sayac.f = say;

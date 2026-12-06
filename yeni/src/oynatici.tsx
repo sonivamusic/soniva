@@ -34,7 +34,7 @@ export function SiraListesi() {
 }
 type Soz = { metin: string; zaman: { t: number; s: string }[] } | null;
 const kucuk = (s: string) => s.toLocaleLowerCase("tr").replace(/\s*[([].*?[)\]]/g, "").trim();
-async function sozGetir(p: Sarki): Promise<Soz> {
+export async function sozGetir(p: Sarki): Promise<Soz> {
   const r = await fetch("https://lrclib.net/api/search?track_name=" + encodeURIComponent(kucuk(p.title)) + "&artist_name=" + encodeURIComponent(p.artist.name), { referrerPolicy: "no-referrer" }); if (!r.ok) throw Error();
   const x = (await r.json()).find((x: any) => x.plainLyrics && kucuk(String(x.trackName)) === kucuk(p.title) && kucuk(String(x.artistName)).includes(kucuk(p.artist.name)));
   return x ? { metin: String(x.plainLyrics), zaman: String(x.syncedLyrics || "").split("\n").map(s => s.match(/^\[(\d+):(\d+(?:\.\d+)?)\]\s*(.+)$/)).filter(Boolean).map(m => ({ t: +m![1] * 60 + +m![2], s: m![3] })) } : null;

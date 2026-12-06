@@ -1,6 +1,6 @@
 // Playlist ekranı: şarkı ekleme, listede arama, sıralama, öneri, geri alma, kopyalama, kapak, sürükleyerek sıralama.
 import { useEffect, useRef, useState } from "react";
-import { Benim, Sarki, al, api, bildir, degistir, sade } from "./veri";
+import { Benim, Sarki, al, api, bildir, degistir, gonderAc, sade } from "./veri";
 import { Pencere, Satirlar } from "./bilesen";
 import { cal } from "./calar";
 import { karistir } from "./benzer";
@@ -20,7 +20,7 @@ export function ListeIcerik({ x }: { x: Benim }) {
   const sirala = (v: string) => { if (!v) return; const ad = (p: Sarki) => (v === "title" ? p.title : p.artist.name); degis(x, { l: v === "ters" ? x.l.slice().reverse() : x.l.slice().sort((a, b) => ad(a).localeCompare(ad(b), "tr")) }, true); };
   const gorunen = ara.trim() ? x.l.filter(p => kucuk(p.title + " " + p.artist.name).includes(kucuk(ara.trim()))) : x.l;
   return <>
-    <div className="dugmeler"><Kapak x={x} /><button className="dugme ikincil" onClick={() => setKapak(true)}>Kapak</button><button className="dugme ikincil" onClick={() => listeEkle(x.ad + " (2)", x.l)}>Kopyasını oluştur</button>
+    <div className="dugmeler"><Kapak x={x} /><button className="dugme ikincil" onClick={() => setKapak(true)}>Kapak</button><button className="dugme ikincil" onClick={() => listeEkle(x.ad + " (2)", x.l)}>Kopyasını oluştur</button><button className="dugme ikincil" disabled={!x.l.length} onClick={() => gonderAc.f("liste", x.ad, x.l)}>Arkadaşa gönder</button>
       {!!x.l.length && <button className="dugme ikincil" onClick={oneri}>Bu listeye öneriler</button>}{!!x.l.length && <KartDugmesi x={x} />}{geriAl.has(x.id) && <button className="dugme ikincil" onClick={() => { const l = geriAl.get(x.id)!; geriAl.delete(x.id); degis(x, { l }); bildir("Geri alındı"); }}>Geri al</button>}</div>
     <small>{x.l.length} şarkı · {new Set(x.l.map(p => p.artist.name)).size} sanatçı</small>
     <form className="dugmeler" onSubmit={e => { e.preventDefault(); const t = q.trim(); if (t) getir(async () => (await api("search?limit=10&q=" + encodeURIComponent(t))).data.filter((p: Sarki) => p.preview)); }}><input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="Eklenecek şarkı veya sanatçı" aria-label="Eklenecek şarkı veya sanatçı" /><button className="dugme">Ara ve ekle</button></form>

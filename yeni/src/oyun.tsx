@@ -1,15 +1,21 @@
 // Oyunlar: tür seçimi, modlar, puan ve seri, süreli, günlük meydan okuma, iki kişilik yarış, linkle arkadaş yarışı.
 import { useEffect, useRef, useState } from "react";
-import { Sarki, al, api, bildir, oku } from "./veri";
+import { Sarki, al, api, bildir, haftaAdi, oku, yerelDegisti } from "./veri";
+import { sozGetir } from "./oynatici";
+import { HaftaSiralamasi } from "./hesap";
 import { Bos, Resim, Satirlar, git } from "./bilesen";
 import { ses } from "./calar";
 import { karistir } from "./benzer";
 const TUR: [string, string, string, string][] = [["pop", "Popüler", "", "🔥"], ["mix", "Tümü karışık", "", "🎲"], ["tpop", "Türkçe pop", "türkçe pop", "🇹🇷"], ["trap", "Türkçe rap", "türkçe rap", "🎤"], ["arabesk", "Arabesk", "arabesk", "🌙"], ["hiphop", "Hip-Hop", "hip hop hits", "🧢"], ["rb", "R&B", "r&b hits", "💜"], ["rock", "Rock", "rock classics", "🎸"], ["metal", "Metal", "metal classics", "🤘"], ["indie", "Indie", "indie hits", "🌿"], ["dans", "Dans", "dance hits", "🪩"], ["elektro", "Elektronik", "electronic", "🎛️"], ["latin", "Latin", "latin hits", "💃"], ["kpop", "K-pop", "k-pop hits", "🌸"], ["caz", "Caz", "jazz classics", "🎷"], ["80", "80'ler", "80s hits", "📼"], ["90", "90'lar", "90s hits", "💿"], ["2000", "2000'ler", "2000s hits", "📀"], ["fav", "Favorilerim", "", "❤️"]];
-const MOD: [string, string][] = [["klasik", "Şarkıyı tahmin et"], ["sanatci", "Sanatçıyı tahmin et"], ["kisa", "İlk saniyeler"], ["kapak", "Kapaktan tahmin"], ["can", "Üç can"]];
-const ACIKLAMA: Record<string, [string, string]> = { klasik: ["🎵", "Çalan şarkıyı dört seçenekten bul"], sanatci: ["🎤", "Şarkıyı kimin söylediğini bul"], kisa: ["⏱️", "2 saniyeden başla, az dinleyip bil"], kapak: ["🖼️", "Bulanık kapaktan albümü tahmin et"], can: ["❤️", "3 yanlışa kadar hakkın var"] };
+const MOD: [string, string][] = [["klasik", "Şarkıyı tahmin et"], ["sanatci", "Sanatçıyı tahmin et"], ["kisa", "İlk saniyeler"], ["kapak", "Kapaktan tahmin"], ["can", "Üç can"], ["soz", "Sözden tahmin"]];
+const ZOR: [string, string, string][] = [["kolay", "Kolay", "3 seçenek"], ["orta", "Orta", "4 seçenek"], ["zor", "Zor", "6 seçenek, 1,5 kat puan"]];
+const SIK: Record<string, number> = { kolay: 2, orta: 3, zor: 5 }, CARPAN: Record<string, number> = { kolay: 0.7, orta: 1, zor: 1.5 };
+const ACIKLAMA: Record<string, [string, string]> = { klasik: ["🎵", "Çalan şarkıyı dört seçenekten bul"], sanatci: ["🎤", "Şarkıyı kimin söylediğini bul"], kisa: ["⏱️", "2 saniyeden başla, az dinleyip bil"], kapak: ["🖼️", "Bulanık kapaktan albümü tahmin et"], can: ["❤️", "3 yanlışa kadar hakkın var"], soz: ["📝", "Şarkı sözünden şarkıyı tahmin et"] };
 const rekor = (a: string) => Number(oku("rekor_" + a)) || 0;
 const yazK = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-const anahtar = (m: string, s: boolean) => (s ? (m == "klasik" ? "sureli" : m + "_sureli") : m);
+const anahtar = (m: string, s: boolean, z = "orta") => (s ? (m == "klasik" ? "sureli" : m + "_sureli") : m) + (z == "kolay" || z == "zor" ? "_" + z : "");
+// haftalık toplam puan (arkadaş sıralaması için; yalnızca kişi açarsa buluta gider)
+function haftaEkle(p: number) { try { const w = haftaAdi(), e = oku("y_hafta"); localStorage.setItem("y_hafta", JSON.stringify({ w, p: (e?.w === w ? Number(e.p) || 0 : 0) + p })); yerelDegisti.f(); } catch {} }
 // Havuz: türe uyan birkaç farklı playlist'ten rastgele seçilir; her oyunda farklı şarkılar gelsin diye büyük tutulur
 async function sarkilar(tur: string): Promise<Sarki[]> {
   if (tur == "mix") { const k = TUR.filter(t => t[2]); tur = k[Math.floor(Math.random() * k.length)][0]; }
@@ -34,20 +40,29 @@ function useSes() {
   useEffect(() => { ses.pause(); return dur; }, []);
   return { dur, async cal(p: Sarki, saniye?: number) { dur(); ses.pause(); const x = (a.current = new Audio()); try { let u = p.preview; try { u = (await api<Sarki>("track/" + p.id, true)).preview || u; } catch {} if (a.current !== x || !u) return; x.src = u; await x.play(); if (saniye) t.current = setTimeout(() => x.pause(), saniye * 1000); } catch (e: any) { if (e?.name !== "AbortError") bildir("Çalmak için Dinle düğmesine dokun"); } } };
 }
-type Ayar = { mod: string; sureli: boolean; tur: string; tip: "tek" | "ikili" | "gunluk" | "yaris"; liste?: Sarki[]; rakip?: number | null };
+type Ayar = { mod: string; sureli: boolean; zor?: string; tur: string; tip: "tek" | "ikili" | "gunluk" | "yaris"; liste?: Sarki[]; rakip?: number | null };
 function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => void }) {
   const o = useSes(); const [havuz, setH] = useState<Sarki[] | null>(null); const [hata, setHata] = useState("");
-  const [q, setQ] = useState<{ d: Sarki; s: Sarki[] } | null>(null); const [secilen, setSec] = useState<Sarki | null>(null); const [adim, setAdim] = useState(0);
+  const [q, setQ] = useState<{ d: Sarki; s: Sarki[]; soz?: string } | null>(null); const [secilen, setSec] = useState<Sarki | null>(null); const [adim, setAdim] = useState(0);
   const [st, setSt] = useState({ dogru: 0, soru: 0, puan: 0, seri: 0, enSeri: 0, can: 3, p: [0, 0] }); const [bitti, setBitti] = useState(false); const [kalan, setKalan] = useState(60);
-  const deste = useRef<Sarki[]>([]), kacan = useRef<Sarki[]>([]), basla = useRef(0), eski = useRef(rekor(anahtar(a.mod, a.sureli))), zaman = useRef<any>(0);
+  const deste = useRef<Sarki[]>([]), kacan = useRef<Sarki[]>([]), basla = useRef(0), eski = useRef(rekor(anahtar(a.mod, a.sureli, a.zor))), zaman = useRef<any>(0);
   const gun = gunAdi(), sabit = a.tip === "gunluk" || a.tip === "yaris";
   const metin = (t: Sarki) => (a.mod === "sanatci" ? t.artist.name : t.title + " · " + t.artist.name);
-  useEffect(() => { let iptal = false; (async () => { let l = a.liste || (await sarkilar(a.tur)); if (a.mod === "kapak") l = l.filter(t => t.album.cover_medium || t.album.cover_small); else l = l.filter(t => t.preview || a.tur === "fav"); if (a.tip !== "yaris") l = [...new Map(l.map(t => [metin(t), t])).values()]; if (a.tip === "gunluk") l = l.sort((x, y) => karma(gun + x.id) - karma(gun + y.id)); if (iptal) return; if (l.length < (a.tip === "gunluk" ? 5 : 4)) setHata(a.tur === "fav" ? "Favorilerinde en az 4 farklı şarkı olmalı." : "Sonuç bulunamadı."); else setH(l); })().catch(() => !iptal && setHata("Şarkılar yüklenemedi.")); return () => { iptal = true; clearTimeout(zaman.current); }; }, []);
+  useEffect(() => { let iptal = false; (async () => { let l = a.liste || (await sarkilar(a.tur)); if (a.mod === "kapak") l = l.filter(t => t.album.cover_medium || t.album.cover_small); else if (a.mod === "soz") l = l.filter(t => t.title && t.artist?.name); else l = l.filter(t => t.preview || a.tur === "fav"); if (a.tip !== "yaris") l = [...new Map(l.map(t => [metin(t), t])).values()]; if (a.tip === "gunluk") l = l.sort((x, y) => karma(gun + x.id) - karma(gun + y.id)); if (iptal) return; if (l.length < (a.tip === "gunluk" ? 5 : 4)) setHata(a.tur === "fav" ? "Favorilerinde en az 4 farklı şarkı olmalı." : "Sonuç bulunamadı."); else setH(l); })().catch(() => !iptal && setHata("Şarkılar yüklenemedi.")); return () => { iptal = true; clearTimeout(zaman.current); }; }, []);
   const toplam = !havuz ? 0 : a.tip === "gunluk" ? 5 : a.tip === "yaris" ? havuz.length : a.tip === "ikili" ? Math.min(10, havuz.length - (havuz.length % 2)) : a.sureli || a.mod === "can" ? Infinity : Math.min(10, havuz.length);
+  // Sözden tahmin: sözü olan bir şarkı bulunana kadar sıradakileri dener
+  const sozSor = async (d: Sarki, s: Sarki[], deneme: number) => {
+    let soz = "";
+    try { const v = await sozGetir(d); const t = (v?.metin || "").split("\n").map(x => x.trim()).filter(x => x.length > 8 && !x.startsWith("[") && !x.toLocaleLowerCase("tr").includes(d.title.toLocaleLowerCase("tr").replace(/\s*[([].*/, ""))); if (t.length >= 4) { const i = Math.floor(Math.random() * (t.length - 1)); soz = t[i] + "\n" + t[i + 1]; } } catch {}
+    if (soz) { setQ({ d, s, soz }); basla.current = Date.now(); return; }
+    if (deneme >= 8 || !deste.current.length) { setHata("Sözler alınamadı."); return; }
+    const n = deste.current.pop()!; gorulduYaz(n.id); sozSor(n, karistir([n, ...karistir(havuz!.filter(t => t !== n)).slice(0, a.tip === "tek" ? SIK[a.zor || "orta"] : 3)]), deneme + 1);
+  };
   const sor = (n: number) => {
     if (!havuz) return; let d: Sarki, s: Sarki[]; const tohum = a.tip === "gunluk" ? gun : havuz.map(t => t.id).join(".");
     if (sabit) { d = havuz[n]; s = [d, ...havuz.filter(t => t !== d).sort((x, y) => karma(tohum + n + x.id) - karma(tohum + n + y.id)).slice(0, 3)].sort((x, y) => karma("s" + n + x.id) - karma("s" + n + y.id)); }
-    else { if (!deste.current.length) { const g = new Set(gorulen()); deste.current = [...karistir(havuz.filter(t => g.has(t.id))), ...karistir(havuz.filter(t => !g.has(t.id)))]; } d = deste.current.pop()!; gorulduYaz(d.id); s = karistir([d, ...karistir(havuz.filter(t => t !== d)).slice(0, 3)]); }
+    else { if (!deste.current.length) { const g = new Set(gorulen()); deste.current = [...karistir(havuz.filter(t => g.has(t.id))), ...karistir(havuz.filter(t => !g.has(t.id)))]; } d = deste.current.pop()!; gorulduYaz(d.id); s = karistir([d, ...karistir(havuz.filter(t => t !== d)).slice(0, a.tip === "tek" ? SIK[a.zor || "orta"] : 3)]); }
+    if (a.mod === "soz" && !sabit) { setSec(null); setAdim(0); sozSor(d, s, 0); return; }
     setQ({ d, s }); setSec(null); setAdim(0); basla.current = Date.now(); if (a.mod !== "kapak") o.cal(d, a.mod === "kisa" ? 2 : undefined);
   };
   useEffect(() => { if (havuz) sor(0); }, [havuz]);
@@ -55,10 +70,10 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
   const sonraki = (s = st) => { if (s.soru >= toplam || s.can <= 0) { o.dur(); setBitti(true); } else sor(s.soru); };
   const sec = (t: Sarki) => {
     if (secilen || bitti || !q) return; o.dur(); setSec(t); const ok = t === q.d, y = { ...st, soru: st.soru + 1, p: st.p.slice() };
-    if (ok) { y.dogru++; y.seri++; y.enSeri = Math.max(y.enSeri, y.seri); const taban = a.mod === "kisa" ? [150, 100, 60][adim] : 100; y.puan += taban + Math.max(0, 50 - Math.floor((Date.now() - basla.current) / 200)) + 10 * Math.min(y.seri - 1, 10); if (a.tip === "ikili") y.p[st.soru % 2]++; }
+    if (ok) { y.dogru++; y.seri++; y.enSeri = Math.max(y.enSeri, y.seri); const taban = a.mod === "kisa" ? [150, 100, 60][adim] : 100; y.puan += Math.round((taban + Math.max(0, 50 - Math.floor((Date.now() - basla.current) / 200)) + 10 * Math.min(y.seri - 1, 10)) * (a.tip === "tek" ? CARPAN[a.zor || "orta"] : 1)); if (a.tip === "ikili") y.p[st.soru % 2]++; }
     else { y.seri = 0; kacan.current.push(q.d); if (a.mod === "can") y.can--; }
-    setSt(y);
-    if (a.tip === "tek") { const k = anahtar(a.mod, a.sureli); if (y.dogru > rekor(k)) yazK("rekor_" + k, y.dogru); if (y.puan > rekor("puan")) yazK("rekor_puan", y.puan); }
+    setSt(y); if ((a.tip === "tek" || a.tip === "gunluk") && y.puan > st.puan) haftaEkle(y.puan - st.puan);
+    if (a.tip === "tek") { const k = anahtar(a.mod, a.sureli, a.zor); if (y.dogru > rekor(k)) yazK("rekor_" + k, y.dogru); if (y.puan > rekor("puan")) yazK("rekor_puan", y.puan); }
     if (a.tip === "gunluk") { const e = oku("gunluk") || {}, dun = new Date(); dun.setDate(dun.getDate() - 1); const seri = e.gun === gun ? e.seri : e.gun === gunAdi(dun) ? e.seri + 1 : 1; yazK("gunluk", { gun, skor: y.dogru, seri }); }
     if (a.sureli && y.can > 0) zaman.current = setTimeout(() => sonraki(y), 700);
   };
@@ -67,22 +82,22 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
   const url = a.tip === "yaris" ? location.origin + location.pathname + "#yaris=" + kodla({ i: havuz.map(t => t.id), s: st.dogru }) : "";
   if (bitti) return <div className="oyun"><h2>{a.sureli && !kalan ? "Süre doldu!" : "Oyun bitti!"}</h2>
     {a.tip === "ikili" ? <><b className="skor">{st.p[0]} – {st.p[1]}</b><p>{st.p[0] === st.p[1] ? "Berabere!" : "Kazanan: " + (st.p[0] > st.p[1] ? 1 : 2) + ". oyuncu"}</p></> : <b className="skor">{st.dogru} / {st.soru}</b>}
-    {a.tip === "tek" && <><p>Puan: {st.puan} · En uzun seri: {st.enSeri}</p><small>En yüksek skor: {rekor(anahtar(a.mod, a.sureli))}</small>{st.dogru > eski.current && <b>Yeni rekor!</b>}</>}
+    {a.tip === "tek" && <><p>Puan: {st.puan} · En uzun seri: {st.enSeri}</p><small>En yüksek skor: {rekor(anahtar(a.mod, a.sureli, a.zor))}</small>{st.dogru > eski.current && <b>Yeni rekor!</b>}</>}
     {a.tip === "yaris" && (a.rakip == null ? <p>Şimdi linki arkadaşına gönder; o da aynı soruları çözsün.</p> : <><p>Arkadaşının skoru: {a.rakip}/{havuz.length}</p><b>{st.dogru > a.rakip ? "Sen kazandın!" : st.dogru < a.rakip ? "Arkadaşın kazandı." : "Berabere!"}</b></>)}
     <div className="dugmeler">{a.tip === "yaris" ? <button className="dugme" onClick={() => paylas("SONİVA yarışı", url)}>Yarış linkini gönder</button> : a.tip !== "gunluk" && <button className="dugme" onClick={yeniden}>Tekrar oyna</button>}{a.tip !== "ikili" && <button className="dugme ikincil" onClick={() => paylas(`SONİVA oyun: ${st.dogru}/${st.soru}` + (a.tip === "tek" ? ` · ${st.puan} puan` : "") + " " + location.origin + location.pathname)}>Skoru paylaş</button>}{geri}</div>
     {!!kacan.current.length && a.tip === "tek" && <div className="kacan"><h2>Kaçırdığın şarkılar</h2><Satirlar l={kacan.current.slice(0, 10)} /></div>}</div>;
   const SURE = [2, 5, 10];
   return <div className="oyun">{a.sureli && <b className="skor">{kalan} sn</b>}
     <div className="oyunbilgi">{a.tip === "ikili" ? <><span>1. oyuncu: {st.p[0]}</span><span>2. oyuncu: {st.p[1]}</span></> : <><span>{st.dogru} / {st.soru}</span>{a.tip === "tek" && <><span>Puan: {st.puan}</span><span>Seri: {st.seri}</span></>}</>}{toplam !== Infinity && <span>Soru {Math.min(st.soru + (secilen ? 0 : 1), toplam)}/{toplam}</span>}{a.mod === "can" && <span aria-label={st.can + " can"}>{"❤️".repeat(st.can) + "🖤".repeat(3 - st.can)}</span>}{a.rakip != null && <span>Rakip: {a.rakip}</span>}</div>
-    <h2>{a.tip === "ikili" ? `Sıra: ${((secilen ? st.soru - 1 : st.soru) % 2) + 1}. oyuncu` : a.mod === "sanatci" ? "Hangi sanatçı?" : a.mod === "kapak" ? "Bu hangi albüm kapağı?" : "Hangi şarkı?"}</h2>
-    {a.mod === "kapak" ? <div className={"oyunkapak" + (secilen ? "" : " bulanik")}><Resim src={q.d.album.cover_medium || q.d.album.cover_small} ad="?" /></div> : <div className="dugmeler"><button className="dugme" disabled={!!secilen} onClick={() => o.cal(q.d, a.mod === "kisa" ? SURE[adim] : undefined)}>{a.mod === "kisa" ? SURE[adim] + " saniye dinle" : "Dinle"}</button>{a.mod === "kisa" && <button className="dugme ikincil" disabled={adim === 2 || !!secilen} onClick={() => { setAdim(adim + 1); o.cal(q.d, SURE[adim + 1]); }}>Biraz daha</button>}</div>}
+    <h2>{a.tip === "ikili" ? `Sıra: ${((secilen ? st.soru - 1 : st.soru) % 2) + 1}. oyuncu` : a.mod === "soz" ? "Bu sözler hangi şarkıdan?" : a.mod === "sanatci" ? "Hangi sanatçı?" : a.mod === "kapak" ? "Bu hangi albüm kapağı?" : "Hangi şarkı?"}</h2>
+    {a.mod === "soz" ? <blockquote className="oyunsoz" translate="no">{q.soz}</blockquote> : a.mod === "kapak" ? <div className={"oyunkapak" + (secilen ? "" : " bulanik")}><Resim src={q.d.album.cover_medium || q.d.album.cover_small} ad="?" /></div> : <div className="dugmeler"><button className="dugme" disabled={!!secilen} onClick={() => o.cal(q.d, a.mod === "kisa" ? SURE[adim] : undefined)}>{a.mod === "kisa" ? SURE[adim] + " saniye dinle" : "Dinle"}</button>{a.mod === "kisa" && <button className="dugme ikincil" disabled={adim === 2 || !!secilen} onClick={() => { setAdim(adim + 1); o.cal(q.d, SURE[adim + 1]); }}>Biraz daha</button>}</div>}
     <div className="siklar">{q.s.map(t => <button key={t.id} translate="no" disabled={!!secilen} className={secilen ? (t === q.d ? "dogru" : t === secilen ? "yanlis" : "") : ""} onClick={() => sec(t)}>{metin(t)}</button>)}</div>
     <p role="status">{secilen ? (secilen === q.d ? "Doğru!" : "Yanlış.") : ""}</p>
     <div className="dugmeler">{secilen && !a.sureli && <button className="dugme" onClick={() => sonraki()}>{st.soru >= toplam || st.can <= 0 ? "Sonucu gör" : "Sonraki soru"}</button>}{geri}</div></div>;
 }
 export function Oyunlar({ yaris }: { yaris?: string }) {
-  const [tur, setT] = useState("pop"); const [sureli, setS] = useState(false); const [a, setA] = useState<(Ayar & { no: number }) | null>(null); const [davet, setDavet] = useState<{ liste: Sarki[]; rakip: number } | null>(null); const [hata, setHata] = useState("");
-  const baslat = (y: Partial<Ayar>) => setA({ mod: "klasik", sureli: false, tur: "pop", tip: "tek", ...y, no: Date.now() });
+  const [tur, setT] = useState("pop"); const [sureli, setS] = useState(false); const [zor, setZ] = useState(() => { const v = oku("y_zorluk"); return ZOR.some(z => z[0] === v) ? String(v) : "orta"; }); const [a, setA] = useState<(Ayar & { no: number }) | null>(null); const [davet, setDavet] = useState<{ liste: Sarki[]; rakip: number } | null>(null); const [hata, setHata] = useState("");
+  const baslat = (y: Partial<Ayar>) => setA({ mod: "klasik", sureli: false, tur: "pop", tip: "tek", zor, ...y, no: Date.now() });
   useEffect(() => { if (!yaris) return; let iptal = false; setA(null); setDavet(null); setHata(""); (async () => { const v = JSON.parse(atob(yaris.replace(/-/g, "+").replace(/_/g, "/"))); if (!Array.isArray(v.i) || v.i.length < 4 || v.i.length > 8 || !v.i.every((x: any) => Number.isSafeInteger(x) && x > 0) || new Set(v.i).size != v.i.length || !Number.isInteger(v.s) || v.s < 0 || v.s > v.i.length) throw 0; const l = await Promise.all(v.i.map((i: number) => api<Sarki>("track/" + i))); if (l.some(t => !t.preview)) throw 0; if (!iptal) setDavet({ liste: l, rakip: v.s }); })().catch(() => !iptal && setHata("Geçersiz yarış linki.")); return () => { iptal = true; }; }, [yaris]);
   const yeniYaris = async () => { try { const l = [...new Map<string, Sarki>(karistir<Sarki>((await api("chart/0/tracks?limit=50")).data.filter((t: Sarki) => t.preview)).map(t => [t.title + "|" + t.artist.name, t])).values()].slice(0, 8); if (l.length < 4) throw 0; baslat({ tip: "yaris", liste: l, rakip: null }); } catch { bildir("Yarış hazırlanamadı."); } };
   if (a) return <><h1>Oyunlar</h1><Oyun key={a.no} a={a} cik={() => { setA(null); if (yaris) git("#/oyunlar"); }} yeniden={() => setA({ ...a, no: Date.now() })} /></>;
@@ -93,11 +108,13 @@ export function Oyunlar({ yaris }: { yaris?: string }) {
     <div className="oyunozet"><span><b>{rekor("puan")}</b><small>En yüksek puan</small></span><span><b>{g?.seri || 0}</b><small>Günlük seri</small></span><span><b>{Math.max(...MOD.map(m => rekor(anahtar(m[0], false))))}</b><small>En iyi skor</small></span></div>
     <h2 className="oyunbaslik">Müzik türü</h2><small className="soluk">{tur === "mix" ? "Her soru rastgele bir türden gelir." : tur === "fav" ? "Beğendiğin şarkılardan sorulur." : `Sorular ${TUR.find(t => t[0] === tur)![1]} şarkılarından gelir.`}</small>
     <div className="cipler" role="group" aria-label="Müzik türü">{TUR.map(t => <button key={t[0]} aria-pressed={tur === t[0]} onClick={() => setT(t[0])}><span aria-hidden="true">{t[3]}</span> {t[1]}</button>)}</div>
+    <h2 className="oyunbaslik">Zorluk</h2>
+    <div className="cipler" role="group" aria-label="Zorluk">{ZOR.map(z => <button key={z[0]} aria-pressed={zor === z[0]} onClick={() => { setZ(z[0]); try { localStorage.setItem("y_zorluk", JSON.stringify(z[0])); } catch {} }}>{z[1]}</button>)}</div><small className="soluk">{ZOR.find(z => z[0] === zor)![2]}</small> <small className="soluk">Günlük meydan okuma ve yarışlar herkes için aynıdır.</small>
     <label className="sureli"><input type="checkbox" checked={sureli} onChange={e => setS(e.target.checked)} /> Süreli (60 sn): zamana karşı oyna</label>
     <h2 className="oyunbaslik">Tek başına</h2>
-    <div className="oyunmenu">{MOD.map((m, i) => <button key={m[0]} className={"turkart k" + ((i % 4) + 1)} onClick={() => baslat({ mod: m[0], sureli, tur })}><span className="oyunsimge" aria-hidden="true">{ACIKLAMA[m[0]][0]}</span><b>{m[1]}</b><small>{ACIKLAMA[m[0]][1]}</small><small className="rekoretiket">Rekor: {rekor(anahtar(m[0], sureli))}</small></button>)}
+    <div className="oyunmenu">{MOD.map((m, i) => <button key={m[0]} className={"turkart k" + ((i % 4) + 1)} onClick={() => baslat({ mod: m[0], sureli, tur, zor })}><span className="oyunsimge" aria-hidden="true">{ACIKLAMA[m[0]][0]}</span><b>{m[1]}</b><small>{ACIKLAMA[m[0]][1]}</small><small className="rekoretiket">Rekor: {rekor(anahtar(m[0], sureli))}</small></button>)}
       <button className="turkart k2" onClick={() => (bugun ? bildir("Bugünkü hakkını kullandın. Yarın tekrar gel.") : baslat({ tip: "gunluk" }))}><span className="oyunsimge" aria-hidden="true">📅</span><b>Günlük meydan okuma</b><small>{bugun ? `Bugün ${g.skor}/5 · seri ${g.seri}` : "5 soru, günde bir. Seriyi bozma."}</small></button></div>
-    <h2 className="oyunbaslik">Arkadaşlarla</h2>
+    <h2 className="oyunbaslik">Arkadaşlarla</h2><HaftaSiralamasi puan={Number(oku("y_hafta")?.w === haftaAdi() ? oku("y_hafta").p : 0) || 0} />
     <div className="oyunmenu"><button className="turkart k3" onClick={() => baslat({ tip: "ikili" })}><span className="oyunsimge" aria-hidden="true">🎮</span><b>İki kişilik yarış</b><small>Aynı cihazda sırayla</small></button>
       <button className="turkart k4" onClick={yeniYaris}><span className="oyunsimge" aria-hidden="true">🏁</span><b>Arkadaşınla yarış</b><small>8 soru çöz, linki gönder</small></button></div>
 </>;

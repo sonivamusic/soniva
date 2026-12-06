@@ -1,6 +1,6 @@
 // Ortak parçalar: kartlar, şarkı satırı, pencereler, yükleme/boş/hata durumları.
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { Album, Liste, Sanatci, Sarki, bildir, degistir, favDegistir, resimUygun, sade, useDurum } from "./veri";
+import { Album, Liste, Sanatci, Sarki, bildir, degistir, favDegistir, gonderAc, resimUygun, sade, useDurum } from "./veri";
 import { cal, simdiki, sirayaEkle, useCalar, ses } from "./calar";
 import { Ikon, Logo } from "./ikon";
 export const git = (yol: string) => { location.hash = yol; };
@@ -53,6 +53,7 @@ function SarkiMenu({ p, kapat, ek }: { p: Sarki; kapat: () => void; ek?: ReactNo
     <a href={"#/benzer/" + p.id} onClick={kapat}>Benzer şarkıları bul</a>
     <DisaridaAc p={p} />
     <button onClick={() => { sirayaEkle(p); kapat(); }}>Sıraya ekle</button>
+    <button onClick={() => { kapat(); gonderAc.f("sarki", p.title, [p]); }}>Arkadaşa gönder</button>
     <a href={"#/sanatci/" + p.artist.id} onClick={kapat}>Sanatçıya git</a>
     {!!p.album?.id && <a href={"#/album/" + p.album.id} onClick={kapat}>Albüme git</a>}
     {ek && <div onClick={kapat}>{ek}</div>}

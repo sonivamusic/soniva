@@ -73,3 +73,8 @@ export function favDegistir(tur: keyof Durum["fav"], o: any) {
 let bildirimF: (m: string) => void = () => {};
 export const bildirimBagla = (f: (m: string) => void) => { bildirimF = f; };
 export function bildir(m: string) { bildirimF(m); }
+
+// ISO hafta adı (haftalık oyun sıralaması için): örn. 2026-W49
+export const haftaAdi = (d = new Date()) => { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const g = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - g); const y = t.getUTCFullYear(); return y + "-W" + String(Math.ceil(((+t - +new Date(Date.UTC(y, 0, 1))) / 864e5 + 1) / 7)).padStart(2, "0"); };
+// "Arkadaşa gönder" penceresini hesap.tsx bağlar
+export const gonderAc = { f: (_tip: "sarki" | "liste", _ad: string, _l: Sarki[]) => {} };

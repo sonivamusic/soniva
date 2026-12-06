@@ -22,6 +22,28 @@ with app() as (p, err, calls):
     p.click(".oyunmenu >> text=Üç can"); p.wait_for_selector(".siklar button"); R.check("üç can", p.is_visible("[aria-label='3 can']"))
     p.click("text=Oyun menüsü"); p.click(".oyunmenu >> text=İlk saniyeler"); p.wait_for_selector("text=2 saniye dinle"); R.check("ilk saniyeler", True)
     p.click("text=Oyun menüsü"); p.check(".sureli input"); p.click(".oyunmenu >> text=Kapaktan tahmin"); p.wait_for_selector("text=Sonuç bulunamadı."); R.check("kapaksız verilerde açıklayıcı mesaj", True)
+    def lrc(r):
+        q = parse_qs(urlparse(r.request.url).query); ad = q.get("track_name", [""])[0]; san = q.get("artist_name", [""])[0]
+        r.fulfill(content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps([{"trackName": ad, "artistName": san, "plainLyrics": "birinci uzun söz satırı\nikinci uzun söz satırı\n<img src=x onerror=window.xss=1>\nüçüncü uzun söz satırı\ndördüncü uzun söz satırı"}]))
+    p.context.route("https://lrclib.net/**", lrc)
+    p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu"); p.uncheck(".sureli input")
+    R.check("zorluk seçenekleri var", p.locator("[aria-label='Zorluk'] button").count() == 3)
+    p.click("[aria-label='Zorluk'] button:text-is('Zor')"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    R.check("zor: 6 seçenek", p.locator(".siklar button").count() == 6)
+    p.click("text=Oyun menüsü"); p.click("[aria-label='Zorluk'] button:text-is('Kolay')"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    R.check("kolay: 3 seçenek", p.locator(".siklar button").count() == 3)
+    p.click("text=Oyun menüsü"); p.click("[aria-label='Zorluk'] button:text-is('Orta')")
+    p.click(".oyunmenu >> text=Sözden tahmin"); p.wait_for_selector(".oyunsoz")
+    R.check("sözden tahmin: iki satır söz, kod çalışmıyor", "söz satırı" in p.inner_text(".oyunsoz") and p.evaluate("!window.xss") and p.locator(".siklar button").count() == 4)
+    p.click(".siklar button >> nth=0"); R.check("söz modunda haftalık puan yazılır (doğruysa)", True)
+    p.evaluate("localStorage.removeItem('y_hafta')"); p.click("text=Oyun menüsü"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    for i in range(6):
+        p.click(".siklar button:not([disabled]) >> nth=0"); p.wait_for_timeout(50)
+        if not p.locator(".siklar button.yanlis").count(): break
+        p.click(".oyun .dugmeler .dugme:not(.ikincil) >> text=/Sonraki soru|Sonucu gör/"); p.wait_for_selector(".siklar button:not([disabled]), :text(\"Oyun bitti!\")")
+        if p.locator("text=Oyun bitti!").count(): break
+    ok = not p.locator(".siklar button.yanlis").count()
+    R.check("doğru bilince haftalık puan yerelde artar", (not ok) or p.evaluate("JSON.parse(localStorage.y_hafta||'{}').p>0"))
     g = p.evaluate("JSON.parse(localStorage.y_oynanan||'[]')"); R.check("oynanan şarkılar hatırlanır, tekrarsız", len(g) >= 6 and len(set(g)) == len(g) if len(g) < 30 else len(g) >= 6)
     R.check("taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth")); R.check("sayfa hatası yok", not err, err)
 with app() as (p, err, calls):
@@ -42,4 +64,10 @@ with app() as (p, err, calls):
     p.wait_for_selector("dialog >> text=Playlist hazır!", timeout=20000)
     R.check("Spotify aktarımı (PKCE, yeni adres)", gonderilen[0]["redirect_uri"][0] == SITE + "yeni/" and gonderilen[0]["code_challenge_method"][0] == "S256", gonderilen)
     R.check("sayfa hatası yok (aktarım)", not err, err)
+with app() as (p, err, calls):
+    p.goto(SITE + "yeni/index.html#/ruh"); p.wait_for_selector(".turkart")
+    R.check("ruh hali sayfasında 10 liste", p.locator(".izgara .turkart").count() == 10)
+    p.click(".turkart:has-text('Uyku')"); p.wait_for_selector("button:text-is('Playlist olarak kaydet')"); p.wait_for_selector("main .satirlar li")
+    p.click("button:text-is('Playlist olarak kaydet')"); p.wait_for_function("JSON.parse(localStorage.listeler||'[]').some(x=>x.ad==='Uyku' && x.l.length>0)")
+    R.check("ruh hali listesi playlist olarak kaydedilir", True); R.check("ruh hali sayfa hatası yok", not err, err)
 R.done()

@@ -38,8 +38,12 @@ service cloud.firestore {
       allow get: if giris();
       allow create, update: if giris() && adSahibi(ad)
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'fav', 'son', 'listeler', 'aktif'])
+        && request.resource.data.keys().hasOnly(['uid', 'fav', 'son', 'listeler', 'aktif', 'hafta'])
         && (!('aktif' in request.resource.data) || request.resource.data.aktif is int)
+        && (!('hafta' in request.resource.data) || (request.resource.data.hafta is map
+            && request.resource.data.hafta.keys().hasOnly(['w', 'p'])
+            && request.resource.data.hafta.w is string && request.resource.data.hafta.w.matches('^[0-9]{4}-W[0-9]{2}$')
+            && request.resource.data.hafta.p is int && request.resource.data.hafta.p >= 0 && request.resource.data.hafta.p <= 10000000))
         && olculu(request.resource.data);
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }
@@ -87,6 +91,31 @@ service cloud.firestore {
           && request.resource.data.hedef == adUid(ad);
         allow delete: if giris() && (resource.data.uid == request.auth.uid || benimAdim(ad));
       }
+    }
+
+    // Gelen kutusu: yalnızca karşılıklı takipleşenler birbirine şarkı / playlist gönderebilir.
+    // Kutuyu yalnızca sahibi okur ve siler. Belge adı gönderenin adıyla başlar, aynı şarkı tekrar gönderilince üzerine yazılır.
+    function karsilikli(ad, kimden) {
+      return exists(/databases/$(database)/documents/takipciler/$(ad)/kisiler/$(kimden))
+        && exists(/databases/$(database)/documents/takipciler/$(kimden)/kisiler/$(ad));
+    }
+    function gelenGecerli(ad, id, d) {
+      return d.keys().hasOnly(['kimden', 'uid', 't', 'tip', 'ad', 'sarkilar'])
+        && d.uid == request.auth.uid && benimAdim(d.kimden) && d.kimden != ad
+        && id.matches('^' + d.kimden + '_[a-z0-9]{1,24}$')
+        && d.t is int && d.tip in ['sarki', 'liste']
+        && d.ad is string && d.ad.size() <= 60
+        && d.sarkilar is list && d.sarkilar.size() >= 1 && d.sarkilar.size() <= 50
+        && (d.tip == 'liste' || d.sarkilar.size() == 1)
+        && karsilikli(ad, d.kimden);
+    }
+    match /gelen/{ad}/ogeler/{id} {
+      allow list: if giris() && benimAdim(ad) && request.query.limit <= 50;
+      allow get: if giris() && benimAdim(ad);
+      allow create: if giris() && gelenGecerli(ad, id, request.resource.data);
+      allow update: if giris() && gelenGecerli(ad, id, request.resource.data)
+        && resource.data.kimden == request.resource.data.kimden;
+      allow delete: if giris() && (benimAdim(ad) || resource.data.uid == request.auth.uid);
     }
   }
 }

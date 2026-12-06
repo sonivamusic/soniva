@@ -13,7 +13,7 @@ with app() as (p, err, calls):
     p.fill("[aria-label='Listede ara']", "Şarkı 1"); R.check("listede arama", p.locator(".satirlar li").count() == 1)
     p.fill("[aria-label='Listede ara']", ""); p.click("text=Bu listeye öneriler"); p.wait_for_selector(".onerilist li"); R.check("öneriler", True)
     p.click("button:text-is('Kapak')"); p.click("[aria-label='Simge 🔥']"); R.check("kapak", p.evaluate(l + "[0].simge") == "🔥"); p.keyboard.press("Escape"); p.reload()
-    p.click("button:text-is('Düzenle')"); a = p.locator(".tut").nth(0).bounding_box(); b = p.locator(".tut").nth(1).bounding_box(); once = p.evaluate(l + "[0].l[0].id")
+    p.click("button:text-is('Düzenle')"); p.locator(".tut").nth(1).scroll_into_view_if_needed(); a = p.locator(".tut").nth(0).bounding_box(); b = p.locator(".tut").nth(1).bounding_box(); once = p.evaluate(l + "[0].l[0].id")
     p.mouse.move(a["x"] + 20, a["y"] + 20); p.mouse.down(); p.mouse.move(b["x"] + 20, b["y"] + 20, steps=5); p.mouse.up(); R.check("sürükleme", p.evaluate(l + "[0].l[0].id") != once)
     p.click("button:text-is('Bitti')"); p.click("text=Kopyasını oluştur"); p.wait_for_function(l + ".length==2"); R.check("kopya", True)
     p.evaluate("localStorage.fav=localStorage.son=JSON.stringify(" + l + "[0].l)"); p.goto("about:blank"); p.goto(SITE + "yeni/index.html#/favoriler"); p.click("text=Liste olarak kaydet"); p.wait_for_function(l + ".length==3"); R.check("favorileri liste yapma", True)
