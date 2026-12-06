@@ -98,10 +98,12 @@ function ciz(baslik: string, alt: string, l: Sarki[]) {
   const yazi = (t: string, y: number, f: string, r: string) => { g.font = f; g.fillStyle = r; if (g.measureText(t).width > 900) { while (t.length > 1 && g.measureText(t + "…").width > 900) t = t.slice(0, -1); t += "…"; } g.fillText(t, 90, y); };
   yazi("♫ SONİVA", 130, "800 54px system-ui", "#fff"); yazi(baslik, 260, "800 68px system-ui", "#fff"); yazi(alt, 325, "400 36px system-ui", "#cbb6ff"); l.slice(0, 8).forEach((p, i) => { yazi(i + 1 + ".  " + p.title, 440 + i * 100, "700 40px system-ui", "#fff"); yazi(p.artist.name, 478 + i * 100, "400 28px system-ui", "#b7a6e0"); }); yazi("sonivamusic.github.io/soniva/yeni", 1305, "400 30px system-ui", "#cbb6ff"); return c;
 }
-export function SevilenSanatcilar() {
+export function SevilenSanatcilar({ son }: { son?: boolean }) {
   const d = useDurum(), say = new Map<string, [number, number]>(); const ekle = (l: Sarki[], a: number) => l.forEach(p => { const v = say.get(p.artist.name) || [0, p.artist.id]; v[0] += a; say.set(p.artist.name, v); });
-  ekle(d.fav.sarki, 2); ekle(d.gecmis, 1); d.listeler.forEach(x => ekle(x.l, 1)); const l = [...say].sort((a, b) => b[1][0] - a[1][0]).slice(0, 5);
-  return <Bolum baslik="Sevdiğin sanatçılar">{l.length ? <div className="cipler">{l.map(([ad, v]) => <a key={ad} translate="no" href={"#/sanatci/" + v[1]}>{ad}</a>)}</div> : <p className="soluk">Favorilere şarkı ekledikçe burası dolacak.</p>}</Bolum>;
+  if (son) d.gecmis.forEach((p, i) => { if (!say.has(p.artist.name)) say.set(p.artist.name, [100 - i, p.artist.id]); });
+  else { ekle(d.fav.sarki, 2); ekle(d.gecmis, 1); d.listeler.forEach(x => ekle(x.l, 1)); }
+  const l = [...say].sort((a, b) => b[1][0] - a[1][0]).slice(0, son ? 10 : 5);
+  return <Bolum baslik={son ? "Son dinlenen sanatçılar" : "Sevdiğin sanatçılar"}>{l.length ? <div className="cipler">{l.map(([ad, v]) => <a key={ad} translate="no" href={"#/sanatci/" + v[1]}>{ad}</a>)}</div> : <p className="soluk">{son ? "Şarkı dinledikçe burası dolacak." : "Favorilere şarkı ekledikçe burası dolacak."}</p>}</Bolum>;
 }
 export function KartDugmesi({ x, alt }: { x: Pick<Benim, "ad" | "l">; alt?: string }) {
   const [c, setC] = useState<HTMLCanvasElement | null>(null);
