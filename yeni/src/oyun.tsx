@@ -1,6 +1,6 @@
 // Oyunlar: tür seçimi, modlar, puan ve seri, süreli, günlük meydan okuma, iki kişilik yarış, linkle arkadaş yarışı.
 import { useEffect, useRef, useState } from "react";
-import { Sarki, al, api, bildir, haftaAdi, oku, olayEkle, yerelDegisti } from "./veri";
+import { Sarki, al, api, bildir, haftaAdi, oku, olayEkle, useDurum, yerelDegisti } from "./veri";
 import { Ses, sozGetir } from "./oynatici";
 import { HaftaSiralamasi } from "./hesap";
 import { Bos, Resim, Satirlar, git } from "./bilesen";
@@ -46,7 +46,7 @@ type Ayar = { mod: string; sureli: boolean; sure?: number; zor?: string; tur: st
 function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => void }) {
   const o = useSes(); const [havuz, setH] = useState<Sarki[] | null>(null); const [hata, setHata] = useState("");
   const [q, setQ] = useState<{ d: Sarki; s: Sarki[]; soz?: string } | null>(null); const [secilen, setSec] = useState<Sarki | null>(null); const [adim, setAdim] = useState(0);
-  const [st, setSt] = useState({ dogru: 0, soru: 0, puan: 0, seri: 0, enSeri: 0, can: 3, p: [0, 0] }); const [bitti, setBitti] = useState(false); const [kalan, setKalan] = useState(a.sure || 60);
+  const [st, setSt] = useState({ dogru: 0, soru: 0, puan: 0, seri: 0, enSeri: 0, can: 3, p: [0, 0] }); const [bitti, setBitti] = useState(false); const [kalan, setKalan] = useState(a.sure || 60); const [eledi, setEledi] = useState<number[]>([]); const [jokerVar, setJoker] = useState(true); const [kazan, setKazan] = useState(0); const dd = useDurum();
   const deste = useRef<Sarki[]>([]), kacan = useRef<Sarki[]>([]), basla = useRef(0), eski = useRef(rekor(anahtar(a.mod, a.sureli, a.zor, a.sure))), zaman = useRef<any>(0);
   const gun = gunAdi(), sabit = a.tip === "gunluk" || a.tip === "yaris";
   const metin = (t: Sarki) => (a.mod === "sanatci" ? t.artist.name : t.title + " · " + t.artist.name);
@@ -72,7 +72,8 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
   const sonraki = (s = st) => { if (s.soru >= toplam || s.can <= 0) { o.dur(); setBitti(true); } else sor(s.soru); };
   const sec = (t: Sarki) => {
     if (secilen || bitti || !q) return; o.dur(); setSec(t); const ok = t === q.d, y = { ...st, soru: st.soru + 1, p: st.p.slice() };
-    if (ok) { y.dogru++; y.seri++; y.enSeri = Math.max(y.enSeri, y.seri); const taban = a.mod === "kisa" ? [150, 100, 60][adim] : 100; y.puan += Math.round((taban + Math.max(0, 50 - Math.floor((Date.now() - basla.current) / 200)) + 10 * Math.min(y.seri - 1, 10)) * (a.tip === "tek" ? CARPAN[a.zor || "orta"] : 1)); if (a.tip === "ikili") y.p[st.soru % 2]++; }
+    setKazan(0);
+    if (ok) { y.dogru++; y.seri++; y.enSeri = Math.max(y.enSeri, y.seri); const taban = a.mod === "kisa" ? [150, 100, 60][adim] : 100; y.puan += Math.round((taban + Math.max(0, 50 - Math.floor((Date.now() - basla.current) / 200)) + 10 * Math.min(y.seri - 1, 10)) * (a.tip === "tek" ? CARPAN[a.zor || "orta"] : 1)); if (eledi.length) y.puan -= Math.min(40, Math.max(0, y.puan - st.puan - 10)); if (a.tip === "ikili") y.p[st.soru % 2]++; setKazan(y.puan - st.puan); }
     else { y.seri = 0; kacan.current.push(q.d); if (a.mod === "can") y.can--; }
     setSt(y); if ((a.tip === "tek" || a.tip === "gunluk") && y.puan > st.puan) haftaEkle(y.puan - st.puan);
     if (a.tip === "tek") { const k = anahtar(a.mod, a.sureli, a.zor, a.sure); if (y.dogru > rekor(k)) yazK("rekor_" + k, y.dogru); if (y.puan > rekor("puan")) yazK("rekor_puan", y.puan); }
@@ -80,22 +81,35 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
     if (a.sureli && y.can > 0) zaman.current = setTimeout(() => sonraki(y), 700);
   };
   useEffect(() => { if (bitti && a.tip === "tek" && st.puan > 0) olayEkle({ tip: "oyun", ad: String((MOD.find(m => m[0] === a.mod) || [])[1] || ""), p: st.puan }); }, [bitti]);
+  useEffect(() => { setEledi([]); }, [q]);
+  // klavye: 1-4 cevap, Enter/→ sonraki soru
+  useEffect(() => {
+    const f = (e: KeyboardEvent) => { const t = e.target as HTMLElement; if (/INPUT|TEXTAREA|SELECT/.test(t?.tagName || "") || e.ctrlKey || e.metaKey || e.altKey || bitti || !q) return;
+      const n = Number(e.key); if (n >= 1 && n <= q.s.length && !secilen && !eledi.includes(q.s[n - 1].id)) { e.preventDefault(); sec(q.s[n - 1]); }
+      else if (secilen && !a.sureli && (e.key === "Enter" || e.key === "ArrowRight") && t?.tagName !== "BUTTON") { e.preventDefault(); sonraki(); } };
+    addEventListener("keydown", f); return () => removeEventListener("keydown", f);
+  });
   const geri = <button className="dugme ikincil" onClick={() => { o.dur(); cik(); }}>Oyun menüsü</button>;
   if (hata) return <Bos baslik={hata}>{geri}</Bos>; if (!havuz || !q) return <p role="status">Yükleniyor…</p>;
   const url = a.tip === "yaris" ? location.origin + location.pathname + "#yaris=" + kodla({ i: havuz.map(t => t.id), s: st.dogru }) : "";
   if (bitti) return <div className="oyun"><h2>{a.sureli && !kalan ? "Süre doldu!" : "Oyun bitti!"}</h2>
     {a.tip === "ikili" ? <><b className="skor">{st.p[0]} – {st.p[1]}</b><p>{st.p[0] === st.p[1] ? "Berabere!" : "Kazanan: " + (st.p[0] > st.p[1] ? 1 : 2) + ". oyuncu"}</p></> : <b className="skor">{st.dogru} / {st.soru}</b>}
-    {a.tip === "tek" && <><p>Puan: {st.puan} · En uzun seri: {st.enSeri}</p><small>En yüksek skor: {rekor(anahtar(a.mod, a.sureli, a.zor, a.sure))}</small>{st.dogru > eski.current && <b>Yeni rekor!</b>}</>}
+    {a.tip === "tek" && <><div className="sonucizgara"><div><b>%{st.soru ? Math.round((st.dogru / st.soru) * 100) : 0}</b><small>Doğruluk</small></div><div><b>{st.puan}</b><small>Puan</small></div><div><b>{st.enSeri}</b><small>En uzun seri</small></div></div><p>Puan: {st.puan} · En uzun seri: {st.enSeri}</p><small>En yüksek skor: {rekor(anahtar(a.mod, a.sureli, a.zor, a.sure))}</small>{st.dogru > eski.current && <b>Yeni rekor!</b>}</>}
     {a.tip === "yaris" && (a.rakip == null ? <p>Şimdi linki arkadaşına gönder; o da aynı soruları çözsün.</p> : <><p>Arkadaşının skoru: {a.rakip}/{havuz.length}</p><b>{st.dogru > a.rakip ? "Sen kazandın!" : st.dogru < a.rakip ? "Arkadaşın kazandı." : "Berabere!"}</b></>)}
     <div className="dugmeler">{a.tip === "yaris" ? <button className="dugme" onClick={() => paylas("SONİVA yarışı", url)}>Yarış linkini gönder</button> : a.tip !== "gunluk" && <button className="dugme" onClick={yeniden}>Tekrar oyna</button>}{a.tip !== "ikili" && <button className="dugme ikincil" onClick={() => paylas(`SONİVA oyun: ${st.dogru}/${st.soru}` + (a.tip === "tek" ? ` · ${st.puan} puan` : "") + " " + location.origin + location.pathname)}>Skoru paylaş</button>}{geri}</div>
     {!!kacan.current.length && a.tip === "tek" && <div className="kacan"><h2>Kaçırdığın şarkılar</h2><Satirlar l={kacan.current.slice(0, 10)} /></div>}</div>;
   const SURE = [2, 5, 10];
-  return <div className="oyun">{a.sureli && <b className="skor">{kalan} sn</b>}<Ses />
-    <div className="oyunbilgi">{a.tip === "ikili" ? <><span>1. oyuncu: {st.p[0]}</span><span>2. oyuncu: {st.p[1]}</span></> : <><span>{st.dogru} / {st.soru}</span>{a.tip === "tek" && <><span>Puan: {st.puan}</span><span>Seri: {st.seri}</span></>}</>}{toplam !== Infinity && <span>Soru {Math.min(st.soru + (secilen ? 0 : 1), toplam)}/{toplam}</span>}{a.mod === "can" && <span aria-label={st.can + " can"}>{"❤️".repeat(st.can) + "🖤".repeat(3 - st.can)}</span>}{a.rakip != null && <span>Rakip: {a.rakip}</span>}</div>
+  const yuzde = toplam !== Infinity ? Math.round((Math.min(st.soru, toplam) / toplam) * 100) : 0;
+  return <div className="oyun oyunyeni">{a.sureli && <><b className="skor">{kalan} sn</b><div className="sure2" aria-hidden="true"><i style={{ width: (kalan / (a.sure || 60)) * 100 + "%" }} /></div></>}
+    <div className="oyunust"><Ses />{dd.ses === 0 && <small className="sesuyari">Ses kapalı — kaydırıcıyı sağa çek.</small>}
+      {toplam !== Infinity && <div className="ilerleme2" role="progressbar" aria-valuemin={0} aria-valuemax={toplam} aria-valuenow={Math.min(st.soru, toplam)}><i style={{ width: yuzde + "%" }} /></div>}
+    <div className="oyunbilgi">{a.tip === "ikili" ? <><span>1. oyuncu: {st.p[0]}</span><span>2. oyuncu: {st.p[1]}</span></> : <><span>{st.dogru} / {st.soru}</span>{a.tip === "tek" && <><span>Puan: {st.puan}</span><span className={st.seri >= 3 ? "ates" : ""}>Seri: {st.seri}</span></>}</>}{toplam !== Infinity && <span>Soru {Math.min(st.soru + (secilen ? 0 : 1), toplam)}/{toplam}</span>}{a.mod === "can" && <span aria-label={st.can + " can"}>{"❤️".repeat(st.can) + "🖤".repeat(3 - st.can)}</span>}{a.rakip != null && <span>Rakip: {a.rakip}</span>}</div></div>
     <h2>{a.tip === "ikili" ? `Sıra: ${((secilen ? st.soru - 1 : st.soru) % 2) + 1}. oyuncu` : a.mod === "soz" ? "Bu sözler hangi şarkıdan?" : a.mod === "sanatci" ? "Hangi sanatçı?" : a.mod === "kapak" ? "Bu hangi albüm kapağı?" : "Hangi şarkı?"}</h2>
     {a.mod === "soz" ? <blockquote className="oyunsoz" translate="no">{q.soz}</blockquote> : a.mod === "kapak" ? <div className={"oyunkapak" + (secilen ? "" : " bulanik")}><Resim src={q.d.album.cover_medium || q.d.album.cover_small} ad="?" /></div> : <div className="dugmeler"><button className="dugme" disabled={!!secilen} onClick={() => o.cal(q.d, a.mod === "kisa" ? SURE[adim] : undefined)}>{a.mod === "kisa" ? SURE[adim] + " saniye dinle" : "Dinle"}</button>{a.mod === "kisa" && <button className="dugme ikincil" disabled={adim === 2 || !!secilen} onClick={() => { setAdim(adim + 1); o.cal(q.d, SURE[adim + 1]); }}>Biraz daha</button>}</div>}
-    <div className="siklar">{q.s.map(t => <button key={t.id} translate="no" disabled={!!secilen} className={secilen ? (t === q.d ? "dogru" : t === secilen ? "yanlis" : "") : ""} onClick={() => sec(t)}>{metin(t)}</button>)}</div>
-    <p role="status">{secilen ? (secilen === q.d ? "Doğru!" : "Yanlış.") : ""}</p>
+    {a.tip === "tek" && jokerVar && !secilen && q.s.length >= 4 && <button className="dugme ikincil joker" onClick={() => { setJoker(false); setEledi(karistir(q.s.filter(t => t !== q.d)).slice(0, Math.floor((q.s.length - 1) / 2)).map(t => t.id)); }}>50:50</button>}
+    <div className="siklar">{q.s.map(t => <button key={t.id} translate="no" disabled={!!secilen || eledi.includes(t.id)} className={secilen ? (t === q.d ? "dogru" : t === secilen ? "yanlis" : "") : eledi.includes(t.id) ? "elendi" : ""} onClick={() => sec(t)}>{metin(t)}</button>)}</div>
+    <p role="status" className="geribildirim">{secilen ? (secilen === q.d ? <><span>Doğru!</span>{kazan > 0 && a.tip === "tek" && <b className="kazan"> +{kazan} puan</b>}</> : <><span>Yanlış.</span> <span>Doğru cevap:</span> <b translate="no">{metin(q.d)}</b></>) : ""}</p>
+    <small className="kisayol">Kısayol: 1-4 ile cevapla, Enter ile devam et.</small>
     <div className="dugmeler">{secilen && !a.sureli && <button className="dugme" onClick={() => sonraki()}>{st.soru >= toplam || st.can <= 0 ? "Sonucu gör" : "Sonraki soru"}</button>}{geri}</div></div>;
 }
 export function Oyunlar({ yaris }: { yaris?: string }) {

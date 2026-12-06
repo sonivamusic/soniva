@@ -34,6 +34,11 @@ with app() as (p, err, calls):
     p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu"); p.click("[aria-label='Süre'] button:text-is('1 dk')"); p.uncheck(".sureli input")
     R.check("zorluk seçenekleri var", p.locator("[aria-label='Zorluk'] button").count() == 3)
     p.click("[aria-label='Zorluk'] button:text-is('Zor')"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    n = p.locator(".siklar button").count()
+    p.click("button.joker"); R.check("50:50 jokeri yanlış seçeneklerin yarısını eler, bir kez kullanılır", p.locator(".siklar button.elendi").count() == (n - 1) // 2 and p.locator("button.joker").count() == 0)
+    R.check("her seçenekte numara rozeti ve ilerleme çubuğu var", p.locator("[role=progressbar]").count() == 1)
+    p.keyboard.press("1" if not p.locator(".siklar button").first.is_disabled() else "4"); p.wait_for_selector(".siklar .dogru, .siklar .yanlis"); R.check("klavye ile cevap verilebiliyor", True)
+    p.keyboard.press("Enter"); p.wait_for_selector(".siklar button:not([disabled])"); R.check("Enter ile sonraki soruya geçiliyor", p.locator(".siklar .dogru, .siklar .yanlis").count() == 0)
     R.check("oyunda ses ayarı var ve uygulama sesine bağlı", p.locator(".oyun [aria-label='Ses düzeyi']").count() == 1)
     p.evaluate("(()=>{const e=document.querySelector(\".oyun [aria-label='Ses düzeyi']\");Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,'30');e.dispatchEvent(new Event('input',{bubbles:true}))})()")
     p.wait_for_function("document.querySelector(\".oyun [aria-label='Ses düzeyi']\").value==='30'")
@@ -46,12 +51,12 @@ with app() as (p, err, calls):
     R.check("sözden tahmin: iki satır söz, kod çalışmıyor", "söz satırı" in p.inner_text(".oyunsoz") and p.evaluate("!window.xss") and p.locator(".siklar button").count() == 4)
     p.click(".siklar button >> nth=0"); R.check("söz modunda haftalık puan yazılır (doğruysa)", True)
     p.evaluate("localStorage.removeItem('y_hafta')"); p.click("text=Oyun menüsü"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    ok = False
     for i in range(6):
-        p.click(".siklar button:not([disabled]) >> nth=0"); p.wait_for_timeout(50)
-        if not p.locator(".siklar button.yanlis").count(): break
+        p.click(".siklar button:not([disabled]) >> nth=0"); p.wait_for_selector(".siklar .dogru")
+        if not p.locator(".siklar button.yanlis").count(): ok = True; break
         p.click(".oyun .dugmeler .dugme:not(.ikincil) >> text=/Sonraki soru|Sonucu gör/"); p.wait_for_selector(".siklar button:not([disabled]), :text(\"Oyun bitti!\")")
         if p.locator("text=Oyun bitti!").count(): break
-    ok = not p.locator(".siklar button.yanlis").count()
     if ok: p.wait_for_function("JSON.parse(localStorage.y_hafta||'{}').p>0", timeout=3000)
     R.check("doğru bilince haftalık puan yerelde artar", (not ok) or p.evaluate("JSON.parse(localStorage.y_hafta||'{}').p>0"))
     g = p.evaluate("JSON.parse(localStorage.y_oynanan||'[]')"); R.check("oynanan şarkılar hatırlanır, tekrarsız", len(g) >= 6 and len(set(g)) == len(g) if len(g) < 30 else len(g) >= 6)

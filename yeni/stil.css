@@ -145,3 +145,26 @@ main{overflow-x:clip}
 .adduzen small{opacity:.75}
 .satirlar li.etiketli{flex-wrap:wrap}.etiketler{flex:0 0 100%;display:flex;flex-wrap:wrap;gap:6px;padding:0 4px 8px 62px}.etiketler span{background:var(--yuzey);color:var(--acik);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:600}
 .spkart{max-width:640px;margin:0 auto 14px;display:flex;flex-direction:column;gap:8px}.spkart h2{margin:0;font-size:1.1rem}.spsimdi{margin:0}
+
+/* Oyun ekranı yenilendi */
+.oyunyeni{max-width:680px;width:100%;gap:12px}
+.oyunust{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:12px 14px;border-radius:18px;background:linear-gradient(135deg,#ffffff10,#ffffff05);border:1px solid var(--cizgi)}
+.oyunyeni .oyunbilgi{gap:8px}.oyunyeni .oyunbilgi span{background:#ffffff14;border-radius:999px;padding:4px 12px;color:var(--yazi);font-weight:600}
+.oyunyeni .oyunbilgi .ates{background:linear-gradient(90deg,#ff7a18,#ff3d6e);color:#fff}
+.ilerleme2,.sure2{width:100%;height:8px;border-radius:99px;background:#ffffff18;overflow:hidden}.ilerleme2 i,.sure2 i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acik),#ff4fa3);transition:width .3s}
+.sure2{max-width:420px}.sure2 i{background:linear-gradient(90deg,#14804a,#e0b341,#d93a3a);transition:width .25s linear}
+.sesuyari{color:#ffb454}
+.oyunyeni>h2{margin:6px 0 0;font-size:1.35rem}
+.oyunyeni .dugmeler .dugme:first-child:not(.ikincil){min-width:140px;min-height:52px;font-size:1.05rem}
+.oyunyeni .joker{border-style:dashed}
+.oyunyeni .siklar{display:grid;grid-template-columns:1fr 1fr;gap:10px;counter-reset:s}
+.oyunyeni .siklar button{counter-increment:s;position:relative;min-height:64px;padding:10px 14px 10px 46px;text-align:left;transition:transform .12s,background .2s}
+.oyunyeni .siklar button::before{content:counter(s);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#ffffff1a;font-size:.8rem;font-weight:700}
+.oyunyeni .siklar button:not(:disabled):hover{transform:translateY(-2px);background:#ffffff18}
+.oyunyeni .siklar .elendi{opacity:.25;text-decoration:line-through}
+.oyunyeni .siklar .dogru{background:#14804a;animation:dogruz .35s}.oyunyeni .siklar .yanlis{animation:salla .3s}
+@keyframes dogruz{50%{transform:scale(1.03)}}@keyframes salla{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.geribildirim{min-height:1.6em;margin:0}.kazan{color:#5ee08f}
+.kisayol{color:var(--soluk);display:none}@media(hover:hover) and (min-width:700px){.kisayol{display:block}}
+@media(max-width:560px){.oyunyeni .siklar{grid-template-columns:1fr}}
+.sonucizgara{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}.sonucizgara div{display:flex;flex-direction:column;gap:2px;padding:14px 8px;border-radius:16px;background:#ffffff10;border:1px solid var(--cizgi)}.sonucizgara b{font-size:1.6rem;color:var(--acik)}.sonucizgara small{color:var(--soluk)}
