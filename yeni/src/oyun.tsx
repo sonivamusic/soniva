@@ -6,6 +6,7 @@ import { ses } from "./calar";
 import { karistir } from "./benzer";
 const TUR = [["pop", "Popüler", ""], ["tpop", "Türkçe pop", "türkçe pop"], ["trap", "Türkçe rap", "türkçe rap"], ["rock", "Rock", "rock classics"], ["90", "90'lar", "90s hits"], ["fav", "Favorilerim", ""]];
 const MOD: [string, string][] = [["klasik", "Şarkıyı tahmin et"], ["sanatci", "Sanatçıyı tahmin et"], ["kisa", "İlk saniyeler"], ["kapak", "Kapaktan tahmin"], ["can", "Üç can"]];
+const ACIKLAMA: Record<string, [string, string]> = { klasik: ["🎵", "Çalan şarkıyı dört seçenekten bul"], sanatci: ["🎤", "Şarkıyı kimin söylediğini bul"], kisa: ["⏱️", "2 saniyeden başla, az dinleyip bil"], kapak: ["🖼️", "Bulanık kapaktan albümü tahmin et"], can: ["❤️", "3 yanlışa kadar hakkın var"] };
 const rekor = (a: string) => Number(oku("rekor_" + a)) || 0;
 const yazK = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const anahtar = (m: string, s: boolean) => (s ? (m == "klasik" ? "sureli" : m + "_sureli") : m);
@@ -69,7 +70,7 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
     <div className="dugmeler">{secilen && !a.sureli && <button className="dugme" onClick={() => sonraki()}>{st.soru >= toplam || st.can <= 0 ? "Sonucu gör" : "Sonraki soru"}</button>}{geri}</div></div>;
 }
 export function Oyunlar({ yaris }: { yaris?: string }) {
-  const [tur, setTur] = useState("pop"); const [sureli, setS] = useState(false); const [a, setA] = useState<(Ayar & { no: number }) | null>(null); const [davet, setDavet] = useState<{ liste: Sarki[]; rakip: number } | null>(null); const [hata, setHata] = useState("");
+  const [tur, setT] = useState("pop"); const [sureli, setS] = useState(false); const [a, setA] = useState<(Ayar & { no: number }) | null>(null); const [davet, setDavet] = useState<{ liste: Sarki[]; rakip: number } | null>(null); const [hata, setHata] = useState("");
   const baslat = (y: Partial<Ayar>) => setA({ mod: "klasik", sureli: false, tur: "pop", tip: "tek", ...y, no: Date.now() });
   useEffect(() => { if (!yaris) return; let iptal = false; setA(null); setDavet(null); setHata(""); (async () => { const v = JSON.parse(atob(yaris.replace(/-/g, "+").replace(/_/g, "/"))); if (!Array.isArray(v.i) || v.i.length < 4 || v.i.length > 8 || !v.i.every((x: any) => Number.isSafeInteger(x) && x > 0) || new Set(v.i).size != v.i.length || !Number.isInteger(v.s) || v.s < 0 || v.s > v.i.length) throw 0; const l = await Promise.all(v.i.map((i: number) => api<Sarki>("track/" + i))); if (l.some(t => !t.preview)) throw 0; if (!iptal) setDavet({ liste: l, rakip: v.s }); })().catch(() => !iptal && setHata("Geçersiz yarış linki.")); return () => { iptal = true; }; }, [yaris]);
   const yeniYaris = async () => { try { const l = [...new Map<string, Sarki>(karistir<Sarki>((await api("chart/0/tracks?limit=50")).data.filter((t: Sarki) => t.preview)).map(t => [t.title + "|" + t.artist.name, t])).values()].slice(0, 8); if (l.length < 4) throw 0; baslat({ tip: "yaris", liste: l, rakip: null }); } catch { bildir("Yarış hazırlanamadı."); } };
@@ -77,10 +78,16 @@ export function Oyunlar({ yaris }: { yaris?: string }) {
   const g = oku("gunluk"), bugun = g?.gun === gunAdi();
   return <><h1>Oyunlar</h1>{hata && <p role="status">{hata}</p>}
     {davet && <div className="panel oyundavet"><p>Arkadaşının skoru: {davet.rakip}/{davet.liste.length}. Aynı soruları çözeceksin.</p><button className="dugme" onClick={() => baslat({ tip: "yaris", liste: davet.liste, rakip: davet.rakip })}>Yarışa başla</button></div>}
-    <div className="dugmeler"><label>Müzik türü <select value={tur} onChange={e => setTur(e.target.value)} aria-label="Müzik türü">{TUR.map(t => <option key={t[0]} value={t[0]}>{t[1]}</option>)}</select></label><label className="sureli"><input type="checkbox" checked={sureli} onChange={e => setS(e.target.checked)} /> Süreli (60 sn)</label></div>
-    <div className="oyunmenu">{MOD.map((m, i) => <button key={m[0]} className={"turkart k" + ((i % 4) + 1)} onClick={() => baslat({ mod: m[0], sureli, tur })}><b>{m[1]}</b><small>Rekor: {rekor(anahtar(m[0], sureli))}</small></button>)}
-      <button className="turkart k2" onClick={() => (bugun ? bildir("Bugünkü hakkını kullandın. Yarın tekrar gel.") : baslat({ tip: "gunluk" }))}><b>Günlük meydan okuma</b><small>{bugun ? `Bugün ${g.skor}/5 · seri ${g.seri}` : "5 soru, günde bir"}</small></button>
-      <button className="turkart k3" onClick={() => baslat({ tip: "ikili" })}><b>İki kişilik yarış</b><small>Aynı cihazda sırayla</small></button>
-      <button className="turkart k4" onClick={yeniYaris}><b>Arkadaşınla yarış</b><small>8 soru çöz, linki gönder</small></button></div>
-    <p className="soluk">En yüksek puan: {rekor("puan")}</p></>;
+    <p className="soluk">Dinle, tahmin et, rekor kır. Arkadaşınla yarışabilirsin.</p>
+    <div className="oyunozet"><span><b>{rekor("puan")}</b><small>En yüksek puan</small></span><span><b>{g?.seri || 0}</b><small>Günlük seri</small></span><span><b>{Math.max(...MOD.map(m => rekor(anahtar(m[0], false))))}</b><small>En iyi skor</small></span></div>
+    <h2 className="oyunbaslik">Müzik türü</h2>
+    <div className="cipler" role="group" aria-label="Müzik türü">{TUR.map(t => <button key={t[0]} aria-pressed={tur === t[0]} onClick={() => setT(t[0])}>{t[1]}</button>)}</div>
+    <label className="sureli"><input type="checkbox" checked={sureli} onChange={e => setS(e.target.checked)} /> Süreli (60 sn): zamana karşı oyna</label>
+    <h2 className="oyunbaslik">Tek başına</h2>
+    <div className="oyunmenu">{MOD.map((m, i) => <button key={m[0]} className={"turkart k" + ((i % 4) + 1)} onClick={() => baslat({ mod: m[0], sureli, tur })}><span className="oyunsimge" aria-hidden="true">{ACIKLAMA[m[0]][0]}</span><b>{m[1]}</b><small>{ACIKLAMA[m[0]][1]}</small><small className="rekoretiket">Rekor: {rekor(anahtar(m[0], sureli))}</small></button>)}
+      <button className="turkart k2" onClick={() => (bugun ? bildir("Bugünkü hakkını kullandın. Yarın tekrar gel.") : baslat({ tip: "gunluk" }))}><span className="oyunsimge" aria-hidden="true">📅</span><b>Günlük meydan okuma</b><small>{bugun ? `Bugün ${g.skor}/5 · seri ${g.seri}` : "5 soru, günde bir. Seriyi bozma."}</small></button></div>
+    <h2 className="oyunbaslik">Arkadaşlarla</h2>
+    <div className="oyunmenu"><button className="turkart k3" onClick={() => baslat({ tip: "ikili" })}><span className="oyunsimge" aria-hidden="true">🎮</span><b>İki kişilik yarış</b><small>Aynı cihazda sırayla</small></button>
+      <button className="turkart k4" onClick={yeniYaris}><span className="oyunsimge" aria-hidden="true">🏁</span><b>Arkadaşınla yarış</b><small>8 soru çöz, linki gönder</small></button></div>
+</>;
 }
