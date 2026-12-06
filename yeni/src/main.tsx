@@ -6,6 +6,7 @@ import { AltCalar, SiraListesi, TamEkran } from "./oynatici";
 import { Bos } from "./bilesen";
 import { Ikon, Logo } from "./ikon";
 import * as S from "./sayfalar";
+import { Kaydir, Tanitim } from "./kesif";
 import { sayac } from "./calar";
 import { MuzikProfili, SanaOzel, say } from "./kisisel";
 import { Cevrimdisi, PaylasilanListe } from "./ek";
@@ -17,7 +18,7 @@ const MENU = [["", "ev", "Ana Sayfa"], ["ara", "ara", "Ara"], ["kesfet", "kesif"
 const oku = () => location.hash.replace(/^#\/?/, "").split("/").map(x => { try { return decodeURIComponent(x); } catch { return x; } });
 function Sayfa({ y }: { y: string[] }) {
   const [a, b = ""] = y, sayi = /^\d+$/.test(b);
-  if (!a) return <S.Ana />; if (a === "ara") return <S.AraSayfa q={b} />; if (a === "kesfet") return <S.Kesfet />; if (a === "benzer" && sayi) return <BenzerSayfa id={b} />; if (a === "muzik") return <MuzikProfili />; if (a === "ozel") return <SanaOzel />; if (a === "orta") return <Orta />; if (a === "oyunlar") return <Oyunlar />; if (a.startsWith("liste=")) return <PaylasilanListe kod={a.slice(6)} />; if (a.startsWith("yaris=")) return <Oyunlar yaris={a.slice(6)} />; if (a === "tur" && b) return <S.Tur q={b} />;
+  if (!a) return <S.Ana />; if (a === "ara") return <S.AraSayfa q={b} />; if (a === "kesfet") return <S.Kesfet />; if (a === "benzer" && sayi) return <BenzerSayfa id={b} />; if (a === "kaydir") return <Kaydir />; if (a === "muzik") return <MuzikProfili />; if (a === "ozel") return <SanaOzel />; if (a === "orta") return <Orta />; if (a === "oyunlar") return <Oyunlar />; if (a.startsWith("liste=")) return <PaylasilanListe kod={a.slice(6)} />; if (a.startsWith("yaris=")) return <Oyunlar yaris={a.slice(6)} />; if (a === "tur" && b) return <S.Tur q={b} />;
   if (a === "sanatci" && sayi) return <S.SanatciSayfa id={b} />; if (a === "album" && sayi) return <S.AlbumSayfa id={b} />; if (a === "liste" && sayi) return <S.ListeSayfa id={b} />;
   if (a === "listelerim") return <S.Listelerim />; if (a === "benim-liste") return <S.BenimListe id={b} />; if (a === "favoriler") return <S.Favoriler t={b || "sarki"} />;
   if (a === "gecmis") return <S.Gecmis />; if (a === "ayarlar") return <Kilit metin="Ayarları görmek için giriş yap."><S.Ayarlar /></Kilit>; if (a === "profil") return <Profil />; if (a === "u") return <KullaniciSayfa ad={b} />; if (a === "premium") return <S.Premium />;
@@ -28,7 +29,9 @@ function Uygulama() {
   const d = useDurum(), c = useCalar(), h = useHesap(); const [y, setY] = useState(oku()); const [mesaj, setMesaj] = useState("");
   useEffect(() => { const f = () => { setY(oku()); koy({ tam: false }); scrollTo(0, 0); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   useEffect(() => { let t: any; bildirimBagla(m => { setMesaj(m); clearTimeout(t); t = setTimeout(() => setMesaj(""), 2600); }); }, []);
-  useEffect(() => { document.documentElement.dataset.tema = d.tema; }, [d.tema]);
+  useEffect(() => { const e = document.documentElement; e.dataset.tema = d.tema; e.style.filter = d.tema === "ozel" && d.ton ? `hue-rotate(${d.ton}deg)` : ""; }, [d.tema, d.ton]);
+  const [tanit, setTanit] = useState(() => { try { return !localStorage.getItem("tanitildi"); } catch { return false; } });
+  useEffect(() => { const f = () => setTanit(true); addEventListener("soniva-tanit", f); return () => removeEventListener("soniva-tanit", f); }, []);
   const su = y[0]; const secili = (k: string) => (su === k ? "page" : undefined);
   const kitaplikta = ["kitaplik", "oyunlar", "profil", "listelerim", "benim-liste", "favoriler", "gecmis", "ayarlar", "premium", "muzik", "ozel"].includes(su);
   return <div className={"duzenek" + (c.sirada && c.kuyruk.length ? " sirali" : "") + (c.kuyruk.length ? " calarli" : "")}>
@@ -39,10 +42,11 @@ function Uygulama() {
     <Cevrimdisi /><main key={y.join("/")}><Sayfa y={y} /></main>
     {c.sirada && !!c.kuyruk.length && <aside className="sirapanel"><header><h3>Çalma sırası</h3><button className="yuvar" aria-label="Sırayı kapat" onClick={() => koy({ sirada: false })}><Ikon a="kapat" /></button></header><SiraListesi /></aside>}
     <footer className="alt"><AltCalar /><nav className="altmenu">{[MENU[0], MENU[1], MENU[2]].map(m => <a key={m[0]} href={"#/" + m[0]} aria-current={secili(m[0]) || (m[0] === "" && !su ? "page" : undefined)}><Ikon a={m[1]} /><span>{m[2]}</span></a>)}<a href="#/kitaplik" aria-current={kitaplikta ? "page" : undefined}><Ikon a="kitap" /><span>Kitaplık</span></a></nav></footer>
-    {c.tam && <TamEkran />}{h.pencere && <HesapPenceresi />}<AktarPenceresi /><div className="bildirim" role="status">{mesaj}</div>
+    {c.tam && <TamEkran />}{h.pencere && <HesapPenceresi />}<AktarPenceresi />{tanit && <Tanitim kapat={() => { try { localStorage.setItem("tanitildi", "1"); } catch {} setTanit(false); }} />}<div className="bildirim" role="status">{mesaj}</div>
   </div>;
 }
 sayac.f = say;
 hesapBaslat();
 spotifyDonus();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("../sw.js").catch(() => {});
 createRoot(document.getElementById("kok")!).render(<Uygulama />);

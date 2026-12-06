@@ -38,14 +38,6 @@ export function tarifCozumle(metin: string) {
   const q = b.length || yil || tr ? [birles(d, n, g("ruh"), g("tur"), g("is")), birles(d, n, g("tur") || g("is") || g("ruh") || "pop")] : [metin];
   return { etiket: [tr ? "Türkçe" : "", yil ? yil + "'lar" : "", ...b.map(k => k[1])].filter(Boolean), sorgu: [...new Set(q.filter(Boolean))] };
 }
-export function TarifleOlustur() {
-  const [m, setM] = useState(""); const [n, setN] = useState(20); const [hal, setHal] = useState(""); const [mesgul, setMesgul] = useState(false);
-  const yap = async (e: React.FormEvent) => { e.preventDefault(); const t = m.trim(); if (!t || mesgul) return; setMesgul(true); const c = tarifCozumle(t); setHal(c.etiket.length ? "Anladığım: " + c.etiket.join(", ") : "Anahtar kelime tanıyamadım; cümlenle doğrudan arıyorum.");
-    try { const havuz: Sarki[] = []; for (const q of c.sorgu) { const pl = (await api("search/playlist?limit=3&q=" + encodeURIComponent(q))).data; for (const x of pl.slice(0, 2)) try { havuz.push(...(await api("playlist/" + x.id + "/tracks?limit=50")).data.filter((s: Sarki) => s.preview)); } catch {} if (havuz.length >= n * 2) break; }
-      const say = new Map<number, number>(), g = new Set<string>(), sec: Sarki[] = []; for (const p of karistir(havuz)) { const a = duz(p.artist.name + "|" + p.title); if (g.has(a) || (say.get(p.artist.id) || 0) >= 2) continue; g.add(a); say.set(p.artist.id, (say.get(p.artist.id) || 0) + 1); sec.push(p); if (sec.length === n) break; }
-      if (sec.length) listeEkle(t, sec); else setHal("Playlist için şarkı bulunamadı."); } catch { setHal("Playlist hazırlanamadı. Tekrar dene."); } setMesgul(false); };
-  return <details className="panel"><summary>Tarif ederek playlist oluştur</summary><form onSubmit={yap} className="listeek"><textarea rows={2} maxLength={200} value={m} onChange={e => setM(e.target.value)} placeholder="Örn. yağmurlu havaya uygun sakin şarkılar" aria-label="Playlist tarifi" /><div className="dugmeler"><label>Şarkı sayısı <select value={n} onChange={e => setN(+e.target.value)}>{[10, 20, 30].map(x => <option key={x}>{x}</option>)}</select></label><button className="dugme" disabled={mesgul}>Playlist oluştur</button></div><p role="status">{hal}</p><small>Cümlendeki anahtar kelimelere göre arama yapar; yapay zekâ servisi kullanmaz.</small></form></details>;
-}
 export function GununSarkisi() {
   const s = useVeri(async () => { const d = new Date(), gun = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); let k = oku("gunun"); if (k?.gun !== gun || !k.p) { const l = (await api("chart/0/tracks?limit=50")).data.filter((t: Sarki) => t.preview); if (!l.length) return []; k = { gun, p: sade(l[Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) % l.length]) }; yazK("gunun", k); } return sarkilar([k.p]); }, "gunun");
   return <Bolum baslik="Günün şarkısı"><Yukle s={s} bos={(l: Sarki[]) => !l.length}>{(l: Sarki[]) => <Satirlar l={l} />}</Yukle></Bolum>;

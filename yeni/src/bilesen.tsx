@@ -19,7 +19,7 @@ export function Yukle<T>({ s, bos, children, iskelet = 6 }: { s: ReturnType<type
 }
 export function Bos({ baslik, metin, children }: { baslik: string; metin?: string; children?: ReactNode }) { return <div className="bos"><Logo boy={44} /><b>{baslik}</b>{metin && <p>{metin}</p>}{children}</div>; }
 export function Bolum({ baslik, hepsi, children }: { baslik: string; hepsi?: string; children: ReactNode }) { return <section className="bolum"><header><h2>{baslik}</h2>{hepsi && <a href={hepsi}>Tümünü gör ›</a>}</header>{children}</section>; }
-export function Resim({ src, ad }: { src?: string; ad: string }) { const u = resimUygun(src); return u ? <img src={u} alt="" loading="lazy" /> : <span className="resimyok" translate="no">{ad.slice(0, 1)}</span>; }
+export function Resim({ src, ad }: { src?: string; ad: string }) { const u = resimUygun(src); return u ? <img src={u} alt="" loading="lazy" /> : <span className="resimyok" translate="no">{(ad || "♪").slice(0, 1)}</span>; }
 export function Kart({ baslik, alt, src, yol, yuvarlak, oynatF, gorsel }: { gorsel?: ReactNode; baslik: string; alt?: string; src?: string; yol: string; yuvarlak?: boolean; oynatF?: () => void }) {
   return <div className={"kart" + (yuvarlak ? " yuvarlak" : "")}><a href={yol}><span className="gorsel">{gorsel || <Resim src={src} ad={baslik} />}</span><b translate="no">{baslik}</b>{alt && <small translate="no">{alt}</small>}</a>{oynatF && <button className="kartcal" aria-label={baslik + " çal"} onClick={oynatF}><Ikon a="cal" dolu /></button>}</div>;
 }

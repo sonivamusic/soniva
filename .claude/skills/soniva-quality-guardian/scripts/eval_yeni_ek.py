@@ -4,7 +4,7 @@ from harness import app, SITE, Report
 R = Report("yeni sürüm liste ekleri")
 with app() as (p, err, calls):
     p.goto(SITE + "yeni/index.html#/kesfet"); p.wait_for_selector("text=Günün şarkısı"); p.wait_for_function("localStorage.gunun"); R.check("günün şarkısı", True)
-    p.goto(SITE + "yeni/index.html#/listelerim"); p.click("text=Tarif ederek playlist oluştur"); p.fill("[aria-label='Playlist tarifi']", "yağmurlu havaya sakin şarkılar"); p.click("button:text-is('Playlist oluştur')")
+    p.goto(SITE + "yeni/index.html#/listelerim"); p.click("text=Yeni playlist"); p.fill("[aria-label='Playlist türü veya tarifi']", "yağmurlu havaya sakin şarkılar"); p.click("text=Otomatik oluştur")
     p.wait_for_selector("[aria-label='Liste açıklaması']", timeout=20000); R.check("tarifle playlist", p.evaluate("JSON.parse(localStorage.listeler)[0].l.length>0"))
     p.fill("[aria-label='Liste açıklaması']", "deneme"); p.locator("[aria-label='Liste açıklaması']").blur(); R.check("açıklama", p.evaluate("JSON.parse(localStorage.listeler)[0].aciklama") == "deneme")
     p.evaluate("navigator.share=async v=>{window.pay=v}"); p.click("text=Link paylaş"); url = p.evaluate("window.pay.url")

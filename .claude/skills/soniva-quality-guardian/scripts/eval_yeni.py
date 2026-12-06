@@ -71,7 +71,7 @@ with app(viewport=(390, 844)) as (page, errors, calls):
     page.goto(SITE + "yeni/index.html#/favoriler"); page.wait_for_selector(".satirlar li")
     R.check("klasik favori kopyalandı", "Şarkı 2" in page.inner_text("main"))
     veri = lambda: page.evaluate("""(()=>{const o=k=>JSON.parse(localStorage.getItem(k)||'null'),v=o('y_veri')||{fav:{}};return{...v,listeler:o('listeler')||[],gecmis:o('son')||[],fav:{...v.fav,sarki:o('fav')||[]}}})()""")
-    page.evaluate("location.hash='#/listelerim'"); page.click("text=Yeni playlist"); page.fill("dialog input", "Deneme"); page.click("dialog >> text=Oluştur")
+    page.evaluate("location.hash='#/listelerim'"); page.click("text=Yeni playlist"); page.click("dialog >> text=Boş playlist oluştur"); page.fill("dialog input", "Deneme"); page.click("dialog >> text=Oluştur")
     page.wait_for_selector("main >> text=Deneme")
     page.evaluate("location.hash='#/album/201'"); page.wait_for_selector(".satirlar li")
     for i in (0, 1):

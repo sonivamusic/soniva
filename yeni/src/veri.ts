@@ -26,7 +26,7 @@ export function api<T = any>(yol: string, taze = false): Promise<T> {
 export const resimUygun = (u?: string) => (u && /^https:\/\/[a-z0-9.-]+\.dzcdn\.net\//.test(u) ? u : "");
 
 export type Ben = { ad?: string; simge?: string; foto?: string; hakkinda?: string; renk?: string };
-export type Durum = { fav: { sarki: Sarki[]; sanatci: Sanatci[]; album: Album[]; liste: Liste[] }; listeler: Benim[]; gecmis: Sarki[]; ben: Ben; aramalar: string[]; tema: string; gecmisAcik: boolean; otoSonraki: boolean; ses: number };
+export type Durum = { fav: { sarki: Sarki[]; sanatci: Sanatci[]; album: Album[]; liste: Liste[] }; listeler: Benim[]; gecmis: Sarki[]; ben: Ben; aramalar: string[]; tema: string; ton: number; gecmisAcik: boolean; otoSonraki: boolean; ses: number };
 export const sade = (p: Sarki): Sarki => ({ id: p.id, title: p.title, duration: p.duration || 0, preview: p.preview || "", artist: { id: p.artist.id, name: p.artist.name }, album: { id: p.album?.id || 0, title: p.album?.title || "", cover_small: p.album?.cover_small || "", cover_medium: p.album?.cover_medium || "", cover_xl: p.album?.cover_xl || "" } });
 export const oku = (k: string): any => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const yazK = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { bildir("Cihazda yer kalmadı; değişiklik kaydedilemedi."); } };
@@ -44,7 +44,7 @@ function ilk(): Durum {
     delete v.listeler; delete v.gecmis; if (v.fav) delete v.fav.sarki; yazK("y_veri", v);
   }
   const o = ortak();
-  return { aramalar: [], tema: "aurora", gecmisAcik: true, otoSonraki: true, ses: 1, ...v, fav: { sanatci: [], album: [], liste: [], ...v.fav, sarki: o.sarki }, listeler: o.listeler, gecmis: o.gecmis, ben: o.ben };
+  return { aramalar: [], tema: "aurora", ton: 0, gecmisAcik: true, otoSonraki: true, ses: 1, ...v, fav: { sanatci: [], album: [], liste: [], ...v.fav, sarki: o.sarki }, listeler: o.listeler, gecmis: o.gecmis, ben: o.ben };
 }
 let durum = ilk(); const dinleyen = new Set<() => void>();
 export const al = () => durum;
