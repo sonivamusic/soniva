@@ -139,13 +139,21 @@ export function HesapPenceresi() {
   useEffect(() => setT({ ...bosTercih(), ...s.tercih }), [s.ad]);
   const kayitli = { ...bosTercih(), ...s.tercih }, degisti = JSON.stringify([t.favAcik, t.sonAcik, !!t.kartAcik, t.acikListeler]) !== JSON.stringify([kayitli.favAcik, kayitli.sonAcik, !!kayitli.kartAcik, kayitli.acikListeler]);
   const dene = (f: () => Promise<unknown>) => async () => { koy({ mesaj: "" }); try { await f(); } catch { koy({ mesaj: "İşlem tamamlanamadı." }); } };
-  const giris = dene(async () => { await auth.signInWithPopup(new (fb().auth.GoogleAuthProvider)()); koy({ pencere: false }); });
+  // Uygulama içi tarayıcılarda (Google izin vermez) ya da açılır pencere engellenirse giriş takılabilir: ipucu göster
+  const gomulu = /Electron|\bClaude\/|; wv\)|FBAN|FBAV|Instagram/.test(navigator.userAgent);
+  const giris = dene(async () => {
+    const t = setTimeout(() => koy({ mesaj: "Giriş penceresi açılmıyor mu? Siteyi Chrome, Edge veya Safari'de aç." }), gomulu ? 0 : 15000);
+    try { await auth.signInWithPopup(new (fb().auth.GoogleAuthProvider)()); koy({ pencere: false, mesaj: "" }); }
+    catch (e: any) { const k = String(e?.code); koy({ mesaj: k === "auth/popup-blocked" ? "Açılır pencere engellendi. Tarayıcıda bu site için izin ver." : k === "auth/popup-closed-by-user" || k === "auth/cancelled-popup-request" ? "Giriş penceresi kapatıldı." : k === "auth/unauthorized-domain" ? "Bu adres için giriş izni yok." : "Giriş yapılamadı. Siteyi Chrome, Edge veya Safari'de açıp tekrar dene." }); }
+    finally { clearTimeout(t); }
+  });
+  const linkKopyala = async () => { try { await navigator.clipboard.writeText(location.href); bildir("Adres kopyalandı, tarayıcına yapıştır."); } catch { window.prompt("SONİVA", location.href); } };
   const cikis = dene(async () => { await gonder(); await auth.signOut(); bosalt(); bayrak("sahip", null); bayrak("kirli", null); koy({ pencere: false }); });
   const sil = dene(async () => { await kim.reauthenticateWithPopup(new (fb().auth.GoogleAuthProvider)()); clearTimeout(bekleyen); await takipcileriTemizle(); try { await db.doc("kartlar/" + h.ad).delete(); } catch (e) { if (h.tercih.kartAcik) throw e; } const b = db.batch(); for (const y of ["profiles/" + h.ad, "usernames/" + h.ad, "users/" + kim.uid]) b.delete(db.doc(y)); await b.commit(); koy({ ad: null }); bayrak("sahip", null); bayrak("kirli", null); await kim.delete(); koy({ pencere: false }); });
   const Kutu = ({ v, f, c, ozel }: { v: boolean; f: (x: boolean) => void; c: string; ozel?: boolean }) => <label className="ayar"><span translate={ozel ? "no" : undefined}>{c}</span><input type="checkbox" checked={v} onChange={e => f(e.target.checked)} /></label>;
   return <Pencere baslik="Hesap" kapat={() => koy({ pencere: false })}><div className="hesapic">
     {s.durum === "hata" ? <p>Hesap servisine ulaşılamadı. İnternetini kontrol et.</p> : s.durum === "bekliyor" ? <p>Bağlanılıyor…</p> :
-    s.durum === "kapali" ? <><p>Giriş yapınca favorilerin, listelerin ve profilin eşitlenir.</p><button className="dugme" onClick={giris}>Google ile giriş yap</button></> :
+    s.durum === "kapali" ? <><p>Giriş yapınca favorilerin, listelerin ve profilin eşitlenir.</p><button className="dugme" onClick={giris}>Google ile giriş yap</button>{gomulu && <><small>Bu pencerede Google girişi çalışmayabilir.</small><button className="dugme ikincil" onClick={linkKopyala}>Adresi kopyala (Chrome / Edge'de aç)</button></>}</> :
     !s.ad ? <form onSubmit={e => { e.preventDefault(); const a = ad.trim().toLowerCase(); if (!AD.test(a)) { koy({ mesaj: "3-20 karakter: a-z, 0-9, _" }); return; } dene(async () => { if (!(await hesapOlustur(a))) koy({ mesaj: "Bu kullanıcı adı alınmış." }); else bildir("Hesabın hazır"); })(); }}>
       <input autoFocus value={ad} onChange={e => setAd(e.target.value)} placeholder="Kullanıcı adı seç" aria-label="Kullanıcı adı seç" maxLength={20} autoCapitalize="none" /><small>3-20 karakter: a-z, 0-9, _</small><button className="dugme">Hesabı oluştur</button><button type="button" className="dugme ikincil" onClick={dene(async () => { await auth.signOut(); koy({ pencere: false }); })}>Çıkış yap</button></form> : <>
       <div className="hesapust"><Avatar boy={56} /><span translate="no"><b>{d.ben.ad || "@" + s.ad}</b><small>@{s.ad}</small></span></div>
