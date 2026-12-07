@@ -195,3 +195,17 @@ main{overflow-x:clip}
 .p2buyuk{display:grid;place-items:center;padding:12px}
 @media(prefers-reduced-motion:reduce){.profil2 *{transition:none!important}}
 .p2ik .rozet{position:absolute;top:-4px;right:-4px;margin:0}
+/* Profil 2.0 – sade yerleşim */
+.profil2{padding:calc(8px + env(safe-area-inset-top)) 12px 24px}
+.profil2 .p2ust{padding:0;margin-bottom:10px;align-items:center}.p2logo{display:flex;align-items:center;gap:6px;font-weight:800}
+.p2ik{background:none}
+.p2kart{background:var(--panel,#16161c);border-radius:18px;overflow:hidden;padding-bottom:14px}
+.p2kart .p2kapak{height:130px;border-radius:0;background:linear-gradient(135deg,var(--pr),color-mix(in srgb,var(--pr) 35%,#000)) center/cover}
+.p2kart .p2kim{flex-direction:row;justify-content:space-between;align-items:flex-end;margin-top:-34px;padding:0 16px}
+.p2uye{font-size:.72rem;padding:3px 9px;border-radius:999px;border:1px solid var(--pr);color:var(--pr);margin-bottom:6px}
+.p2metin{padding:8px 16px 0;display:grid;gap:4px}.p2metin h1{margin:0;font-size:1.3rem}.p2metin small{opacity:.65}.p2metin p{margin:0}.p2metin .p2tur{justify-content:flex-start;margin-top:4px}
+.p2dugme{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 16px 0}
+.p2sayi{margin:12px 0}
+.p2dunya{margin:0;display:grid;gap:2px}.p2dunya b{font-size:1.6rem}
+.p2plsira{display:grid;gap:8px}.p2pl{position:relative;min-width:0;max-width:none;display:block}.p2pl>a{display:flex;gap:12px;align-items:center}.p2pl .p2kap{width:56px;flex:none;aspect-ratio:1}.p2pl>a>span:last-child{display:grid;min-width:0}.p2pl .p2cal{right:12px;top:50%;transform:translateY(-50%)}
+.profil2 .bolum{margin-top:14px}

@@ -1,6 +1,6 @@
 // Profil 2.0: kapak, istatistik kartları, "Müzik Dünyam", playlistler, son sanatçılar, rozetler, etkinlik. Yalnızca gerçek veri; veri yoksa boş durum.
 import { ReactNode, useState } from "react";
-import { Ikon } from "./ikon";
+import { Ikon, Logo } from "./ikon";
 import { istatistik } from "./kisisel";
 import { cal } from "./calar";
 import { api, Durum, Sanatci } from "./veri";
@@ -22,25 +22,20 @@ export function ProfilGorunum(p: P2) {
   const kartlar: [string, string, string | number][] = [["#/muzik", "Dinlenen şarkı", calma], ["#/favoriler/sanatci", "Favori sanatçı", d.fav.sanatci.length], ["#/takipciler", "Takipçi", p.takipci], ["#/arkadaslar", "Takip edilen", p.takipEdilen], ["#/listelerim", "Playlist", d.listeler.length], ["#/muzik", "Dinleme süresi (yaklaşık)", calma ? sure(calma * 30) : "0 dk"]];
   const rozetler: [string, string, boolean][] = [["Müzik Kâşifi", "5 farklı sanatçı dinle", new Set(d.gecmis.map(x => x.artist.id)).size >= 5], ["Müzik Aşığı", "10 şarkıyı favorile", d.fav.sarki.length >= 10], ["Playlist Ustası", "Bir playlist oluştur", d.listeler.length > 0], ["Erken Üye", "2026 sonundan önce katıl", !!p.kayit && p.kayit < Date.UTC(2027, 0, 1)], ["Ateşli Dinleyici", "50 şarkı dinle", calma >= 50]];
   const simdi = d.gecmis[0];
+  const sanatciSayi = Object.keys(st.a).length || new Set(d.gecmis.map(x => x.artist.id)).size;
   return <div className="profil2" style={{ "--pr": p.renk } as React.CSSProperties}>
-    <header className="p2kapak" style={p.kapak ? { backgroundImage: `url(${p.kapak})` } : undefined}><div className="p2ust"><span /><span className="p2sag">{p.zil}<a className="p2ik" href="#/ayarlar" aria-label="Ayarlar"><Ikon a="ayar" /></a></span></div></header>
-    <section className="p2kim"><button className="p2av" aria-label="Fotoğrafı büyüt" onClick={() => setBuyuk(true)}>{p.avatar(104)}</button>
-      <h1 translate="no">{p.ad ? "@" + p.ad : "SONİVA"}</h1>
-      {d.ben.ad && <b className="p2ad" translate="no">{d.ben.ad}</b>}
-      {d.ben.hakkinda ? <p translate="no">{d.ben.hakkinda}</p> : <p className="p2soluk">Henüz kendinden bahsetmedin.</p>}
-      {!!p.turler.length && <div className="p2tur">{p.turler.map(t => <span key={t} translate="no">{t}</span>)}</div>}
-      <div className="dugmeler"><button className="dugme" onClick={p.duzenle}>Profili düzenle</button><button className="dugme ikincil" onClick={p.paylas}>Profili paylaş</button></div></section>
-    <div className="p2sayi">{kartlar.map(k => <a key={k[1]} className="panel" href={k[0]}><b>{k[2]}</b><small>{k[1]}</small></a>)}</div>
-    <Bolum baslik="Müzik Dünyam"><div className="panel p2dunya">{calma || d.fav.sarki.length ? <>
-      {tur && <p><small>En çok dinlenen tür</small><b translate="no">{tur[0]}</b></p>}
-      {san && <p><small>En çok dinlenen sanatçı</small><b translate="no">{san[0]}</b></p>}
-      {sev && <p><small>Favori şarkı</small><b translate="no">{sev.title} · {sev.artist.name}</b></p>}
-      <p><small>Dinleme alışkanlığı</small><b>{calma >= 50 ? "Çok dinleyen biri" : calma >= 10 ? "Düzenli dinleyici" : "Yeni başlıyorsun"}</b></p></> : <div className="p2bos"><Ikon a="kulak" /><b>Müzik zevkin burada görünecek</b><a className="dugme" href="#/ara">Keşfetmeye başla</a></div>}</div></Bolum>
-    <Bolum baslik="Playlistlerim" hepsi={d.listeler.length ? "#/listelerim" : undefined}>{d.listeler.length ? <div className="serit p2pl">{d.listeler.slice(0, 8).map(l => <div key={l.id} className="panel"><a href={"#/benim-liste/" + l.id}><span className="p2kap">{l.l[0]?.album.cover_medium ? <img src={l.l[0].album.cover_medium} alt="" loading="lazy" /> : <Ikon a="liste" />}</span><b translate="no">{l.ad}</b></a><small>{l.l.length + " şarkı"}</small><button className="p2cal" aria-label="Çal" disabled={!l.l.length} onClick={() => cal(l.l, 0)}><Ikon a="oyun" /></button></div>)}</div> : <div className="p2bos"><Ikon a="liste" /><b>Henüz playlistin yok</b><a className="dugme" href="#/listelerim">Playlist oluştur</a></div>}</Bolum>
+    <div className="p2ust"><span className="p2logo"><Logo boy={22} />SONİVA</span><span className="p2sag">{p.zil}<a className="p2ik" href="#/ayarlar" aria-label="Ayarlar"><Ikon a="ayar" /></a></span></div>
+    <section className="p2kart"><div className="p2kapak" style={p.kapak ? { backgroundImage: `url(${p.kapak})` } : undefined} />
+      <div className="p2kim"><button className="p2av" aria-label="Fotoğrafı büyüt" onClick={() => setBuyuk(true)}>{p.avatar(84)}</button>
+        {rozetler[3][2] && <span className="p2uye">✦ SONİVA Member</span>}</div>
+      <div className="p2metin">{d.ben.ad ? <><h1 translate="no">{d.ben.ad}</h1><small translate="no">{p.ad && "@" + p.ad}</small></> : <h1 translate="no">{p.ad ? "@" + p.ad : "SONİVA"}</h1>}
+        {d.ben.hakkinda ? <p translate="no">{d.ben.hakkinda}</p> : <p className="p2soluk">Henüz kendinden bahsetmedin.</p>}
+        {!!p.turler.length && <div className="p2tur">{p.turler.map(t => <span key={t} translate="no">{t}</span>)}</div>}</div>
+      <div className="p2dugme"><button className="dugme" onClick={p.duzenle}>Profili düzenle</button><button className="dugme ikincil" onClick={p.paylas}>Profili paylaş</button></div></section>
+    <div className="p2sayi">{[["#/muzik", "Şarkı", calma], ["#/favoriler/sanatci", "Sanatçı", sanatciSayi], ["#/takipciler", "Takipçi", p.takipci]].map(k => <a key={k[1] as string} className="panel" href={k[0] as string}><b>{k[2]}</b><small>{k[1]}</small></a>)}</div>
+    <Bolum baslik="Müzik Dünyam" hepsi="#/muzik"><div className="panel p2dunya">{tur ? <><small>EN ÇOK DİNLENEN TÜR</small><b translate="no">{tur[0]}</b><small>{sev ? sev.title + " · " + sev.artist.name : "Müzik zevkini keşfet"}</small></> : <div className="p2bos"><Ikon a="kulak" /><b>Müzik zevkin burada görünecek</b><a className="dugme" href="#/ara">Keşfetmeye başla</a></div>}</div></Bolum>
+    <Bolum baslik="Playlistlerim" hepsi={d.listeler.length ? "#/listelerim" : undefined}>{d.listeler.length ? <div className="p2plsira">{d.listeler.slice(0, 4).map(l => <div key={l.id} className="panel p2pl"><a href={"#/benim-liste/" + l.id}><span className="p2kap">{l.l[0]?.album.cover_medium ? <img src={l.l[0].album.cover_medium} alt="" loading="lazy" /> : <Ikon a="liste" />}</span><span><b translate="no">{l.ad}</b><small>{l.l.length + " şarkı"}</small></span></a><button className="p2cal" aria-label="Çal" disabled={!l.l.length} onClick={() => cal(l.l, 0)}><Ikon a="oyun" /></button></div>)}</div> : <div className="p2bos"><Ikon a="liste" /><b>Henüz playlistin yok</b><a className="dugme" href="#/listelerim">Playlist oluştur</a></div>}</Bolum>
     <Bolum baslik="Son dinlenen sanatçılar"><SonSanatcilar d={d} /></Bolum>
-    <Bolum baslik="Rozetler"><div className="p2roz">{rozetler.map(r => <div key={r[0]} className={"panel" + (r[2] ? "" : " kilitli")}><Ikon a={r[2] ? "kupa" : "kilit"} /><b>{r[0]}</b><small>{r[1]}</small></div>)}</div></Bolum>
-    <Bolum baslik="Dinleme etkinliği"><div className="panel p2etk"><p><small>Son dinlenen</small><b translate="no">{simdi ? simdi.title + " · " + simdi.artist.name : "Henüz bir şey dinlemedin"}</b></p>
-      <span className="p2gizli"><Ikon a={p.sonAcik ? "kulak" : "kilit"} />{p.sonAcik ? "Arkadaşların görebilir" : "Yalnızca sen görürsün"}</span><a href="#/gecmis">Geçmişi gör ›</a><a href="#/ayarlar">Gizlilik ayarları ›</a></div></Bolum>
     {buyuk && <Pencere baslik="Profil fotoğrafı" kapat={() => setBuyuk(false)}><div className="p2buyuk">{p.avatar(240)}</div></Pencere>}
   </div>;
 }

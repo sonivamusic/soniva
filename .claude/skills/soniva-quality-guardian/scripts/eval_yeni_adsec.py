@@ -39,7 +39,7 @@ for boy in [(320, 640), (1280, 800)]:
         R.check(f"{boy} takip kaydım ve takipçi ayarım taşındı", d("!!db['takipciler/ayse/kisiler/yeni_deneme'] && !db['takipciler/ayse/kisiler/deneme'] && db['takipciler/yeni_deneme'].acik===true && !db['takipciler/deneme']"))
         R.check(f"{boy} zaman damgası yazıldı, eski ad listede", d("!!db['users/u1'].adT && db['users/u1'].tercih.eskiAdlar[0]==='deneme' && db['users/u1'].tercih.arkadaslar[0]==='ayse'"))
         R.check(f"{boy} bir hafta bekleme gösteriliyor, alan kilitli", p.is_disabled(".adduzen input") and "Bir sonraki değiştirme hakkın" in p.inner_text(".adduzen"))
-        R.check(f"{boy} ekrandaki ad güncel", "@yeni_deneme" in p.inner_text(".adduzen") and "@yeni_deneme" in p.inner_text(".p2kim"))
+        R.check(f"{boy} ekrandaki ad güncel", "@yeni_deneme" in p.inner_text(".adduzen") and "@yeni_deneme" in p.inner_text(".p2metin"))
         p.evaluate("location.hash='#/gelen'"); p.wait_for_selector(".gelen")
         R.check(f"{boy} eski adın gelen kutusu hâlâ görünür", "ayse" in p.inner_text(".gelen"))
         R.check(f"{boy} taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
