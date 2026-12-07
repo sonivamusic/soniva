@@ -9,7 +9,7 @@ with app(tutorial=True) as (p, err, calls):
     p.goto(SITE + "yeni/index.html#/tur/pop"); p.wait_for_selector("text=Bu tarzdaki sanatçılar"); p.wait_for_selector(".bolum .kart.yuvarlak"); R.check("tarza göre sanatçılar", True)
     p.goto(SITE + "yeni/index.html#/listelerim"); p.click("text=Yeni playlist"); p.wait_for_selector("dialog >> text=Ne tür bir playlist olsun?"); p.click("dialog .cipler >> text=Rock"); p.wait_for_selector("[aria-label='Liste açıklaması']", timeout=20000); R.check("otomatik liste", p.evaluate("JSON.parse(localStorage.listeler)[0].l.length>0"))
     p.goto(SITE + "yeni/index.html#/ayarlar"); p.click("button:has-text('Açık')"); R.check("açık tema", p.evaluate("document.documentElement.dataset.tema") == "acik"); p.screenshot(path="/tmp/acik.png")
-    p.click("button:has-text('Kendi rengim')"); p.fill("input[type=range] >> nth=0", "90"); R.check("kendi rengim", "90deg" in p.evaluate("document.documentElement.style.filter"))
+    R.check("Kendi rengim kaldırıldı, 4 tema var", p.locator("button:has-text('Kendi rengim')").count() == 0 and p.locator(".temalar button").count() == 4)
     p.click("text=Tanıtımı göster"); p.wait_for_selector("dialog >> text=Hoş geldin!"); R.check("yardımdan tanıtım", True)
     R.check("manifest", (ROOT / "yeni/manifest.json").exists()); R.check("sayfa hatası yok", not err, err)
 R.done()

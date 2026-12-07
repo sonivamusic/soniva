@@ -135,12 +135,12 @@ export function Gecmis() {
     <Bolum baslik="Dinleme geçmişi"><div className="dugmeler"><button className="dugme ikincil" onClick={() => setSil(true)}>Geçmişi temizle</button><KaydetListe ad="Son dinlenenler" l={d.gecmis} /></div><Satirlar l={d.gecmis} /></Bolum>
     {sil && <Sor baslik="Dinleme geçmişi silinsin mi?" evet="Sil" kapat={() => setSil(false)} tamam={() => degistir(() => ({ gecmis: [] }))} />}</>;
 }
-export const TEMALAR = [["aurora", "Aurora Purple", "Modern, enerjik ve premium."], ["gece", "Midnight Blue", "Şık, sade ve odaklı."], ["altin", "Sunset Gold", "Zarif, sıcak ve premium."], ["acik", "Açık", "Aydınlık ve ferah."], ["ozel", "Kendi rengim", "Rengi sen seç."]];
+export const TEMALAR = [["aurora", "Aurora Purple", "Modern, enerjik ve premium."], ["gece", "Midnight Blue", "Şık, sade ve odaklı."], ["altin", "Sunset Gold", "Zarif, sıcak ve premium."], ["acik", "Açık", "Aydınlık ve ferah."]];
 export function Ayarlar() {
   const d = useDurum();
   const Anahtar = ({ ad, v, k }: { ad: string; v: boolean; k: "otoSonraki" | "gecmisAcik" }) => <label className="ayar"><span>{ad}</span><input type="checkbox" role="switch" checked={v} onChange={e => degistir(() => ({ [k]: e.target.checked }))} /></label>;
   return <><h1>Ayarlar</h1>
-    <Bolum baslik="Görünüm"><div className="temalar">{TEMALAR.map(t => <button key={t[0]} data-tema={t[0]} aria-pressed={d.tema === t[0]} onClick={() => degistir(() => ({ tema: t[0] }))}><Logo boy={56} /><b>{t[1]}</b><small>{t[2]}</small></button>)}</div>{d.tema === "ozel" && <label className="ayar"><span>Rengim</span><input type="range" min={-180} max={180} value={d.ton || 0} onChange={e => degistir(() => ({ ton: +e.target.value }))} /></label>}</Bolum>
+    <Bolum baslik="Görünüm"><div className="temalar">{TEMALAR.map(t => <button key={t[0]} data-tema={t[0]} aria-pressed={d.tema === t[0]} onClick={() => degistir(() => ({ tema: t[0] }))}><Logo boy={56} /><b>{t[1]}</b><small>{t[2]}</small></button>)}</div></Bolum>
     <Bolum baslik="Çalma tercihleri"><div className="panel"><Anahtar ad="Bitince sıradaki şarkıya geç" v={d.otoSonraki} k="otoSonraki" /><label className="ayar"><span>Ses düzeyi</span><input type="range" min={0} max={100} value={Math.round(d.ses * 100)} onChange={e => sesAyar(+e.target.value / 100)} /></label></div></Bolum>
     <Bolum baslik="Gizlilik"><div className="panel"><Anahtar ad="Dinleme ve arama geçmişini kaydet" v={d.gecmisAcik} k="gecmisAcik" /><button className="dugme ikincil" onClick={() => { degistir(() => ({ gecmis: [], aramalar: [] })); bildir("Geçmiş silindi"); }}>Geçmişi sil</button><a href="../gizlilik.html">Gizlilik bilgisi</a></div></Bolum>
     <Bolum baslik="Benzerlik ayarı"><BenzerlikAyari /></Bolum>
