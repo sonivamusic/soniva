@@ -12,8 +12,8 @@ def sahte(kartKapali):
     return ("window.SONIVA_FIREBASE={};(()=>{const db=JSON.parse(localStorage.sdb||'null')||" + json.dumps(db) + ";window.db=db;const yaz=()=>localStorage.sdb=JSON.stringify(db);"
             "const kapali=p=>" + ("p.startsWith('kartlar/')" if kartKapali else "false") + ";const red=()=>{throw Error('permission-denied')};"
             "const izleyen=window.izleyen={};window.degis=(p,v)=>{db[p]=v;(izleyen[p]||[]).forEach(f=>f())};"
-            "const doc=p=>({p,onSnapshot:(g,h)=>{const f=()=>{if(kapali(p))return h(Error());g({exists:!!db[p],data:()=>db[p]})};(izleyen[p]||=new Set()).add(f);setTimeout(f,0);return()=>izleyen[p].delete(f)},get:async()=>{if(kapali(p))red();return{exists:!!db[p],data:()=>db[p]}},set:async v=>{if(kapali(p))red();db[p]=v;yaz()},delete:async()=>{if(kapali(p)||!db[p])red();delete db[p];yaz()}});"
-            "const collection=y=>{const q=async()=>{if(window.kapaliTakip)red();return{docs:Object.keys(db).filter(k=>k.startsWith(y+'/')).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))}};const c={limit:()=>c,orderBy:()=>c,startAt:()=>c,get:q};return c};"
+            "const doc=p=>({p,onSnapshot:(g,h)=>{const f=()=>{if(kapali(p))return h(Error());g({exists:!!db[p],data:()=>db[p]})};(izleyen[p]||=new Set()).add(f);setTimeout(f,0);return()=>izleyen[p].delete(f)},get:async()=>{if(kapali(p))red();return{exists:!!db[p],data:()=>db[p]}},set:async v=>{if(kapali(p))red();db[p]=v;yaz()},delete:async()=>{if(kapali(p)||!db[p])red();delete db[p];yaz()},update:async v=>{if(kapali(p)||!db[p])red();Object.assign(db[p],v);yaz()}});"
+            "const collection=y=>{const q=async()=>{if(window.kapaliTakip)red();return{docs:Object.keys(db).filter(k=>k.startsWith(y+'/')).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))}};const c={limit:()=>c,orderBy:()=>c,startAt:()=>c,get:q,onSnapshot:(g,h)=>{const f=()=>g({docs:Object.keys(db).filter(k=>k.startsWith(y+'/')).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))});setTimeout(f,0);const i=setInterval(f,300);return()=>clearInterval(i)}};return c};"
             "const batch=()=>{const i=[];return{set(r,v){i.push(()=>db[r.p]=v)},delete(r){i.push(()=>delete db[r.p])},commit:async()=>{i.forEach(f=>f());yaz()}}};"
             "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){setTimeout(()=>g({uid:'u1'}),0)},async signOut(){}}),firestore:()=>({doc,batch,collection})}})();")
 for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
@@ -119,13 +119,28 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         p.evaluate("db['gelen/deneme/ogeler/ayse_s5']=" + json.dumps({"kimden": "ayse", "uid": "u2", "t": 1, "tip": "sarki", "ad": "x", "sarkilar": [track(5)]}) + ";db['gelen/deneme/ogeler/ayse_l1']=" + json.dumps({"kimden": "ayse", "uid": "u2", "t": 2, "tip": "liste", "ad": "<b>Yaz</b>", "sarkilar": [track(6), track(7)]}) + ";db['gelen/deneme/ogeler/kotu']={kimden:'KÖTÜ!',tip:'sarki',t:3,sarkilar:[]}")
         p.evaluate("location.hash='#/gelen'"); p.wait_for_selector(".gelen")
         R.check(f"{boy} gelen kutusu: iki geçerli öğe, bozuk olan yok", p.locator(".gelen").count() == 2 and "<b>Yaz</b>" in p.inner_text(".gelen >> nth=0") and p.locator(".gelen b b").count() == 0)
+        p.wait_for_function("(db['gelen/deneme/ogeler/ayse_l1']||{}).okundu>0"); R.check(f"{boy} gelen kutusu açılınca öğeler okundu olur", p.evaluate("typeof db['gelen/deneme/ogeler/ayse_s5'].okundu")=="number")
         p.click(".gelen >> nth=1 >> button:text-is('Favoriye ekle')"); R.check(f"{boy} gelen şarkı favoriye eklenir", p.evaluate("JSON.parse(localStorage.fav).some(x=>x.id===5)"))
         p.click(".gelen >> nth=1 >> button:text-is('Sil')"); p.wait_for_function("!db['gelen/deneme/ogeler/ayse_s5']"); R.check(f"{boy} gelen öğe silinir", True)
         p.click(".gelen >> nth=0 >> button:text-is('Listeme ekle')"); p.wait_for_function("JSON.parse(localStorage.listeler||'[]').some(x=>x.ad==='<b>Yaz</b>' && x.l.length===2)"); R.check(f"{boy} gelen playlist listeye eklenir", True)
+        R.check(f"{boy} gönderince kendi kaydım da yazılır", p.evaluate("(db['gonderilen/deneme/ogeler/ayse_s3']||{}).yol")=="deneme_s3")
+        p.evaluate("location.hash='#/'"); p.evaluate("location.hash='#/gelen'"); p.wait_for_selector(".arkadaslar button:text-is('Gönderdiklerim')")
+        p.click(".arkadaslar button:text-is('Gönderdiklerim')"); p.wait_for_selector(".gelen:has-text('@ayse')")
+        R.check(f"{boy} gönderdiklerim: okunmamış, iptal edilebilir", "Gönderildi" in p.inner_text(".gelen") and p.locator(".gelen button:text-is('İptal et')").count() == 1)
+        p.evaluate("window.degis('gelen/ayse/ogeler/deneme_s3', Object.assign({}, db['gelen/ayse/ogeler/deneme_s3'], {okundu: Date.now()}))")
+        p.wait_for_selector(".gelen:has-text('Okundu')")
+        R.check(f"{boy} alıcı okuyunca okundu görünür, iptal yerine listeden kaldır", p.locator(".gelen button:text-is('İptal et')").count() == 0 and p.locator(".gelen button:text-is('Listeden kaldır')").count() == 1)
+        p.evaluate("db['gelen/ayse/ogeler/deneme_s9']=" + json.dumps({"kimden": "deneme", "uid": "u1", "t": 77, "tip": "sarki", "ad": "y", "sarkilar": [track(9)]}) + ";db['gonderilen/deneme/ogeler/ayse_s9']=" + json.dumps({"alici": "ayse", "yol": "deneme_s9", "t": 77, "tip": "sarki", "ad": "y", "sarkilar": [track(9)]}))
+        p.wait_for_selector(".gelen button:text-is('İptal et')"); p.click(".gelen button:text-is('İptal et')")
+        p.wait_for_function("!db['gelen/ayse/ogeler/deneme_s9'] && !db['gonderilen/deneme/ogeler/ayse_s9']"); R.check(f"{boy} gönderim iptal edilince alıcıdan da silinir", True)
+        p.click(".gelen button:text-is('Listeden kaldır')"); p.wait_for_function("!db['gonderilen/deneme/ogeler/ayse_s3']"); R.check(f"{boy} okunan gönderi listeden kaldırılır", True)
+        p.click(".arkadaslar button:text-is('Gelenler')")
         p.evaluate("db['gelen/deneme/ogeler/ayse_takip']=" + json.dumps({"kimden": "ayse", "uid": "u2", "t": 5, "tip": "takip", "ad": "ayse"}))
         p.evaluate("location.hash='#/'"); p.evaluate("location.hash='#/gelen'"); p.wait_for_selector(".gelen:has-text('Seni takip etmeye başladı')")
         R.check(f"{boy} takip bildirimi gelen kutusunda", p.locator(".gelen a[href='#/u/ayse']").count() == 1)
-        R.check(f"{boy} gelen kutusu rozeti sayıyı gösterir", p.locator(".rozet").count() >= 1 and p.inner_text(".rozet >> nth=0").strip().isdigit())
+        p.evaluate("db['gelen/deneme/ogeler/ayse_takip']=" + json.dumps({"kimden": "ayse", "uid": "u2", "t": 9, "tip": "takip", "ad": "ayse"})); p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_selector(".rozet", timeout=40000)
+        R.check(f"{boy} gelen kutusu rozeti okunmamışları sayar", p.locator(".rozet").count() >= 1 and p.inner_text(".rozet >> nth=0").strip().isdigit()); p.evaluate("location.hash='#/gelen'"); p.wait_for_selector(".gelen")
+        p.wait_for_function("document.querySelectorAll('.rozet').length===0", timeout=40000); R.check(f"{boy} kutu açılınca rozet kaybolur", True)
         p.evaluate("db['gelen/deneme/ogeler/ayse_t5']=" + json.dumps({"kimden": "ayse", "uid": "u2", "t": 6, "tip": "tepki", "ad": "🔥", "sarkilar": [track(5)]}))
         p.evaluate("location.hash='#/'"); p.evaluate("location.hash='#/gelen'"); p.wait_for_selector(".gelen:has-text('Tepki')")
         R.check(f"{boy} tepki gelen kutusunda", "🔥" in p.inner_text(".gelen:has-text('Tepki')"))

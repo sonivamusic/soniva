@@ -442,7 +442,7 @@ export function GelenRozet() {
   const s = useHesap(); const [n, setN] = useState(0);
   useEffect(() => {
     if (!s.ad) { setN(0); return; } let canli = true, kapat: any, t: any;
-    const geldi = (q: any) => canli && setN(q.docs.filter((d: any) => { const x = d.data(); return AD.test(String(x.kimden)) && ["sarki", "liste", "takip", "tepki"].includes(x.tip); }).length);
+    const geldi = (q: any) => canli && setN(q.docs.filter((d: any) => { const x = d.data(); return AD.test(String(x.kimden)) && ["sarki", "liste", "takip", "tepki"].includes(x.tip) && !x.okundu; }).length);
     const olmadi = () => { if (!canli) return; clearTimeout(t); t = setTimeout(bagla, 30000); };
     function bagla() { try { kapat?.(); kapat = gelenIzle([s.ad!, ...eskiAdlar(s.tercih)], geldi, olmadi); } catch { olmadi(); } }
     bagla(); return () => { canli = false; clearTimeout(t); kapat?.(); };
@@ -490,18 +490,48 @@ function GonderIc({ g }: { g: NonNullable<typeof gp> }) {
   const kar = arkadaslar(s.tercih).filter(x => t.l?.includes(x));
   const yolla = async (ad: string) => {
     setMesgul(ad);
-    try { await db.doc("gelen/" + ad + "/ogeler/" + s.ad + "_" + (g.tip == "sarki" ? "s" + g.l[0].id : "l" + kisaKod(g.ad))).set(temiz({ kimden: s.ad, uid: kim.uid, t: Date.now(), tip: g.tip, ad: g.ad.slice(0, 60), sarkilar: g.l.map(mini) })); bildir("Gönderildi"); gpKoy(null); }
+    try {
+      const yol = s.ad + "_" + (g.tip == "sarki" ? "s" + g.l[0].id : "l" + kisaKod(g.ad)), t = Date.now();
+      await db.doc("gelen/" + ad + "/ogeler/" + yol).set(temiz({ kimden: s.ad, uid: kim.uid, t, tip: g.tip, ad: g.ad.slice(0, 60), sarkilar: g.l.map(mini) }));
+      try { await db.doc("gonderilen/" + s.ad + "/ogeler/" + ad + "_" + yol.slice(s.ad!.length + 1)).set(temiz({ alici: ad, yol, t, tip: g.tip, ad: g.ad.slice(0, 60), sarkilar: g.l.map(mini) })); } catch {}
+      bildir("Gönderildi"); gpKoy(null); }
     catch { bildir("Gönderilemedi. Karşılıklı takipleşmeniz gerekir."); setMesgul(""); }
   };
   return <Pencere baslik={g.tip == "sarki" ? "Şarkıyı arkadaşına gönder" : "Playlist'i arkadaşına gönder"} kapat={() => gpKoy(null)}><div className="menu">
     <small translate="no">{g.ad}</small>
     {kar.length ? kar.map(x => <button key={x} translate="no" disabled={!!mesgul} onClick={() => yolla(x)}>@{x}</button>) : <p className="soluk">{t.l ? "Gönderebilmek için karşılıklı takipleşmen gerekir: sen onu, o da seni takip etmeli." : "Yükleniyor…"}</p>}</div></Pencere>;
 }
-function GelenKutusu() {
+function GelenKutusu() { const [g, setG] = useState(false); return <><nav className="cipler" aria-label="Kutu"><button aria-pressed={!g} onClick={() => setG(false)}>Gelenler</button><button aria-pressed={g} onClick={() => setG(true)}>Gönderdiklerim</button></nav>{g ? <Gonderilenler /> : <Gelenler />}</>; }
+// gönderdiklerim: her öğenin alıcı kutusundaki hali canlı izlenir (okundu / gönderildi / kaldırıldı); okunmamış olan iptal edilebilir
+function Gonderilenler() {
+  const s = useHesap(); const [l, setL] = useState<any[] | null>(null); const [dur, setDur] = useState<Record<string, any>>({}); const [hata, setHata] = useState(false);
+  useEffect(() => {
+    if (!s.ad) return; let canli = true; const kapat: any[] = [];
+    try {
+      const c = db.collection("gonderilen/" + s.ad + "/ogeler").limit(50);
+      kapat.push(c.onSnapshot((q: any) => { if (!canli) return; setHata(false); setL(q.docs.map((d: any) => ({ ...d.data(), id: d.id })).filter((x: any) => typeof x.id == "string" && AD.test(String(x.alici)) && typeof x.yol == "string" && x.yol.length < 100 && (x.tip == "sarki" || x.tip == "liste") && typeof x.t == "number").sort((a: any, b: any) => b.t - a.t).slice(0, 50)); }, () => { if (canli) { setHata(true); setL(x => x || []); } }));
+    } catch { setHata(true); setL([]); }
+    return () => { canli = false; kapat.forEach(f => f?.()); };
+  }, [s.ad]);
+  const anahtar = (l || []).map(x => x.alici + "/" + x.yol).join("|");
+  useEffect(() => {
+    let canli = true; const kapat: any[] = [];
+    for (const x of l || []) { const k = x.alici + "/" + x.yol; try { kapat.push(db.doc("gelen/" + x.alici + "/ogeler/" + x.yol).onSnapshot((d: any) => { if (!canli) return; const v = d.exists ? d.data() : null; setDur(o => ({ ...o, [k]: v && v.uid === kim?.uid && v.t === x.t ? { okundu: typeof v.okundu == "number" ? v.okundu : 0 } : { kalkti: true } })); }, () => {})); } catch {} }
+    return () => { canli = false; kapat.forEach(f => f?.()); };
+  }, [anahtar]);
+  if (!l) return <p className="soluk">Yükleniyor…</p>;
+  const kaldir = async (x: any, alicidanDa: boolean) => { try { if (alicidanDa) await db.doc("gelen/" + x.alici + "/ogeler/" + x.yol).delete(); await db.doc("gonderilen/" + s.ad + "/ogeler/" + x.id).delete(); bildir(alicidanDa ? "Gönderim iptal edildi" : "Listeden kaldırıldı"); } catch { bildir("İşlem tamamlanamadı."); } };
+  return <>{hata && <p className="soluk" role="status">Gönderdiklerin şu an alınamadı.</p>}{l.length ? <ul>{l.map(x => {
+    const sk = guvenli(x.sarkilar), d = dur[x.alici + "/" + x.yol], baslik = String(x.ad || "").slice(0, 60);
+    const durum = !d ? "…" : d.kalkti ? "Alıcının kutusunda yok" : d.okundu ? "✓✓ Okundu · " + gecen(d.okundu) : "✓ Gönderildi";
+    return <li key={x.id} className="panel gelen"><span><small translate="yes">{(x.tip == "sarki" ? "Şarkı · " : "Playlist · ") + gecen(x.t)}</small><b translate="no">{x.tip == "sarki" && sk[0] ? sk[0].title + " · " + sk[0].artist.name : baslik}</b><small translate="no">@{x.alici}{x.tip == "liste" ? ` · ${sk.length} şarkı` : ""}</small><small className={d && d.okundu ? "okundu" : ""} translate="yes">{durum}</small></span>
+      <div className="dugmeler"><button className="dugme" disabled={!sk.length} onClick={() => cal(sk)}>Çal</button>{d && !d.kalkti && !d.okundu ? <button className="dugme ikincil" onClick={() => kaldir(x, true)}>İptal et</button> : <button className="dugme ikincil" onClick={() => kaldir(x, false)}>Listeden kaldır</button>}</div></li>; })}</ul> : <Bos baslik="Henüz bir şey göndermedin."><small>Şarkının ⋯ menüsünden karşılıklı takipleştiğin arkadaşına gönderebilirsin.</small></Bos>}</>;
+}
+function Gelenler() {
   const s = useHesap(); const [l, setL] = useState<any[] | null>(null); const [hata, setHata] = useState(false); const [, tik] = useState(0);
   useEffect(() => {
-    if (!s.ad) return; let canli = true, kapat: any, t: any;
-    const geldi = (q: any) => canli && (setHata(false), setL(q.docs.map((d: any) => ({ ...d.data(), id: d.id })).filter((x: any) => typeof x.id == "string" && x.id.length < 100 && AD.test(String(x.kimden)) && (x.tip == "sarki" || x.tip == "liste" || x.tip == "takip" || x.tip == "tepki") && typeof x.t == "number").sort((a: any, b: any) => b.t - a.t).slice(0, 50)));
+    if (!s.ad) return; let canli = true, kapat: any, t: any; const isar = new Set<string>();
+    const geldi = (q: any) => canli && (setHata(false), q.docs.forEach((d: any) => { const v = d.data(); if (typeof v.okundu != "number" && !isar.has(d.id)) { isar.add(d.id); try { db.doc("gelen/" + (v._k || s.ad) + "/ogeler/" + d.id).update({ okundu: Date.now() }).catch(() => {}); } catch {} } }), setL(q.docs.map((d: any) => ({ ...d.data(), id: d.id })).filter((x: any) => typeof x.id == "string" && x.id.length < 100 && AD.test(String(x.kimden)) && (x.tip == "sarki" || x.tip == "liste" || x.tip == "takip" || x.tip == "tepki") && typeof x.t == "number").sort((a: any, b: any) => b.t - a.t).slice(0, 50)));
     const olmadi = () => { if (!canli) return; setHata(true); setL(x => x || []); clearTimeout(t); t = setTimeout(bagla, 30000); };
     function bagla() { try { kapat?.(); kapat = gelenIzle([s.ad!, ...eskiAdlar(s.tercih)], geldi, olmadi); } catch { olmadi(); } }
     bagla(); const i = setInterval(() => tik(x => x + 1), 6e4); return () => { canli = false; clearTimeout(t); clearInterval(i); kapat?.(); };

@@ -169,3 +169,4 @@ main{overflow-x:clip}
 @media(max-width:560px){.oyunyeni .siklar{grid-template-columns:1fr}}
 .sonucizgara{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}.sonucizgara div{display:flex;flex-direction:column;gap:2px;padding:14px 8px;border-radius:16px;background:#ffffff10;border:1px solid var(--cizgi)}.sonucizgara b{font-size:1.6rem;color:var(--acik)}.sonucizgara small{color:var(--soluk)}
 .jokerler{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}.jokerler .joker{border-style:dashed;min-height:40px;padding:0 14px}.jokerhak{flex:0 0 100%;color:var(--soluk)}.ipucu{margin:0;padding:8px 14px;border-radius:12px;background:#e0b34124;color:#ffd77a}
+.gelen small.okundu{color:var(--ana)}

@@ -160,11 +160,27 @@ service cloud.firestore {
     }
     match /gelen/{ad}/ogeler/{id} {
       allow list: if giris() && benimAdim(ad) && request.query.limit <= 50;
-      allow get: if giris() && benimAdim(ad);
+      allow get: if giris() && (benimAdim(ad) || resource == null || resource.data.uid == request.auth.uid);
       allow create: if giris() && (gelenGecerli(ad, id, request.resource.data) || takipBildirimi(ad, id, request.resource.data) || tepkiBildirimi(ad, id, request.resource.data));
-      allow update: if giris() && (gelenGecerli(ad, id, request.resource.data) || takipBildirimi(ad, id, request.resource.data) || tepkiBildirimi(ad, id, request.resource.data))
-        && resource.data.kimden == request.resource.data.kimden;
+      allow update: if giris() && ((gelenGecerli(ad, id, request.resource.data) || takipBildirimi(ad, id, request.resource.data) || tepkiBildirimi(ad, id, request.resource.data))
+        && resource.data.kimden == request.resource.data.kimden
+        // sahibi yalnızca "okundu" işaretini ekleyebilir
+        || benimAdim(ad) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['okundu']) && request.resource.data.okundu is int);
       allow delete: if giris() && (benimAdim(ad) || resource.data.uid == request.auth.uid);
+    }
+
+    // Gönderdiklerim: gönderenin kendi kaydı (alıcının kutusundaki belgeye işaret eder; okundu durumu oradan okunur)
+    match /gonderilen/{ad}/ogeler/{id} {
+      allow get: if giris() && benimAdim(ad);
+      allow list: if giris() && benimAdim(ad) && request.query.limit <= 50;
+      allow create, update: if giris() && benimAdim(ad)
+        && request.resource.data.keys().hasOnly(['alici', 'yol', 't', 'tip', 'ad', 'sarkilar'])
+        && request.resource.data.alici is string && request.resource.data.alici.size() <= 30
+        && request.resource.data.yol is string && request.resource.data.yol.size() <= 80
+        && request.resource.data.t is int && request.resource.data.tip in ['sarki', 'liste']
+        && request.resource.data.ad is string && request.resource.data.ad.size() <= 60
+        && request.resource.data.sarkilar is list && request.resource.data.sarkilar.size() >= 1 && request.resource.data.sarkilar.size() <= 50;
+      allow delete: if giris() && benimAdim(ad);
     }
   }
 }
