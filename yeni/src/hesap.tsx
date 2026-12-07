@@ -1,5 +1,5 @@
 // Hesap: Google ile giriş, kullanıcı adı, eşitleme, profil. Klasik sürümle aynı Firebase projesi ve aynı belge biçimi.
-import { SevilenSanatcilar } from "./kisisel";
+import { SevilenSanatcilar, istatistik } from "./kisisel";
 import { paylas } from "./oyun";
 import { cal } from "./calar";
 import { listeEkle } from "./ek";
@@ -44,7 +44,8 @@ async function gonder() {
   if (tercih.kartAcik) await kartYaz().catch(() => {});
 }
 // Profil kartı (ad, hakkında, fotoğraf): ayrı belge, yalnızca kullanıcı açarsa. Klasik sürüm bu belgeye dokunmaz.
-const kart = (b: any) => temiz({ uid: kim.uid, ad: String(b.ad || "").slice(0, 30), hakkinda: String(b.hakkinda || "").slice(0, 120), foto: fotoUygun(b.foto) ? b.foto : "", simge: String(b.simge || "").slice(0, 8), renk: String(b.renk || "").slice(0, 7) });
+const kart = (b: any) => temiz({ uid: kim.uid, ad: String(b.ad || "").slice(0, 30), hakkinda: String(b.hakkinda || "").slice(0, 120), foto: fotoUygun(b.foto) ? b.foto : "", simge: String(b.simge || "").slice(0, 8), renk: String(b.renk || "").slice(0, 7), kapak: kapakUygun(b.kapak) ? b.kapak : "", turler: dizi(b.turler).filter(x => typeof x == "string").slice(0, 3).map(x => x.slice(0, 20)), tur: String(enCokTur() || "").slice(0, 30), uye: (ilkKayit() || Infinity) < Date.UTC(2027, 0, 1) });
+const enCokTur = () => Object.entries(istatistik().t).sort((a, b) => b[1] - a[1])[0]?.[0], ilkKayit = () => { const t = Date.parse(kim?.metadata?.creationTime || ""); return isNaN(t) ? 0 : t; };
 const kartYaz = () => db.doc("kartlar/" + h.ad).set(kart(oku("ben") || {}));
 // Belgeyi canlı izler: değişince ekran kendiliğinden güncellenir. Okunamazsa 30 saniyede bir yeniden dener.
 function useCanli(yol: string) {
@@ -306,18 +307,19 @@ function Baskasi({ ad }: { ad: string }) {
   const [acik, setAcik] = useState(-1), [tumu, setTumu] = useState<string[]>([]), [kimler, setKimler] = useState(false);
   const t = useTakipciler(ad, typeof p.v?.uid == "string" ? p.v.uid : undefined);
   useEffect(() => { if (p.bitti && !p.v && !p.hata) db.doc("usernames/" + ad).get().then((d: any) => { const y = d.exists && d.data().yeni; if (typeof y == "string" && AD.test(y)) git("#/u/" + y); }).catch(() => {}); }, [p.bitti, p.v, p.hata, ad]);
+  if (benim) return <ProfilIc />;
   if (!p.bitti) return <p className="soluk">Yükleniyor…</p>;
   if (!v) return <Bos baslik={p.hata ? "İşlem tamamlanamadı." : "Kullanıcı bulunamadı."} />;
   const paySarki = guvenli(p.v?.fav).concat(guvenli(p.v?.son)).filter((x, i, l) => l.findIndex(y => y.id === x.id) === i), paySan = [...new Set(paySarki.map(x => x.artist.id))], sayac = new Map<string, number>(); paySarki.forEach(x => sayac.set(x.artist.name, (sayac.get(x.artist.name) || 0) + 1)); const enSan = [...sayac.entries()].sort((x, y) => y[1] - x[1])[0];
   const renk = RENKLER.includes(k?.renk!) ? k!.renk : RENKLER[0], ortak = zevk(guvenli(p.v?.fav).concat(guvenli(p.v?.son)));
   return <div className="kisiprofil">
-    <header className="p2kart" style={{ "--pr": renk } as React.CSSProperties}><div className="p2kapak" aria-hidden="true" />
-      <div className="p2kim"><span className="p2av"><Yuz boy={84} b={k || {}} /></span></div>
-      <div className="p2metin"><h1 translate="no">{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</h1>{k?.ad && <small translate="no">@{ad}</small>}{k?.hakkinda && <p translate="no">{String(k.hakkinda).slice(0, 120)}</p>}{!benim && ortak && <small className="zevk" translate="yes">{`Ortak zevk %${ortak.yuzde} · ${ortak.sanatci} ortak sanatçı`}</small>}</div>
+    <header className="p2kart" style={{ "--pr": renk } as React.CSSProperties}><div className="p2kapak" aria-hidden="true" style={kapakUygun(k?.kapak) ? { backgroundImage: `url(${k!.kapak})` } : undefined} />
+      <div className="p2kim"><span className="p2av"><Yuz boy={84} b={k || {}} /></span>{(k as any)?.uye === true && <span className="p2uye">✦ SONİVA Member</span>}</div>
+      <div className="p2metin"><h1 translate="no">{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</h1>{k?.ad && <small translate="no">@{ad}</small>}{k?.hakkinda && <p translate="no">{String(k.hakkinda).slice(0, 120)}</p>}{dizi(k?.turler).length > 0 && <div className="p2tur">{dizi(k?.turler).slice(0, 3).filter(x => typeof x == "string").map(x => <span key={x} translate="no">{x.slice(0, 20)}</span>)}</div>}{!benim && ortak && <small className="zevk" translate="yes">{`Ortak zevk %${ortak.yuzde} · ${ortak.sanatci} ortak sanatçı`}</small>}</div>
       <div className="p2dugme dugmeler">{benim ? <button className="dugme" onClick={() => hesapPenceresi()}>Profili düzenle</button> : <button className="takip" aria-pressed={arkadas} disabled={mesgul || ben.durum !== "acik"} onClick={async () => { setMesgul(true); await arkadasDegistir(ad, !arkadas); setMesgul(false); }}>{arkadas ? "Takip ediliyor" : "Takip et"}</button>}
         <button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + ad, location.origin + location.pathname + "#/u/" + ad)}>Profili paylaş</button></div></header>
     <div className="p2sayi"><div className="panel"><b>{paySarki.length}</b><small>Şarkı</small></div><div className="panel"><b>{paySan.length}</b><small>Sanatçı</small></div>{t.l ? <button className="panel sayibag" aria-expanded={kimler} onClick={() => setKimler(!kimler)}><b>{t.l.length}</b>{" "}<small>Takipçi</small></button> : <div className="panel"><b>–</b><small>Takipçi</small></div>}</div>
-    <Bolum baslik="Müzik Dünyam"><div className="panel p2dunya">{enSan ? <><small>EN ÇOK DİNLENEN SANATÇI</small><b translate="no">{enSan[0]}</b><small translate="no">{paySarki[0].title + " · " + paySarki[0].artist.name}</small></> : <div className="p2bos"><b>Müzik zevki paylaşılmıyor</b></div>}</div></Bolum>
+    <Bolum baslik="Müzik Dünyam"><div className="panel p2dunya">{enSan || (k as any)?.tur ? <>{(k as any)?.tur ? <><small>EN ÇOK DİNLENEN TÜR</small><b translate="no">{String((k as any).tur).slice(0, 30)}</b></> : <><small>EN ÇOK DİNLENEN SANATÇI</small><b translate="no">{enSan![0]}</b></>}{paySarki[0] && <small translate="no">{paySarki[0].title + " · " + paySarki[0].artist.name}</small>}</> : <div className="p2bos"><b>Müzik zevki paylaşılmıyor</b></div>}</div></Bolum>
     {!benim && !arkadas && <p className="soluk">Takip ettiğin kişi seni takipçilerinde görür.</p>}
     {kimler && t.l && <div className="arkadaslar">{t.l.length ? <ul>{t.l.map(x => <KisiSatiri key={x} ad={x} />)}</ul> : <p className="soluk">Henüz takipçi yok.</p>}</div>}
     {!k && <p className="soluk">Ad ve fotoğraf paylaşılmıyor.</p>}

@@ -88,10 +88,14 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/usernames/$(ad)).data.uid == resource.data.uid;
       allow create, update: if giris() && adSahibi(ad)
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.keys().hasOnly(['uid', 'ad', 'hakkinda', 'foto', 'simge', 'renk'])
+        && request.resource.data.keys().hasOnly(['uid', 'ad', 'hakkinda', 'foto', 'simge', 'renk', 'kapak', 'turler', 'tur', 'uye'])
         && metin(request.resource.data, 'ad', 30) && metin(request.resource.data, 'hakkinda', 120)
         && metin(request.resource.data, 'foto', 60000) && metin(request.resource.data, 'simge', 8)
-        && metin(request.resource.data, 'renk', 7);
+        && metin(request.resource.data, 'renk', 7)
+        && (!('kapak' in request.resource.data) || metin(request.resource.data, 'kapak', 60000))
+        && (!('turler' in request.resource.data) || (request.resource.data.turler is list && request.resource.data.turler.size() <= 3))
+        && (!('tur' in request.resource.data) || metin(request.resource.data, 'tur', 30))
+        && (!('uye' in request.resource.data) || request.resource.data.uye is bool);
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }
 
