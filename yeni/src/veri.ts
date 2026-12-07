@@ -30,7 +30,7 @@ const bak = () => { if (!document.hidden && navigator.onLine && Date.now() - son
 setInterval(bak, 60000); document.addEventListener("visibilitychange", bak); addEventListener("pageshow", bak); addEventListener("online", bak);
 export const resimUygun = (u?: string) => (u && /^https:\/\/[a-z0-9.-]+\.dzcdn\.net\//.test(u) ? u : "");
 
-export type Ben = { ad?: string; simge?: string; foto?: string; hakkinda?: string; renk?: string };
+export type Ben = { ad?: string; simge?: string; foto?: string; hakkinda?: string; renk?: string; kapak?: string; turler?: string[] };
 export type Durum = { fav: { sarki: Sarki[]; sanatci: Sanatci[]; album: Album[]; liste: Liste[] }; listeler: Benim[]; gecmis: Sarki[]; ben: Ben; aramalar: string[]; tema: string; ton: number; gecmisAcik: boolean; otoSonraki: boolean; ses: number };
 export const sade = (p: Sarki): Sarki => ({ id: p.id, title: p.title, duration: p.duration || 0, preview: p.preview || "", artist: { id: p.artist.id, name: p.artist.name }, album: { id: p.album?.id || 0, title: p.album?.title || "", cover_small: p.album?.cover_small || "", cover_medium: p.album?.cover_medium || "", cover_xl: p.album?.cover_xl || "" } });
 export const oku = (k: string): any => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };

@@ -5,6 +5,7 @@ import { cal } from "./calar";
 import { listeEkle } from "./ek";
 import { aktarAc } from "./aktarim";
 import { Ikon } from "./ikon";
+import { ProfilGorunum } from "./profil2";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Logo } from "./ikon";
 import { Ben, Sarki, al, bildir, degistir, dizi, favDegistir, gonderAc, haftaAdi, oku, olayEkle, resimUygun, sade, sarkilar, useDurum, yerelDegisti } from "./veri";
@@ -256,11 +257,14 @@ export function Kilit({ metin, children }: { metin: string; children: React.Reac
   return <Bos baslik={metin} metin={s.durum === "hata" ? "Hesap servisine ulaşılamadı. İnternetini kontrol et." : undefined}><button className="dugme" disabled={s.durum === "bekliyor"} onClick={() => hesapPenceresi()}>Google ile giriş yap</button><a href="../gizlilik.html">Gizlilik</a></Bos>;
 }
 export const SIMGELER = ["🎧", "🎤", "🎸", "🎹", "🥁", "🌙", "🔥", "💜"], RENKLER = ["#6b34ff", "#e0367a", "#1d9bf0", "#12a36d", "#f08a1d", "#d93a3a", "#00b8d9", "#14b8a6", "#84cc16", "#eab308", "#f97316", "#ef4444", "#ec4899", "#a855f7", "#8b5cf6", "#6366f1", "#64748b", "#78716c"];
+const kapakUygun = (f: unknown): f is string => typeof f == "string" && f.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f);
+const TURSEC = ["Pop", "Rock", "Hip-Hop", "Elektronik", "Caz", "Klasik", "Arabesk", "Türkçe Pop"];
 const fotoUygun = (f: unknown): f is string => typeof f == "string" && f.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f);
 export function Avatar({ boy }: { boy: number }) { return <Yuz boy={boy} b={useDurum().ben} />; }
 function Yuz({ boy, b }: { boy: number; b: Ben }) { return <span className="avatar" translate="no" style={{ width: boy, height: boy, fontSize: boy * 0.48, background: RENKLER.includes(b.renk!) ? b.renk : RENKLER[0] }}>{fotoUygun(b.foto) ? <img src={b.foto} alt="" /> : SIMGELER.includes(b.simge!) ? b.simge : SIMGELER[0]}</span>; }
 function ProfilDuzenle() {
-  const d = useDurum(), b = d.ben, dosya = useRef<HTMLInputElement>(null);
+  const d = useDurum(), b = d.ben, dosya = useRef<HTMLInputElement>(null), kdosya = useRef<HTMLInputElement>(null);
+  const kapak = async (f?: File) => { if (!f) return; const u = URL.createObjectURL(f); try { const r = new Image(); r.src = u; await r.decode(); const o = Math.min(1, 640 / r.naturalWidth), w = Math.round(r.naturalWidth * o), h2 = Math.round(r.naturalHeight * o), c = Object.assign(document.createElement("canvas"), { width: 640, height: 240 }); const m = Math.max(640 / w, 240 / h2); c.getContext("2d")!.drawImage(r, (640 - w * m) / 2, (240 - h2 * m) / 2, w * m, h2 * m); const v = c.toDataURL("image/jpeg", 0.6); if (!kapakUygun(v)) throw Error(); k({ kapak: v }); } catch { bildir("Bu fotoğraf açılamadı."); } finally { URL.revokeObjectURL(u); } };
   const k = (y: Ben) => degistir(x => ({ ben: { ...x.ben, ...y } }));
   const foto = async (f?: File) => { if (!f) return; const u = URL.createObjectURL(f); try { const r = new Image(); r.src = u; await r.decode(); const n = Math.min(r.naturalWidth, r.naturalHeight), c = Object.assign(document.createElement("canvas"), { width: 192, height: 192 }); c.getContext("2d")!.drawImage(r, (r.naturalWidth - n) / 2, (r.naturalHeight - n) / 2, n, n, 0, 0, 192, 192); const v = c.toDataURL("image/jpeg", 0.8); if (!fotoUygun(v)) throw Error(); k({ foto: v }); } catch { bildir("Bu fotoğraf açılamadı."); } finally { URL.revokeObjectURL(u); } };
   return <div className="pduzenle">
@@ -268,6 +272,8 @@ function ProfilDuzenle() {
     <input type="text" value={typeof b.ad == "string" ? b.ad : ""} onChange={e => k({ ad: e.target.value })} maxLength={30} placeholder="Adını yaz" aria-label="Adını yaz" translate="no" />
     <textarea value={typeof b.hakkinda == "string" ? b.hakkinda : ""} onChange={e => k({ hakkinda: e.target.value })} maxLength={120} rows={2} placeholder="Hakkında bir şeyler yaz" aria-label="Hakkında" translate="no" />
     <div className="dugmeler"><button className="dugme ikincil" onClick={() => dosya.current!.click()}>Fotoğraf seç</button>{b.foto ? <button className="dugme ikincil" onClick={() => k({ foto: "" })}>Fotoğrafı kaldır</button> : <button className="dugme ikincil" onClick={() => k({ simge: SIMGELER[(SIMGELER.indexOf(b.simge || SIMGELER[0]) + 1) % SIMGELER.length] })}>Simgeyi değiştir</button>}<input ref={dosya} id="bendosya" type="file" accept="image/*" hidden onChange={e => { foto(e.target.files?.[0]); e.target.value = ""; }} /></div>
+    <div className="dugmeler"><button className="dugme ikincil" onClick={() => kdosya.current!.click()}>Kapak fotoğrafı seç</button>{b.kapak && <button className="dugme ikincil" onClick={() => k({ kapak: "" })}>Kapağı kaldır</button>}<input ref={kdosya} type="file" accept="image/*" hidden onChange={e => { kapak(e.target.files?.[0]); e.target.value = ""; }} /></div>
+    <div className="p2turs" role="group" aria-label="Sevdiğin türler (en çok 3)">{TURSEC.map(t => { const a = (b.turler || []).includes(t); return <button key={t} type="button" aria-pressed={a} onClick={() => { const l = b.turler || []; k({ turler: a ? l.filter(x => x !== t) : l.length < 3 ? [...l, t] : l }); }}>{t}</button>; })}</div>
     <div className="renkler" role="group" aria-label="Profil rengi">{RENKLER.map(r => <button key={r} aria-label={"Profil rengi " + r} aria-pressed={(b.renk || RENKLER[0]) === r} style={{ background: r }} onClick={() => k({ renk: r })} />)}</div>
     </div>;
 }
@@ -285,15 +291,9 @@ function AdDegistir() {
 }
 function ProfilIc() {
   const d = useDurum(), s = useHesap(), b = d.ben;
-  const tk = useTakipciler(s.ad || "", s.ad ? kim?.uid : undefined), sayi = [["#/favoriler", "Beğeniler", d.fav.sarki.length], ["#/listelerim", "Listelerim", d.listeler.length], ["#/gecmis", "Son dinlenenler", d.gecmis.length], ...(s.ad ? [["#/arkadaslar", "Takip edilen", arkadaslar(s.tercih).length], ["#/takipciler", "Takipçi", tk.l ? tk.l.length : "–"]] : [])] as readonly (readonly [string, string, number | string])[];
-  const renk = RENKLER.includes(b.renk!) ? b.renk! : RENKLER[0];
-  return <><h1>Profil</h1><section className="panel profil pheroi" style={{ "--pr": renk } as React.CSSProperties}><div className="pkapak" aria-hidden="true" />
-    <div className="pbilgi"><Avatar boy={120} /><div className="pad"><h2 translate="no">{typeof b.ad == "string" && b.ad ? b.ad : s.ad ? "@" + s.ad : "SONİVA"}</h2>{s.ad && <small translate="no">@{s.ad}</small>}{typeof b.hakkinda == "string" && b.hakkinda && <p translate="no">{b.hakkinda}</p>}</div></div>
-    <div className="dugmeler">
-{s.durum === "acik" && <>{s.ad && <a className="dugme" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a>}<button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button></>}</div></section>
-    <div className="sayilar">{sayi.map(x => <a key={x[1]} className="panel" href={x[0]}><b>{x[2]}</b><small>{x[1]}</small></a>)}</div>    <SevilenSanatcilar son />
-    {!!d.gecmis.length && <Bolum baslik="Son dinlenen şarkılar" hepsi="#/gecmis"><div className="serit">{d.gecmis.slice(0, 8).map((p, i) => <Kart key={p.id} baslik={p.title} alt={p.artist.name} src={p.album.cover_medium} yol={"#/album/" + p.album.id} oynatF={() => cal(d.gecmis, i)} />)}</div></Bolum>}
-</>;
+  const tk = useTakipciler(s.ad || "", s.ad ? kim?.uid : undefined);
+  const renk = RENKLER.includes(b.renk!) ? b.renk! : RENKLER[0], ct = Date.parse(kim?.metadata?.creationTime || "");
+  return <ProfilGorunum d={d} ad={s.ad} kapak={kapakUygun(b.kapak) ? b.kapak : undefined} turler={dizi(b.turler).filter(x => typeof x == "string").slice(0, 3)} renk={renk} avatar={boy => <Yuz boy={boy} b={b} />} takipci={tk.l ? tk.l.length : "–"} takipEdilen={arkadaslar(s.tercih).length} kayit={isNaN(ct) ? undefined : ct} sonAcik={!!s.tercih?.sonAcik} zil={<a className="p2ik" href="#/gelen" aria-label="Gelen kutusu"><Ikon a="zil" /><GelenRozet /></a>} duzenle={() => hesapPenceresi()} paylas={() => paylas("SONİVA'da profilim", s.ad ? location.origin + location.pathname + "#/u/" + s.ad : undefined)} />;
 }
 export const Profil = () => <Kilit metin="Profilini görmek için giriş yap."><ProfilIc /></Kilit>;
 // başkasının profili: yalnızca beklenen alanlar alınır, resimler yalnızca Deezer'dan

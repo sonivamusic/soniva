@@ -10,10 +10,11 @@ for boy in [(320, 640), (1280, 800)]:
         p.click(".girisekrani button:text-is('Google ile giriş yap')"); p.wait_for_timeout(300)
         R.check(f"{boy} sayfa hatası yok", not err, err)
     with app(viewport=boy, account="in") as (p, err, calls):
-        p.goto(SITE + "yeni/index.html#/profil"); p.wait_for_selector(".profil")
+        p.goto(SITE + "yeni/index.html#/profil"); p.wait_for_selector(".profil2")
         p.wait_for_timeout(300)
         R.check(f"{boy} profil sayfasında düzenleme yok, hesap ve paylaşım ayarlarında", p.locator("main [aria-label='Adını yaz']").count() == 0)
-        p.click("main button:text-is('Hesap ve paylaşım ayarları')"); p.wait_for_selector("dialog [aria-label='Adını yaz']")
+        p.click("main button:text-is('Profili düzenle')"); p.wait_for_selector("dialog [aria-label='Adını yaz']")
+        R.check(f"{boy} profil 2.0: kapak, istatistik kartları, bölümler", p.evaluate("document.querySelectorAll('.p2sayi a').length")==6 and p.locator(".profil2 h2:text-is('Müzik Dünyam')").count()==1 and p.locator(".profil2 h2:text-is('Rozetler')").count()==1)
         R.check(f"{boy} hesap ve paylaşım ayarlarında profili düzenle bölümü", p.locator("dialog h3:text-is('Profili düzenle')").count() == 1)
         p.fill("[aria-label='Adını yaz']", "Deniz"); p.click(".renkler button >> nth=2")
         p.keyboard.press("Escape"); p.wait_for_selector("dialog", state="detached")
