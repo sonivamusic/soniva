@@ -145,14 +145,14 @@ export function Ayarlar() {
   const d = useDurum();
   const Anahtar = ({ ad, v, k }: { ad: string; v: boolean; k: "otoSonraki" | "gecmisAcik" }) => <label className="ayar"><span>{ad}</span><input type="checkbox" role="switch" checked={v} onChange={e => degistir(() => ({ [k]: e.target.checked }))} /></label>;
   return <><h1>Ayarlar</h1>
-    <Bolum baslik="Görünüm"><div className="temalar">{TEMALAR.map(t => <button key={t[0]} data-tema={t[0]} aria-pressed={d.tema === t[0]} onClick={() => degistir(() => ({ tema: t[0] }))}><Logo boy={56} /><b>{t[1]}</b><small>{t[2]}</small></button>)}</div></Bolum>
+    <Bolum baslik="Görünüm"><div className="temalar">{TEMALAR.map(t => <button key={t[0]} data-tema={t[0]} aria-pressed={d.tema === t[0]} onClick={() => degistir(() => ({ tema: t[0] }))}><Logo boy={56} /><b>{t[1]}</b><small>{t[2]}</small></button>)}</div><div className="panel"><label className="ayar"><span>Dil</span><DilSec /></label></div></Bolum>
     <Bolum baslik="Çalma tercihleri"><div className="panel"><Anahtar ad="Bitince sıradaki şarkıya geç" v={d.otoSonraki} k="otoSonraki" /><label className="ayar"><span>Ses düzeyi</span><input type="range" min={0} max={100} value={Math.round(d.ses * 100)} onChange={e => sesAyar(+e.target.value / 100)} /></label></div></Bolum>
     <Bolum baslik="Uygulamayı indir"><KurPanel /></Bolum>
     <Bolum baslik="Gizlilik"><div className="panel"><Anahtar ad="Dinleme ve arama geçmişini kaydet" v={d.gecmisAcik} k="gecmisAcik" /><button className="dugme ikincil" onClick={() => { degistir(() => ({ gecmis: [], aramalar: [] })); bildir("Geçmiş silindi"); }}>Geçmişi sil</button><a href="../gizlilik.html">Gizlilik bilgisi</a></div></Bolum>
     <Bolum baslik="Benzerlik ayarı"><BenzerlikAyari /></Bolum>
     <Yedek />
     <Bolum baslik="Yardım"><div className="panel"><p>Şarkının yanındaki “Benzer” ile benzerlerini bul, ⋯ menüsünden listene ekle veya Spotify / YouTube'da aç. Playlist sayfasından listeni dışa aktarabilirsin. Önizlemeler 30 saniyedir; “Tam şarkı” YouTube üzerinden çalar.</p><button className="dugme ikincil" onClick={() => dispatchEvent(new Event("soniva-tanit"))}>Tanıtımı göster</button></div></Bolum>
-    <Bolum baslik="Hesap, profil ve dil"><div className="panel"><a className="dugme" href="#/profil">Profilim</a><label className="ayar"><span>Dil</span><DilSec /></label><a className="dugme ikincil" href="../">Klasik sürümü aç</a></div></Bolum></>;
+    <Bolum baslik="Hesap ve profil"><div className="panel"><a className="dugme" href="#/profil">Profilim</a><a className="dugme ikincil" href="../">Klasik sürümü aç</a></div></Bolum></>;
 }
 export function Premium() {
   const ozellik = [["Premium görsel temalar", "Özel renk ve arka plan setleri"], ["Gelişmiş kişiselleştirme", "Ana ekranı kendine göre diz"], ["Yüksek kaliteli ses seçenekleri", "Lisanslı bir müzik sağlayıcı gerektirir"], ["Gelişmiş dinleme kontrolleri", "Daha ayrıntılı sıra ve geçiş ayarları"], ["Özel arayüz düzenleri", "Yalnızca üyelere görünümler"]];
