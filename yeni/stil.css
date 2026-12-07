@@ -173,3 +173,4 @@ main{overflow-x:clip}
 .tanitim{text-align:center;align-items:center}.tanitim h3{margin:4px 0 0;font-size:1.25rem}.tanitim p{max-width:34ch;margin:0}.tanitim .buyukikon{font-size:3.4rem;filter:drop-shadow(0 6px 18px var(--acik))}
 .noktalar{display:flex;gap:8px;justify-content:center;margin:6px 0}.noktalar button{width:10px;height:10px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--cizgi);cursor:pointer}.noktalar button[aria-current=step]{background:var(--acik);width:26px;border-radius:6px}
 .tanitim .dugmeler{justify-content:center}.atla{background:none;border:0;color:var(--soluk);cursor:pointer;padding:6px;font:inherit}
+@media(min-width:1000px){.vitrin .arakutu{display:none}.vitrin p{margin-bottom:0}}
