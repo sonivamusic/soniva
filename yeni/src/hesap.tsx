@@ -308,6 +308,7 @@ function Baskasi({ ad }: { ad: string }) {
   useEffect(() => { if (p.bitti && !p.v && !p.hata) db.doc("usernames/" + ad).get().then((d: any) => { const y = d.exists && d.data().yeni; if (typeof y == "string" && AD.test(y)) git("#/u/" + y); }).catch(() => {}); }, [p.bitti, p.v, p.hata, ad]);
   if (!p.bitti) return <p className="soluk">Yükleniyor…</p>;
   if (!v) return <Bos baslik={p.hata ? "İşlem tamamlanamadı." : "Kullanıcı bulunamadı."} />;
+  const paySarki = guvenli(p.v?.fav).concat(guvenli(p.v?.son)).filter((x, i, l) => l.findIndex(y => y.id === x.id) === i), paySan = [...new Set(paySarki.map(x => x.artist.id))], sayac = new Map<string, number>(); paySarki.forEach(x => sayac.set(x.artist.name, (sayac.get(x.artist.name) || 0) + 1)); const enSan = [...sayac.entries()].sort((x, y) => y[1] - x[1])[0];
   const renk = RENKLER.includes(k?.renk!) ? k!.renk : RENKLER[0], ortak = zevk(guvenli(p.v?.fav).concat(guvenli(p.v?.son)));
   return <div className="kisiprofil">
     <header className="p2kart" style={{ "--pr": renk } as React.CSSProperties}><div className="p2kapak" aria-hidden="true" />
@@ -315,7 +316,8 @@ function Baskasi({ ad }: { ad: string }) {
       <div className="p2metin"><h1 translate="no">{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</h1>{k?.ad && <small translate="no">@{ad}</small>}{k?.hakkinda && <p translate="no">{String(k.hakkinda).slice(0, 120)}</p>}{!benim && ortak && <small className="zevk" translate="yes">{`Ortak zevk %${ortak.yuzde} · ${ortak.sanatci} ortak sanatçı`}</small>}</div>
       <div className="p2dugme dugmeler">{benim ? <button className="dugme" onClick={() => hesapPenceresi()}>Profili düzenle</button> : <button className="takip" aria-pressed={arkadas} disabled={mesgul || ben.durum !== "acik"} onClick={async () => { setMesgul(true); await arkadasDegistir(ad, !arkadas); setMesgul(false); }}>{arkadas ? "Takip ediliyor" : "Takip et"}</button>}
         <button className="dugme ikincil" onClick={() => paylas("SONİVA: @" + ad, location.origin + location.pathname + "#/u/" + ad)}>Profili paylaş</button></div></header>
-    <div className="p2sayi p2iki"><div className="panel"><b>{listeler.length}</b><small>Herkese açık playlist</small></div>{t.l && <button className="panel sayibag" aria-expanded={kimler} onClick={() => setKimler(!kimler)}><b>{t.l.length}</b>{" "}<small>Takipçi</small></button>}{benim && <a className="panel" href="#/arkadaslar"><b>{arkadaslar(ben.tercih).length}</b>{" "}<small>Takip edilen</small></a>}</div>
+    <div className="p2sayi"><div className="panel"><b>{paySarki.length}</b><small>Şarkı</small></div><div className="panel"><b>{paySan.length}</b><small>Sanatçı</small></div>{t.l ? <button className="panel sayibag" aria-expanded={kimler} onClick={() => setKimler(!kimler)}><b>{t.l.length}</b>{" "}<small>Takipçi</small></button> : <div className="panel"><b>–</b><small>Takipçi</small></div>}</div>
+    <Bolum baslik="Müzik Dünyam"><div className="panel p2dunya">{enSan ? <><small>EN ÇOK DİNLENEN SANATÇI</small><b translate="no">{enSan[0]}</b><small translate="no">{paySarki[0].title + " · " + paySarki[0].artist.name}</small></> : <div className="p2bos"><b>Müzik zevki paylaşılmıyor</b></div>}</div></Bolum>
     {!benim && !arkadas && <p className="soluk">Takip ettiğin kişi seni takipçilerinde görür.</p>}
     {kimler && t.l && <div className="arkadaslar">{t.l.length ? <ul>{t.l.map(x => <KisiSatiri key={x} ad={x} />)}</ul> : <p className="soluk">Henüz takipçi yok.</p>}</div>}
     {!k && <p className="soluk">Ad ve fotoğraf paylaşılmıyor.</p>}
