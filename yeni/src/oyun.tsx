@@ -77,7 +77,7 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
   const sec = (t: Sarki) => {
     if (secilen || bitti || !q) return; o.dur(); setSec(t); const ok = t === q.d, y = { ...st, soru: st.soru + 1, p: st.p.slice() };
     setKazan(0);
-    if (ok) { y.dogru++; y.seri++; y.enSeri = Math.max(y.enSeri, y.seri); const taban = a.mod === "kisa" ? [150, 100, 60][adim] : 100; y.puan += Math.round((taban + Math.max(0, 50 - Math.floor((Date.now() - basla.current) / 200)) + 10 * Math.min(y.seri - 1, 10)) * (a.tip === "tek" ? CARPAN[a.zor || "orta"] : 1)); if (eledi.length) y.puan -= Math.min(40, Math.max(0, y.puan - st.puan - 10)); if (cift) y.puan += y.puan - st.puan; if (a.tip === "ikili") y.p[st.soru % 2]++; setKazan(y.puan - st.puan); }
+    if (ok) { y.dogru++; y.seri++; y.enSeri = Math.max(y.enSeri, y.seri); const taban = a.mod === "kisa" ? [80, 55, 35][adim] : 50; y.puan += Math.round((taban + Math.max(0, 25 - Math.floor((Date.now() - basla.current) / 400)) + 5 * Math.min(y.seri - 1, 10)) * (a.tip === "tek" ? CARPAN[a.zor || "orta"] : 1)); if (eledi.length) y.puan -= Math.min(20, Math.max(0, y.puan - st.puan - 5)); if (cift) y.puan += y.puan - st.puan; if (a.tip === "ikili") y.p[st.soru % 2]++; setKazan(y.puan - st.puan); }
     else { y.seri = 0; kacan.current.push(q.d); if (a.mod === "can") y.can--; }
     setSt(y); if ((a.tip === "tek" || a.tip === "gunluk") && y.puan > st.puan) haftaEkle(y.puan - st.puan);
     if (a.tip === "tek") { const k = anahtar(a.mod, a.sureli, a.zor, a.sure); if (y.dogru > rekor(k)) yazK("rekor_" + k, y.dogru); if (y.puan > rekor("puan")) yazK("rekor_puan", y.puan); }
