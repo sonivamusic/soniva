@@ -238,7 +238,8 @@ export function HesapPenceresi({ kapi }: { kapi?: boolean }) {
     !s.ad ? <form onSubmit={e => { e.preventDefault(); const a = ad.trim().toLowerCase(); if (!AD.test(a)) { koy({ mesaj: "3-20 karakter: a-z, 0-9, _" }); return; } dene(async () => { if (!(await hesapOlustur(a))) koy({ mesaj: "Bu kullanıcı adı alınmış." }); else bildir("Hesabın hazır"); })(); }}>
       <input autoFocus value={ad} onChange={e => setAd(e.target.value)} placeholder="Kullanıcı adı seç" aria-label="Kullanıcı adı seç" maxLength={20} autoCapitalize="none" /><small>3-20 karakter: a-z, 0-9, _</small><button className="dugme">Hesabı oluştur</button><button type="button" className="dugme ikincil" onClick={dene(async () => { await auth.signOut(); koy({ pencere: false }); })}>Çıkış yap</button></form> : <>
       <div className="hesapust"><Avatar boy={56} /><span translate="no"><b>{d.ben.ad || "@" + s.ad}</b><small>@{s.ad}</small></span></div>
-      <div className="hizli">{([["#/profil", "Profilimi düzenle"], ["#/u/" + s.ad, "Profilim nasıl görünüyor"]]  as const).map(x => <button key={x[0]} className="dugme ikincil" onClick={() => { koy({ pencere: false }); git(x[0]); }}>{x[1]}</button>)}</div>
+      <div className="hizli">{([["#/u/" + s.ad, "Profilim nasıl görünüyor"]] as const).map(x => <button key={x[0]} className="dugme ikincil" onClick={() => { koy({ pencere: false }); git(x[0]); }}>{x[1]}</button>)}</div>
+      <h3>Profili düzenle</h3><ProfilDuzenle />
       <h3>Herkese açık olanlar</h3><small>Kapalı olan hiçbir şey başkalarına görünmez.</small>
       <Kutu c="Adım, fotoğrafım ve hakkımda yazım herkese açık" v={t.kartAcik} f={x => setT({ ...t, kartAcik: x })} />
       <Kutu c="Favorilerim herkese açık" v={t.favAcik} f={x => setT({ ...t, favAcik: x })} /><Kutu c="Son dinlediklerim herkese açık" v={t.sonAcik} f={x => setT({ ...t, sonAcik: x })} />
@@ -258,6 +259,18 @@ export const SIMGELER = ["🎧", "🎤", "🎸", "🎹", "🥁", "🌙", "🔥",
 const fotoUygun = (f: unknown): f is string => typeof f == "string" && f.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f);
 export function Avatar({ boy }: { boy: number }) { return <Yuz boy={boy} b={useDurum().ben} />; }
 function Yuz({ boy, b }: { boy: number; b: Ben }) { return <span className="avatar" translate="no" style={{ width: boy, height: boy, fontSize: boy * 0.48, background: RENKLER.includes(b.renk!) ? b.renk : RENKLER[0] }}>{fotoUygun(b.foto) ? <img src={b.foto} alt="" /> : SIMGELER.includes(b.simge!) ? b.simge : SIMGELER[0]}</span>; }
+function ProfilDuzenle() {
+  const d = useDurum(), b = d.ben, dosya = useRef<HTMLInputElement>(null);
+  const k = (y: Ben) => degistir(x => ({ ben: { ...x.ben, ...y } }));
+  const foto = async (f?: File) => { if (!f) return; const u = URL.createObjectURL(f); try { const r = new Image(); r.src = u; await r.decode(); const n = Math.min(r.naturalWidth, r.naturalHeight), c = Object.assign(document.createElement("canvas"), { width: 192, height: 192 }); c.getContext("2d")!.drawImage(r, (r.naturalWidth - n) / 2, (r.naturalHeight - n) / 2, n, n, 0, 0, 192, 192); const v = c.toDataURL("image/jpeg", 0.8); if (!fotoUygun(v)) throw Error(); k({ foto: v }); } catch { bildir("Bu fotoğraf açılamadı."); } finally { URL.revokeObjectURL(u); } };
+  return <div className="pduzenle">
+    <AdDegistir />
+    <input type="text" value={typeof b.ad == "string" ? b.ad : ""} onChange={e => k({ ad: e.target.value })} maxLength={30} placeholder="Adını yaz" aria-label="Adını yaz" translate="no" />
+    <textarea value={typeof b.hakkinda == "string" ? b.hakkinda : ""} onChange={e => k({ hakkinda: e.target.value })} maxLength={120} rows={2} placeholder="Hakkında bir şeyler yaz" aria-label="Hakkında" translate="no" />
+    <div className="dugmeler"><button className="dugme ikincil" onClick={() => dosya.current!.click()}>Fotoğraf seç</button>{b.foto ? <button className="dugme ikincil" onClick={() => k({ foto: "" })}>Fotoğrafı kaldır</button> : <button className="dugme ikincil" onClick={() => k({ simge: SIMGELER[(SIMGELER.indexOf(b.simge || SIMGELER[0]) + 1) % SIMGELER.length] })}>Simgeyi değiştir</button>}<input ref={dosya} id="bendosya" type="file" accept="image/*" hidden onChange={e => { foto(e.target.files?.[0]); e.target.value = ""; }} /></div>
+    <div className="renkler" role="group" aria-label="Profil rengi">{RENKLER.map(r => <button key={r} aria-label={"Profil rengi " + r} aria-pressed={(b.renk || RENKLER[0]) === r} style={{ background: r }} onClick={() => k({ renk: r })} />)}</div>
+    </div>;
+}
 function AdDegistir() {
   const s = useHesap(); const [a, setA] = useState(""), [sor, setSor] = useState(false), [m, setM] = useState(""), [mesgul, setMesgul] = useState(false);
   if (s.durum !== "acik" || !s.ad) return null;
@@ -271,23 +284,14 @@ function AdDegistir() {
     {sor && <Sor baslik={`Kullanıcı adın @${s.ad} yerine @${yeni} olsun mu? Bir hafta boyunca tekrar değiştiremezsin.`} evet="Değiştir" tamam={yap} kapat={() => setSor(false)} />}</div>;
 }
 function ProfilIc() {
-  const d = useDurum(), s = useHesap(), b = d.ben, dosya = useRef<HTMLInputElement>(null);
-  const k = (y: Ben) => degistir(x => ({ ben: { ...x.ben, ...y } }));
-  const foto = async (f?: File) => { if (!f) return; const u = URL.createObjectURL(f); try { const r = new Image(); r.src = u; await r.decode(); const n = Math.min(r.naturalWidth, r.naturalHeight), c = Object.assign(document.createElement("canvas"), { width: 192, height: 192 }); c.getContext("2d")!.drawImage(r, (r.naturalWidth - n) / 2, (r.naturalHeight - n) / 2, n, n, 0, 0, 192, 192); const v = c.toDataURL("image/jpeg", 0.8); if (!fotoUygun(v)) throw Error(); k({ foto: v }); } catch { bildir("Bu fotoğraf açılamadı."); } finally { URL.revokeObjectURL(u); } };
+  const d = useDurum(), s = useHesap(), b = d.ben;
   const tk = useTakipciler(s.ad || "", s.ad ? kim?.uid : undefined), sayi = [["#/favoriler", "Beğeniler", d.fav.sarki.length], ["#/listelerim", "Listelerim", d.listeler.length], ["#/gecmis", "Son dinlenenler", d.gecmis.length], ...(s.ad ? [["#/arkadaslar", "Takip edilen", arkadaslar(s.tercih).length], ["#/takipciler", "Takipçi", tk.l ? tk.l.length : "–"]] : [])] as readonly (readonly [string, string, number | string])[];
   const renk = RENKLER.includes(b.renk!) ? b.renk! : RENKLER[0];
   return <><h1>Profil</h1><section className="panel profil pheroi" style={{ "--pr": renk } as React.CSSProperties}><div className="pkapak" aria-hidden="true" />
     <div className="pbilgi"><Avatar boy={120} /><div className="pad"><h2 translate="no">{typeof b.ad == "string" && b.ad ? b.ad : s.ad ? "@" + s.ad : "SONİVA"}</h2>{s.ad && <small translate="no">@{s.ad}</small>}{typeof b.hakkinda == "string" && b.hakkinda && <p translate="no">{b.hakkinda}</p>}</div></div>
     <div className="dugmeler">
 {s.durum === "acik" && <>{s.ad && <a className="dugme" href={"#/u/" + s.ad}>Profilim nasıl görünüyor</a>}<button className="dugme ikincil" onClick={() => hesapPenceresi()}>Hesap ve paylaşım ayarları</button></>}</div></section>
-    <div className="sayilar">{sayi.map(x => <a key={x[1]} className="panel" href={x[0]}><b>{x[2]}</b><small>{x[1]}</small></a>)}</div>    <details className="panel pduzenle" open><summary>Profili düzenle</summary>
-    <AdDegistir />
-    <input type="text" value={typeof b.ad == "string" ? b.ad : ""} onChange={e => k({ ad: e.target.value })} maxLength={30} placeholder="Adını yaz" aria-label="Adını yaz" translate="no" />
-    <textarea value={typeof b.hakkinda == "string" ? b.hakkinda : ""} onChange={e => k({ hakkinda: e.target.value })} maxLength={120} rows={2} placeholder="Hakkında bir şeyler yaz" aria-label="Hakkında" translate="no" />
-    <div className="dugmeler"><button className="dugme ikincil" onClick={() => dosya.current!.click()}>Fotoğraf seç</button>{b.foto ? <button className="dugme ikincil" onClick={() => k({ foto: "" })}>Fotoğrafı kaldır</button> : <button className="dugme ikincil" onClick={() => k({ simge: SIMGELER[(SIMGELER.indexOf(b.simge || SIMGELER[0]) + 1) % SIMGELER.length] })}>Simgeyi değiştir</button>}<input ref={dosya} id="bendosya" type="file" accept="image/*" hidden onChange={e => { foto(e.target.files?.[0]); e.target.value = ""; }} /></div>
-    <div className="renkler" role="group" aria-label="Profil rengi">{RENKLER.map(r => <button key={r} aria-label={"Profil rengi " + r} aria-pressed={(b.renk || RENKLER[0]) === r} style={{ background: r }} onClick={() => k({ renk: r })} />)}</div>
-    </details>
-<SevilenSanatcilar son />
+    <div className="sayilar">{sayi.map(x => <a key={x[1]} className="panel" href={x[0]}><b>{x[2]}</b><small>{x[1]}</small></a>)}</div>    <SevilenSanatcilar son />
     {!!d.gecmis.length && <Bolum baslik="Son dinlenen şarkılar" hepsi="#/gecmis"><div className="serit">{d.gecmis.slice(0, 8).map((p, i) => <Kart key={p.id} baslik={p.title} alt={p.artist.name} src={p.album.cover_medium} yol={"#/album/" + p.album.id} oynatF={() => cal(d.gecmis, i)} />)}</div></Bolum>}
 </>;
 }

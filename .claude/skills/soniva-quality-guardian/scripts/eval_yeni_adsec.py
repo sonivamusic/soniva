@@ -22,7 +22,7 @@ def temel():
 for boy in [(320, 640), (1280, 800)]:
     with app(viewport=boy, account="in") as (p, err, calls):
         p.context.route(SITE + "firebase-config.js*", lambda r: r.fulfill(content_type="application/javascript", body=sahte(temel())))
-        p.goto(SITE + "yeni/index.html#/profil"); p.wait_for_selector(".adduzen")
+        p.goto(SITE + "yeni/index.html#/profil"); p.click("main button:text-is('Hesap ve paylaşım ayarları')"); p.wait_for_selector("dialog .adduzen")
         R.check(f"{boy} kullanıcı adı bölümü görünür", p.locator(".adduzen button:text-is('Kullanıcı adını değiştir')").count() == 1)
         R.check(f"{boy} geçersiz ad için düğme kapalı", (p.fill(".adduzen input", "a!"), p.is_disabled(".adduzen button"))[1])
         p.fill(".adduzen input", "ayse"); p.click(".adduzen button"); p.click("dialog button:text-is('Değiştir')")
@@ -66,7 +66,7 @@ with app(viewport=(1280, 800), account="in") as (p, err, calls):
     db["usernames/yeniyasak"] = {"uid": "u2", "yeni": "x", "sb": {"ms": simdi - 5 * 86400000}}
     db["usernames/serbest"] = {"uid": "u2", "yeni": "x", "sb": {"ms": simdi - 31 * 86400000}}
     p.context.route(SITE + "firebase-config.js*", lambda r: r.fulfill(content_type="application/javascript", body=sahte(db)))
-    p.goto(SITE + "yeni/index.html#/profil"); p.wait_for_selector(".adduzen")
+    p.goto(SITE + "yeni/index.html#/profil"); p.click("main button:text-is('Hesap ve paylaşım ayarları')"); p.wait_for_selector("dialog .adduzen")
     def dene(ad):
         p.fill(".adduzen input", ad); p.click(".adduzen button"); p.click("dialog button:text-is('Değiştir')")
     dene("yeniyasak"); p.wait_for_selector(".adduzen >> text=Bu kullanıcı adı alınmış.")

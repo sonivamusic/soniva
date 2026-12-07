@@ -12,7 +12,11 @@ for boy in [(320, 640), (1280, 800)]:
     with app(viewport=boy, account="in") as (p, err, calls):
         p.goto(SITE + "yeni/index.html#/profil"); p.wait_for_selector(".profil")
         p.wait_for_timeout(300)
+        R.check(f"{boy} profil sayfasında düzenleme yok, hesap ve paylaşım ayarlarında", p.locator("main [aria-label='Adını yaz']").count() == 0)
+        p.click("main button:text-is('Hesap ve paylaşım ayarları')"); p.wait_for_selector("dialog [aria-label='Adını yaz']")
+        R.check(f"{boy} hesap ve paylaşım ayarlarında profili düzenle bölümü", p.locator("dialog h3:text-is('Profili düzenle')").count() == 1)
         p.fill("[aria-label='Adını yaz']", "Deniz"); p.click(".renkler button >> nth=2")
+        p.keyboard.press("Escape"); p.wait_for_selector("dialog", state="detached")
         p.wait_for_function("(window.yazilanlar||[]).some(v=>v.tercih?.ben?.ad==='Deniz')", timeout=8000)
         v = p.evaluate("window.yazilanlar.filter(v=>v.kullanici).pop()")
         R.check(f"{boy} profil buluta, belge biçimi kurallara uygun", set(v) == {"kullanici", "fav", "listeler", "son", "tercih"} and v["tercih"]["ben"]["renk"] == "#1d9bf0", v)
