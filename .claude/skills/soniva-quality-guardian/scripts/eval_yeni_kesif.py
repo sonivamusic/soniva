@@ -10,6 +10,8 @@ with app(tutorial=True) as (p, err, calls):
     p.goto(SITE + "yeni/index.html#/listelerim"); p.click("text=Yeni playlist"); p.wait_for_selector("dialog >> text=Ne tür bir playlist olsun?"); p.click("dialog .cipler >> text=Rock"); p.wait_for_selector("[aria-label='Liste açıklaması']", timeout=20000); R.check("otomatik liste", p.evaluate("JSON.parse(localStorage.listeler)[0].l.length>0"))
     p.goto(SITE + "yeni/index.html#/kesfet"); p.wait_for_selector("main h1:text-is('Keşfet')")
     R.check("Keşfet'te Oyunlar, Sana özel ve Ruh haline göre düğmeleri yok (başka yerde var)", p.locator("main .dugmeler a:text-is('Oyunlar'), main .dugmeler a:text-is('Sana özel'), main .dugmeler a:text-is('Ruh haline göre')").count() == 0 and p.locator("main .bolum h2:text-is('Türler')").count() == 1)
+    p.goto(SITE + "yeni/index.html#/ara"); p.wait_for_selector("main h1:text-is('Ara')")
+    R.check("Türler yalnız Keşfet'te, Ara'da yok", p.locator("main .bolum h2:text-is('Türler')").count() == 0 and p.locator("main .izgara.turler").count() == 0)
     p.goto(SITE + "yeni/index.html"); p.wait_for_selector(".kisayol", state="attached")
     R.check("Ana Sayfa'da yalnız Keşfet kısayolu", p.locator(".kisayol a").count() == 1)
     p.goto(SITE + "yeni/index.html#/kitaplik"); p.wait_for_selector("nav.kitaplik")

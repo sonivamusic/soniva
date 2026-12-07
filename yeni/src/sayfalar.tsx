@@ -62,8 +62,7 @@ export function AraSayfa({ q }: { q: string }) {
   return <><h1>Ara</h1><Ara_Kutusu ilk={q} yaz={setCanli} />
     {gec.length >= 2 ? <><div className="cipler">{FILTRE.map(x => <button key={x[0]} aria-pressed={f === x[0]} onClick={() => setF(x[0])}>{x[1]}</button>)}</div><Sonuclar q={gec} f={f} /></> : <>
       {!!d.aramalar.length && <Bolum baslik="Arama geçmişi"><div className="cipler">{d.aramalar.map(a => <a key={a} translate="no" href={"#/ara/" + encodeURIComponent(a)}>{a}</a>)}<button onClick={() => degistir(() => ({ aramalar: [] }))}>Temizle</button></div></Bolum>}
-      <Bolum baslik="Popüler aramalar"><Yukle s={pop} iskelet={3}>{l => <div className="cipler">{l.map(x => <a key={x.id} translate="no" href={"#/ara/" + encodeURIComponent(x.name)}>{x.name}</a>)}</div>}</Yukle></Bolum>
-      <Bolum baslik="Türler"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum></>}
+      <Bolum baslik="Popüler aramalar"><Yukle s={pop} iskelet={3}>{l => <div className="cipler">{l.map(x => <a key={x.id} translate="no" href={"#/ara/" + encodeURIComponent(x.name)}>{x.name}</a>)}</div>}</Yukle></Bolum></>}
   </>;
 }
 export function Kesfet() {
