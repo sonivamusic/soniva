@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { ios, kurAbone, kurHazir, kurIste, kurulu } from "./kur";
 import { Album, Liste, Sanatci, Sarki, al, api, bildir, degistir, favDegistir, useDurum } from "./veri";
 import { cal, karisikCal, sesAyar } from "./calar";
 import { AlbumKart, Bolum, Bos, Kart, ListeKart, Resim, SanatciKart, Satirlar, Sor, Yukle, git, useVeri } from "./bilesen";
@@ -136,12 +137,19 @@ export function Gecmis() {
     {sil && <Sor baslik="Dinleme geçmişi silinsin mi?" evet="Sil" kapat={() => setSil(false)} tamam={() => degistir(() => ({ gecmis: [] }))} />}</>;
 }
 export const TEMALAR = [["aurora", "Aurora Purple", "Modern, enerjik ve premium."], ["gece", "Midnight Blue", "Şık, sade ve odaklı."], ["altin", "Sunset Gold", "Zarif, sıcak ve premium."], ["acik", "Açık", "Aydınlık ve ferah."]];
+function KurPanel() {
+  const hazir = useSyncExternalStore(kurAbone, kurHazir); const [not, setNot] = useState("");
+  if (kurulu()) return <div className="panel"><p>✓ Uygulama bu cihaza yüklü.</p></div>;
+  const bas = async () => { if (hazir) { const r = await kurIste(); setNot(r === "kuruldu" ? "Yükleniyor… Ana ekranına eklenecek." : ""); } else setNot(ios() ? "iPhone'da: Safari'de alttaki Paylaş düğmesine dokun, sonra “Ana Ekrana Ekle”yi seç." : "Tarayıcı menüsünü (⋮) aç ve “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seç."); };
+  return <div className="panel"><p>SONİVA'yı telefonuna uygulama gibi yükle: ana ekranda simgesi olur, tam ekran açılır.</p><button className="dugme" onClick={bas}>Uygulamayı indir / yükle</button>{!!not && <p className="soluk" role="status">{not}</p>}</div>;
+}
 export function Ayarlar() {
   const d = useDurum();
   const Anahtar = ({ ad, v, k }: { ad: string; v: boolean; k: "otoSonraki" | "gecmisAcik" }) => <label className="ayar"><span>{ad}</span><input type="checkbox" role="switch" checked={v} onChange={e => degistir(() => ({ [k]: e.target.checked }))} /></label>;
   return <><h1>Ayarlar</h1>
     <Bolum baslik="Görünüm"><div className="temalar">{TEMALAR.map(t => <button key={t[0]} data-tema={t[0]} aria-pressed={d.tema === t[0]} onClick={() => degistir(() => ({ tema: t[0] }))}><Logo boy={56} /><b>{t[1]}</b><small>{t[2]}</small></button>)}</div></Bolum>
     <Bolum baslik="Çalma tercihleri"><div className="panel"><Anahtar ad="Bitince sıradaki şarkıya geç" v={d.otoSonraki} k="otoSonraki" /><label className="ayar"><span>Ses düzeyi</span><input type="range" min={0} max={100} value={Math.round(d.ses * 100)} onChange={e => sesAyar(+e.target.value / 100)} /></label></div></Bolum>
+    <Bolum baslik="Uygulamayı indir"><KurPanel /></Bolum>
     <Bolum baslik="Gizlilik"><div className="panel"><Anahtar ad="Dinleme ve arama geçmişini kaydet" v={d.gecmisAcik} k="gecmisAcik" /><button className="dugme ikincil" onClick={() => { degistir(() => ({ gecmis: [], aramalar: [] })); bildir("Geçmiş silindi"); }}>Geçmişi sil</button><a href="../gizlilik.html">Gizlilik bilgisi</a></div></Bolum>
     <Bolum baslik="Benzerlik ayarı"><BenzerlikAyari /></Bolum>
     <Yedek />
