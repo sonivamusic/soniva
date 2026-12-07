@@ -63,7 +63,7 @@ Derleme adımı ve paket bağımlılığı yok.
 - Tema ve dil seçimi yalnızca Ayarlar'da; üstteki seçiciler DOM'da gizli.
 - **Ayarlar:** hesap açıkken yalnızca giriş yapınca (kilit: `window.girisKilidi`, `sade.js`).
 - **Playlist:** otomatik liste oluşturma, birden fazla liste, sıralama, kapak, paylaşım linki (`#liste=`), Spotify ve YouTube Music aktarımı (resmi API; YouTube Client ID girildi (Google Cloud projesi soniva-516807, test modu), Spotify Client ID girildi (geliştirme modu); Spotify gerçek aktarımı denendi ve çalıştı, YouTube henüz denenmedi).
-- Alt oynatıcı (karıştır, tekrar, uyku zamanlayıcısı), 6 dil, temalar, tanıtım ekranı.
+- Alt oynatıcı (karıştır, tekrar, uyku zamanlayıcısı), 6 dil, temalar, tanıtım ekranı (yeni sürümde 7 adım: Geri, Atla, noktalar, ok tuşları).
 
 ## Çalıştırma ve test
 

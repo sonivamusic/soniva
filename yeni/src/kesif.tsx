@@ -42,8 +42,20 @@ export function YeniPlaylist({ kapat }: { kapat: () => void }) {
     <button type="button" className="dugme ikincil" disabled={mesgul} onClick={() => setBos(true)}>Boş playlist oluştur</button>
     <small>Yazdığın tür, ruh hali veya sanatçıya göre arama yapılır; yapay zekâ servisi kullanılmaz.</small></form></Pencere>;
 }
-const ADIM = [["🔍", "Bir şarkı veya sanatçı arat, “Benzer” ile yenilerini bul."], ["🧭", "Keşfet'te yeni müzikler ve oyunlar seni bekliyor."], ["🎧", "Playlist oluştur, kaydet ve Spotify veya YouTube'a aktar."]];
+const ADIM = [
+  ["🎵", "SONİVA'ya hoş geldin", "Sevdiğin şarkıya beat, melodi ve tını bakımından benzeyen şarkıları bulur. Kısa bir tur atalım."],
+  ["🔍", "Ara ve “Benzer” ile bul", "Bir şarkı veya sanatçı arat. Şarkının yanındaki “Benzer” düğmesi, ona en çok benzeyenleri tempo ve benzerlik yüzdesiyle sıralar."],
+  ["🧭", "Keşfet", "Günün şarkısı, türler, “Kaydırarak keşfet” ve “İki şarkının ortası” seni yeni müziklerle buluşturur. Ruh haline göre listeler Ana Sayfa'da."],
+  ["🎧", "Playlist oluştur", "Elle ekle, tür veya ruh hali yazarak otomatik oluştur. Listeni paylaş, Spotify veya YouTube Music'e aktar."],
+  ["👥", "Arkadaşlarınla paylaş", "Arkadaşını takip et, ne dinlediğini gör. Karşılıklı takipleştiğin arkadaşına şarkı gönder; okuyunca “okundu” görürsün, istersen geri alırsın."],
+  ["🎮", "Oyunlar ve jokerler", "Şarkıyı tahmin et, zorluğa göre puan kazan. Günde 3 joker hakkın var; her oyunda bir tanesini kullanabilirsin."],
+  ["📱", "Telefonuna yükle", "Ayarlar'daki “Uygulamayı indir / yükle” ile SONİVA'yı ana ekranına ekle. Temayı da oradan değiştirebilirsin."],
+];
 export function Tanitim({ kapat }: { kapat: () => void }) {
-  const [i, setI] = useState(0);
-  return <Pencere baslik="Hoş geldin!" kapat={kapat}><div className="hesapic"><span className="buyukikon" aria-hidden="true">{ADIM[i][0]}</span><p>{ADIM[i][1]}</p><small>{i + 1} / 3</small><button className="dugme" onClick={() => (i < 2 ? setI(i + 1) : kapat())}>{i < 2 ? "İleri" : "Başla"}</button></div></Pencere>;
+  const [i, setI] = useState(0), n = ADIM.length, son = i === n - 1;
+  useEffect(() => { const f = (e: KeyboardEvent) => { if (e.key === "ArrowRight") setI(x => Math.min(x + 1, n - 1)); else if (e.key === "ArrowLeft") setI(x => Math.max(x - 1, 0)); }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [n]);
+  return <Pencere baslik="Hoş geldin!" kapat={kapat}><div className="hesapic tanitim"><span className="buyukikon" aria-hidden="true">{ADIM[i][0]}</span><h3>{ADIM[i][1]}</h3><p>{ADIM[i][2]}</p>
+    <div className="noktalar" role="group" aria-label="Adımlar">{ADIM.map((_, k) => <button key={k} aria-label={"Adım " + (k + 1)} aria-current={k === i ? "step" : undefined} onClick={() => setI(k)} />)}</div>
+    <div className="dugmeler">{i > 0 && <button className="dugme ikincil" onClick={() => setI(i - 1)}>Geri</button>}<button className="dugme" onClick={() => (son ? kapat() : setI(i + 1))}>{son ? "Başla" : "İleri"}</button></div>
+    {!son && <button className="atla" onClick={kapat}>Atla</button>}</div></Pencere>;
 }

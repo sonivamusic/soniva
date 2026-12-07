@@ -170,3 +170,6 @@ main{overflow-x:clip}
 .sonucizgara{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}.sonucizgara div{display:flex;flex-direction:column;gap:2px;padding:14px 8px;border-radius:16px;background:#ffffff10;border:1px solid var(--cizgi)}.sonucizgara b{font-size:1.6rem;color:var(--acik)}.sonucizgara small{color:var(--soluk)}
 .jokerler{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px}.jokerler .joker{border-style:dashed;min-height:40px;padding:0 14px}.jokerhak{flex:0 0 100%;color:var(--soluk)}.ipucu{margin:0;padding:8px 14px;border-radius:12px;background:#e0b34124;color:#ffd77a}
 .gelen small.okundu{color:var(--ana)}
+.tanitim{text-align:center;align-items:center}.tanitim h3{margin:4px 0 0;font-size:1.25rem}.tanitim p{max-width:34ch;margin:0}.tanitim .buyukikon{font-size:3.4rem;filter:drop-shadow(0 6px 18px var(--acik))}
+.noktalar{display:flex;gap:8px;justify-content:center;margin:6px 0}.noktalar button{width:10px;height:10px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--cizgi);cursor:pointer}.noktalar button[aria-current=step]{background:var(--acik);width:26px;border-radius:6px}
+.tanitim .dugmeler{justify-content:center}.atla{background:none;border:0;color:var(--soluk);cursor:pointer;padding:6px;font:inherit}
