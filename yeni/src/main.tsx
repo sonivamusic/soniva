@@ -15,7 +15,7 @@ import { Oyunlar } from "./oyun";
 import { AktarPenceresi, spotifyDonus } from "./aktarim";
 import { BenzerSayfa, Orta } from "./benzer";
 import { Arkadaslar, Avatar, GelenRozet, GonderPenceresi, HesapPenceresi, Kilit, KullaniciSayfa, Profil, hesapBaslat, hesapPenceresi, useHesap } from "./hesap";
-const MENU = [["", "ev", "Ana Sayfa"], ["ara", "ara", "Ara"], ["kesfet", "kesif", "Keşfet"], ["listelerim", "liste", "Playlist"], ["favoriler", "kalp", "Favoriler"], ["gecmis", "saat", "Geçmiş"], ["oyunlar", "oyun", "Oyunlar"]];
+const MENU = [["", "ev", "Ana Sayfa"], ["ara", "ara", "Ara"], ["listelerim", "liste", "Playlist"], ["favoriler", "kalp", "Favoriler"], ["gecmis", "saat", "Geçmiş"], ["oyunlar", "oyun", "Oyunlar"]];
 const GIRIS = ["listelerim", "favoriler", "gecmis"];
 const oku = () => location.hash.replace(/^#\/?/, "").split("/").map(x => { try { return decodeURIComponent(x); } catch { return x; } });
 function Sayfa({ y }: { y: string[] }) {
@@ -46,7 +46,7 @@ function Uygulama() {
     <header className="ust"><a className="marka" href="#/"><Logo boy={30} /><b>SONİVA</b></a><span className="deneme">Deneme sürümü</span>{h.durum !== "yok" && <button className="yuvar" aria-label="Hesap" onClick={() => hesapPenceresi()}>{h.durum === "acik" ? <Avatar boy={32} /> : <Ikon a="kisi" />}</button>}<a className="yuvar" href="#/ayarlar" aria-label="Ayarlar"><Ikon a="ayar" /></a></header>
     <Cevrimdisi /><main key={y.join("/")}><Sayfa y={y} /></main>
     {c.sirada && !!c.kuyruk.length && <aside className="sirapanel"><header><h3>Çalma sırası</h3><button className="yuvar" aria-label="Sırayı kapat" onClick={() => koy({ sirada: false })}><Ikon a="kapat" /></button></header><SiraListesi /></aside>}
-    <footer className="alt"><AltCalar /><nav className="altmenu">{[MENU[0], MENU[1], MENU[2]].map(m => <a key={m[0]} href={"#/" + m[0]} aria-current={secili(m[0]) || (m[0] === "" && !su ? "page" : undefined)}><Ikon a={m[1]} /><span>{m[2]}</span></a>)}<a href="#/kitaplik" aria-current={kitaplikta ? "page" : undefined}><Ikon a="kitap" /><span>Kitaplık</span></a></nav></footer>
+    <footer className="alt"><AltCalar /><nav className="altmenu">{[MENU[0], MENU[1]].map(m => <a key={m[0]} href={"#/" + m[0]} aria-current={secili(m[0]) || (m[0] === "ara" && su === "kesfet" ? "page" : undefined) || (m[0] === "" && !su ? "page" : undefined)}><Ikon a={m[1]} /><span>{m[2]}</span></a>)}<a href="#/kitaplik" aria-current={kitaplikta ? "page" : undefined}><Ikon a="kitap" /><span>Kitaplık</span></a></nav></footer>
     {c.tam && <TamEkran />}{h.pencere && <HesapPenceresi />}<GonderPenceresi /><AktarPenceresi />{dilsor && <DilSorusu sonra={() => setDilsor(false)} />}{tanit && !dilsor && <Tanitim kapat={() => { try { localStorage.setItem("tanitildi", "1"); } catch {} setTanit(false); }} />}<div className="bildirim" role="status">{mesaj}</div>
   </div>;
 }

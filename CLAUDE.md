@@ -55,7 +55,7 @@ Derleme adımı ve paket bağımlılığı yok.
 
 ## Özellikler
 
-- **Ara:** şarkı/sanatçı arama, otomatik öneri, sesli arama, sanatçı sayfası, tarza göre sanatçılar, benzer şarkı analizi (durdurma, kalan süre, 👍/👎).
+- **Ara (yeni sürümde Keşfet ile tek sayfa: "Ara ve keşfet", `#/ara`; `#/kesfet` aynı sayfayı açar, menüde Keşfet yok):** şarkı/sanatçı arama, otomatik öneri, sesli arama, sanatçı sayfası, tarza göre sanatçılar, benzer şarkı analizi (durdurma, kalan süre, 👍/👎).
 - **Keşfet:** günün şarkısı, popüler, yeni çıkanlar, kaydırarak keşfet, ruh hali ve tarz seçimi, oyunlar.
 - **Benim (profil düğmesi; hesap açıkken yalnızca giriş yapınca):** sana özel, favoriler, son dinlenenler, müzik profili, yedekle/yükle.
 - **Tam ekran oynatıcı:** akan sözler (`sozler.js`, LRCLIB zamanlı satırlar; önizlemenin şarkıdaki yeri bilinmediği için 30 sn tahmin, satıra dokununca eşlenir; ölçülen tempoda nabız).

@@ -29,10 +29,8 @@ export function Ana() {
   const d = useDurum();
   const sarki = useVeri(() => veri<Sarki>("chart/0/tracks?limit=8"), "a-s", true), listeler = useVeri(() => veri<Liste>("chart/0/playlists?limit=12"), "a-l", true), sanatci = useVeri(() => veri<Sanatci>("chart/0/artists?limit=12"), "a-a", true), album = useVeri(() => veri<Album>("chart/0/albums?limit=12"), "a-al", true), yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y", true);
   const saat = new Date().getHours(), selam = saat < 6 ? "İyi geceler" : saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar";
-  const hs = useHesap(), kisa = [["#/kesfet", "kesif", "Keşfet"]];
   return <>
     <div className="vitrin"><div className="aurora" aria-hidden="true" /><div className="buyuks"><Logo boy={128} /></div><small>{selam}</small><h1>Müziğin Yeni Hâli</h1><p>Aradığın şarkı, sanatçı ve playlist'leri keşfet.</p><Ara_Kutusu /></div>
-    <nav className="kisayol">{kisa.map(k => <a key={k[0]} href={k[0]}><Ikon a={k[1]} /><b>{k[2]}</b></a>)}</nav>
     <Bolum baslik="Senin İçin" hepsi="#/ozel"><SeninIcinOneri /></Bolum>
     <Bolum baslik="Ruh haline göre" hepsi="#/ruh"><div className="serit genis">{RUHLAR.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
     {!!d.gecmis.length && <Bolum baslik="Son dinlediklerin" hepsi="#/gecmis"><div className="serit">{d.gecmis.slice(0, 10).map((p, i) => <Kart key={p.id} baslik={p.title} alt={p.artist.name} src={p.album.cover_medium} yol={"#/album/" + p.album.id} oynatF={() => cal(d.gecmis, i)} />)}</div></Bolum>}
@@ -59,18 +57,19 @@ export function AraSayfa({ q }: { q: string }) {
   const [gec, setGec] = useState(q); useEffect(() => { const t = setTimeout(() => setGec(canli.trim()), 400); return () => clearTimeout(t); }, [canli]);
   useEffect(() => { if (q && al().gecmisAcik) degistir(x => ({ aramalar: [q, ...x.aramalar.filter(a => a !== q)].slice(0, 12) })); }, [q]);
   const pop = useVeri(() => veri<Sanatci>("chart/0/artists?limit=8"), "pop", true);
-  return <><h1>Ara</h1><Ara_Kutusu ilk={q} yaz={setCanli} />
+  return <><h1>Ara ve keşfet</h1><Ara_Kutusu ilk={q} yaz={setCanli} />
     {gec.length >= 2 ? <><div className="cipler">{FILTRE.map(x => <button key={x[0]} aria-pressed={f === x[0]} onClick={() => setF(x[0])}>{x[1]}</button>)}</div><Sonuclar q={gec} f={f} /></> : <>
       {!!d.aramalar.length && <Bolum baslik="Arama geçmişi"><div className="cipler">{d.aramalar.map(a => <a key={a} translate="no" href={"#/ara/" + encodeURIComponent(a)}>{a}</a>)}<button onClick={() => degistir(() => ({ aramalar: [] }))}>Temizle</button></div></Bolum>}
-      <Bolum baslik="Popüler aramalar"><Yukle s={pop} iskelet={3}>{l => <div className="cipler">{l.map(x => <a key={x.id} translate="no" href={"#/ara/" + encodeURIComponent(x.name)}>{x.name}</a>)}</div>}</Yukle></Bolum></>}
+      <Bolum baslik="Popüler aramalar"><Yukle s={pop} iskelet={3}>{l => <div className="cipler">{l.map(x => <a key={x.id} translate="no" href={"#/ara/" + encodeURIComponent(x.name)}>{x.name}</a>)}</div>}</Yukle></Bolum><KesfetIcerik /></>}
   </>;
 }
-export function Kesfet() {
+function KesfetIcerik() {
   const yeni = useVeri(() => veri<Album>("editorial/0/selection"), "a-y", true), pop = useVeri(() => veri<Sarki>("chart/0/tracks?limit=15"), "k-p", true);
-  return <><h1>Keşfet</h1><div className="dugmeler"><a className="dugme" href="#/kaydir">Kaydırarak keşfet</a><a className="dugme ikincil" href="#/orta">İki şarkının ortası</a></div><GununSarkisi /><Bolum baslik="Türler"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
+  return <><div className="dugmeler"><a className="dugme" href="#/kaydir">Kaydırarak keşfet</a><a className="dugme ikincil" href="#/orta">İki şarkının ortası</a></div><GununSarkisi /><Bolum baslik="Türler"><div className="izgara turler">{TURLER.map(t => <TurKart key={t[0]} t={t} />)}</div></Bolum>
     <Bolum baslik="Editörün seçtikleri"><Yukle s={yeni} bos={l => !l.length}>{l => <div className="serit">{l.map(x => <AlbumKart key={x.id} a={x} />)}</div>}</Yukle></Bolum>
     <Bolum baslik="Popüler"><Yukle s={pop}>{l => <Satirlar l={l} numara />}</Yukle></Bolum></>;
 }
+export const Kesfet = () => <AraSayfa q="" />;
 export function Ruh() { return <><h1>Ruh haline göre</h1><p className="soluk">Bir ruh hali seç, şarkıları dinle ya da tek dokunuşla kendi playlist'ine ekle.</p><div className="izgara turler">{RUHLAR.map(t => <TurKart key={t[0]} t={t} />)}</div></>; }
 export function Tur({ q }: { q: string }) {
   const ad = [...TURLER, ...KARISIMLAR, ...RUHLAR].find(t => t[1] === q)?.[0] || q, e = encodeURIComponent(q);

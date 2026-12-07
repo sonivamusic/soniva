@@ -178,7 +178,7 @@ with app(account="out") as (p, err, calls):
     R.check("girişsiz ekranda taşma yok", p.evaluate("document.documentElement.scrollWidth<=innerWidth"))
     R.check("girişsiz sayfa hatası yok", not err, err)
 with app(viewport=(1280, 800), account="in") as (p, err, calls):
-    p.goto(SITE + "yeni/index.html"); p.wait_for_selector(".yan a:text-is('Arkadaşlar')"); R.check("girişliyken menü tam", p.locator(".yan a:text-is('Playlist'), .yan a:text-is('Favoriler'), .yan a:text-is('Geçmiş')").count() == 3 and p.locator(".kisayol a").count() == 1)
+    p.goto(SITE + "yeni/index.html"); p.wait_for_selector(".yan a:text-is('Arkadaşlar')"); R.check("girişliyken menü tam", p.locator(".yan a:text-is('Playlist'), .yan a:text-is('Favoriler'), .yan a:text-is('Geçmiş')").count() == 3)
 with app() as (p, err, calls):
     p.evaluate("localStorage.dil='en'"); p.goto(SITE + "yeni/index.html#/arkadaslar"); p.wait_for_timeout(500)
     R.check("hesap kapalıyken hata yok", not err, err)

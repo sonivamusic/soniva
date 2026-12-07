@@ -44,8 +44,7 @@ export function YeniPlaylist({ kapat }: { kapat: () => void }) {
 }
 const ADIM = [
   ["🎵", "SONİVA'ya hoş geldin", "Sevdiğin şarkıya beat, melodi ve tını bakımından benzeyen şarkıları bulur. Kısa bir tur atalım."],
-  ["🔍", "Ara ve “Benzer” ile bul", "Bir şarkı veya sanatçı arat. Şarkının yanındaki “Benzer” düğmesi, ona en çok benzeyenleri tempo ve benzerlik yüzdesiyle sıralar."],
-  ["🧭", "Keşfet", "Günün şarkısı, türler, “Kaydırarak keşfet” ve “İki şarkının ortası” seni yeni müziklerle buluşturur. Ruh haline göre listeler Ana Sayfa'da."],
+  ["🔍", "Ara ve keşfet", "Bir şarkı veya sanatçı arat. Şarkının yanındaki “Benzer” düğmesi en çok benzeyenleri tempo ve benzerlik yüzdesiyle sıralar. Aynı sayfada günün şarkısı, türler ve “Kaydırarak keşfet” seni bekliyor."],
   ["🎧", "Playlist oluştur", "Elle ekle, tür veya ruh hali yazarak otomatik oluştur. Listeni paylaş, Spotify veya YouTube Music'e aktar."],
   ["👥", "Arkadaşlarınla paylaş", "Arkadaşını takip et, ne dinlediğini gör. Karşılıklı takipleştiğin arkadaşına şarkı gönder; okuyunca “okundu” görürsün, istersen geri alırsın."],
   ["🎮", "Oyunlar ve jokerler", "Şarkıyı tahmin et, zorluğa göre puan kazan. Günde 3 joker hakkın var; her oyunda bir tanesini kullanabilirsin."],
