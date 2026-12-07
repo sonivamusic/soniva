@@ -520,12 +520,12 @@ function Gonderilenler() {
     return () => { canli = false; kapat.forEach(f => f?.()); };
   }, [anahtar]);
   if (!l) return <p className="soluk">Yükleniyor…</p>;
-  const kaldir = async (x: any, alicidanDa: boolean) => { try { if (alicidanDa) await db.doc("gelen/" + x.alici + "/ogeler/" + x.yol).delete(); await db.doc("gonderilen/" + s.ad + "/ogeler/" + x.id).delete(); bildir(alicidanDa ? "Gönderim iptal edildi" : "Listeden kaldırıldı"); } catch { bildir("İşlem tamamlanamadı."); } };
+  const kaldir = async (x: any, alicidanDa: boolean) => { try { if (alicidanDa) await db.doc("gelen/" + x.alici + "/ogeler/" + x.yol).delete(); await db.doc("gonderilen/" + s.ad + "/ogeler/" + x.id).delete(); bildir(alicidanDa ? "Gönderim arkadaşının kutusundan da silindi" : "Listenden kaldırıldı"); } catch { bildir("İşlem tamamlanamadı."); } };
   return <>{hata && <p className="soluk" role="status">Gönderdiklerin şu an alınamadı.</p>}{l.length ? <ul>{l.map(x => {
     const sk = guvenli(x.sarkilar), d = dur[x.alici + "/" + x.yol], baslik = String(x.ad || "").slice(0, 60);
     const durum = !d ? "…" : d.kalkti ? "Alıcının kutusunda yok" : d.okundu ? "✓✓ Okundu · " + gecen(d.okundu) : "✓ Gönderildi";
     return <li key={x.id} className="panel gelen"><span><small translate="yes">{(x.tip == "sarki" ? "Şarkı · " : "Playlist · ") + gecen(x.t)}</small><b translate="no">{x.tip == "sarki" && sk[0] ? sk[0].title + " · " + sk[0].artist.name : baslik}</b><small translate="no">@{x.alici}{x.tip == "liste" ? ` · ${sk.length} şarkı` : ""}</small><small className={d && d.okundu ? "okundu" : ""} translate="yes">{durum}</small></span>
-      <div className="dugmeler"><button className="dugme" disabled={!sk.length} onClick={() => cal(sk)}>Çal</button>{d && !d.kalkti && !d.okundu ? <button className="dugme ikincil" onClick={() => kaldir(x, true)}>İptal et</button> : <button className="dugme ikincil" onClick={() => kaldir(x, false)}>Listeden kaldır</button>}</div></li>; })}</ul> : <Bos baslik="Henüz bir şey göndermedin."><small>Şarkının ⋯ menüsünden karşılıklı takipleştiğin arkadaşına gönderebilirsin.</small></Bos>}</>;
+      <div className="dugmeler"><button className="dugme" disabled={!sk.length} onClick={() => cal(sk)}>Çal</button>{d && !d.kalkti && <button className="dugme ikincil" onClick={() => kaldir(x, true)}>{d.okundu ? "Herkesten sil" : "İptal et"}</button>}{(!d || d.kalkti || d.okundu) && <button className="dugme ikincil" onClick={() => kaldir(x, false)}>Listemden kaldır</button>}</div></li>; })}</ul> : <Bos baslik="Henüz bir şey göndermedin."><small>Şarkının ⋯ menüsünden karşılıklı takipleştiğin arkadaşına gönderebilirsin.</small></Bos>}</>;
 }
 function Gelenler() {
   const s = useHesap(); const [l, setL] = useState<any[] | null>(null); const [hata, setHata] = useState(false); const [, tik] = useState(0);
