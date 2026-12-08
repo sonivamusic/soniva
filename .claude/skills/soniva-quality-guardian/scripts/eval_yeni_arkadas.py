@@ -127,6 +127,8 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         p.wait_for_function("(localStorage.getItem('y_bildirim_u1')||'').includes('Yeni Şarkı')"); R.check(f"{boy} ortak listeye başkası şarkı ekleyince bildirim", True)
         p.evaluate("location.hash='#/gelen'"); p.click("button:text-is('Etkinlik'), button:has-text('Etkinlik')"); p.wait_for_selector(".etkinlik li >> text=Yeni Şarkı"); R.check(f"{boy} etkinlik sekmesinde bildirim görünüyor", True)
         p.wait_for_function("!(localStorage.getItem('y_bildirim_u1')||'').includes('\"okundu\":false')"); R.check(f"{boy} etkinlik açılınca okundu olur", True)
+        p.evaluate("degis('gelen/deneme/ogeler/ayse_yabc',{kimden:'ayse',uid:'u2',t:0,tip:'liste',ad:'Yarış',skor:3,sarkilar:[1,2,3,4].map(i=>({id:i,title:'Ş'+i,artist:{id:5,name:'X'},album:{id:6,cover_small:'',cover_medium:''}}))})")
+        p.evaluate("location.hash='#/gelen'"); p.click("button:text-is('Gelenler')"); p.wait_for_selector(".gelen a:text-is('Yarışa başla')"); R.check(f"{boy} gelen kutusunda yarış daveti ve başlat bağlantısı", p.locator(".gelen a:text-is('Yarışa başla')").get_attribute("href").startswith("#yaris=")); p.evaluate("delete db['gelen/deneme/ogeler/ayse_yabc']")
         p.evaluate("location.hash='#/u/ayse'"); p.wait_for_selector(".kisiprofil .satirlar li button[aria-label='Diğer']")
         p.evaluate("db['takipciler/deneme/kisiler/ayse']={uid:'u2',hedef:'u1'}")
         p.click(".kisiprofil .satirlar li button[aria-label='Diğer'] >> nth=0"); p.click("dialog button:text-is('Arkadaşa gönder')"); p.click("dialog button:text-is('@ayse')")

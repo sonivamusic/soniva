@@ -1,6 +1,6 @@
 // Oyunlar: tür seçimi, modlar, puan ve seri, süreli, günlük meydan okuma, iki kişilik yarış, linkle arkadaş yarışı.
 import { useEffect, useRef, useState } from "react";
-import { Sarki, al, api, bildir, haftaAdi, oku, olayEkle, useDurum, yerelDegisti } from "./veri";
+import { Sarki, al, api, bildir, gonderAc, haftaAdi, oku, olayEkle, useDurum, yerelDegisti } from "./veri";
 import { Ses, sozGetir } from "./oynatici";
 import { HaftaSiralamasi } from "./hesap";
 import { Bos, Pencere, Resim, Satirlar, git } from "./bilesen";
@@ -43,7 +43,7 @@ const GORULEN = "y_oynanan";
 const gorulen = (): number[] => { try { const v = JSON.parse(localStorage.getItem(GORULEN) || "[]"); return Array.isArray(v) ? v.filter(Number.isSafeInteger) : []; } catch { return []; } };
 const gorulduYaz = (id: number) => { try { const v = [...gorulen().filter(x => x !== id), id].slice(-600); localStorage.setItem(GORULEN, JSON.stringify(v)); } catch {} };
 const karma = (t: string) => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
-const kodla = (v: unknown) => btoa(JSON.stringify(v)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+export const kodla = (v: unknown) => btoa(JSON.stringify(v)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 // Joker: günde 3 hak (cihazda), her oyunda en çok 1 joker
 const JOKER_GUNLUK = 3;
 const jokerKalan = () => { const e = oku("y_joker"); return Math.max(0, JOKER_GUNLUK - (e && e.g === gunAdi() && Number.isFinite(e.n) ? Number(e.n) : 0)); };
@@ -112,7 +112,7 @@ function Oyun({ a, cik, yeniden }: { a: Ayar; cik: () => void; yeniden: () => vo
     {a.tip === "ikili" ? <><b className="skor">{st.p[0]} – {st.p[1]}</b><p>{st.p[0] === st.p[1] ? "Berabere!" : "Kazanan: " + (st.p[0] > st.p[1] ? 1 : 2) + ". oyuncu"}</p></> : <b className="skor">{st.dogru} / {st.soru}</b>}
     {a.tip === "tek" && <><div className="sonucizgara"><div><b>%{st.soru ? Math.round((st.dogru / st.soru) * 100) : 0}</b><small>Doğruluk</small></div><div><b>{st.puan}</b><small>Puan</small></div><div><b>{st.enSeri}</b><small>En uzun seri</small></div></div><p>Puan: {st.puan} · En uzun seri: {st.enSeri}</p><small>En yüksek skor: {rekor(anahtar(a.mod, a.sureli, a.zor, a.sure))}</small>{st.dogru > eski.current && <b>Yeni rekor!</b>}</>}
     {a.tip === "yaris" && (a.rakip == null ? <p>Şimdi linki arkadaşına gönder; o da aynı soruları çözsün.</p> : <><p>Arkadaşının skoru: {a.rakip}/{havuz.length}</p><b>{st.dogru > a.rakip ? "Sen kazandın!" : st.dogru < a.rakip ? "Arkadaşın kazandı." : "Berabere!"}</b></>)}
-    <div className="dugmeler">{a.tip === "yaris" ? <button className="dugme" onClick={() => paylas("SONİVA yarışı", url)}>Yarış linkini gönder</button> : a.tip !== "gunluk" && <button className="dugme" onClick={yeniden}>Tekrar oyna</button>}{a.tip !== "ikili" && <button className="dugme ikincil" onClick={() => paylas(`SONİVA oyun: ${st.dogru}/${st.soru}` + (a.tip === "tek" ? ` · ${st.puan} puan` : "") + " " + location.origin + location.pathname)}>Skoru paylaş</button>}{geri}</div>
+    <div className="dugmeler">{a.tip === "yaris" ? <><button className="dugme" onClick={() => gonderAc.f("liste", "Yarış", havuz.slice(0, 8), st.dogru)}>{a.rakip == null ? "Arkadaşa gönder" : "Rövanş gönder"}</button><button className="dugme ikincil" onClick={() => paylas("SONİVA yarışı", url)}>Yarış linkini gönder</button></> : a.tip !== "gunluk" && <button className="dugme" onClick={yeniden}>Tekrar oyna</button>}{a.tip !== "ikili" && <button className="dugme ikincil" onClick={() => paylas(`SONİVA oyun: ${st.dogru}/${st.soru}` + (a.tip === "tek" ? ` · ${st.puan} puan` : "") + " " + location.origin + location.pathname)}>Skoru paylaş</button>}{geri}</div>
     {!!kacan.current.length && a.tip === "tek" && <div className="kacan"><h2>Kaçırdığın şarkılar</h2><Satirlar l={kacan.current.slice(0, 10)} /></div>}</div>;
   const SURE = [2, 5, 10];
   const yuzde = toplam !== Infinity ? Math.round((Math.min(st.soru, toplam) / toplam) * 100) : 0;

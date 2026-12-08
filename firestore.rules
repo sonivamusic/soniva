@@ -138,9 +138,10 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/takipciler/$(kimden)/kisiler/$(ad));
     }
     function gelenGecerli(ad, id, d) {
-      return d.keys().hasOnly(['kimden', 'uid', 't', 'tip', 'ad', 'sarkilar'])
+      return d.keys().hasOnly(['kimden', 'uid', 't', 'tip', 'ad', 'sarkilar', 'skor'])
         && d.uid == request.auth.uid && benimAdim(d.kimden) && d.kimden != ad
         && id.matches('^' + d.kimden + '_[a-z0-9]{1,24}$')
+        && (!('skor' in d) || (d.skor is int && d.skor >= 0 && d.skor <= 8 && d.tip == 'liste' && d.sarkilar.size() >= 4 && d.sarkilar.size() <= 8))
         && d.t is int && d.tip in ['sarki', 'liste']
         && d.ad is string && d.ad.size() <= 60
         && d.sarkilar is list && d.sarkilar.size() >= 1 && d.sarkilar.size() <= 50

@@ -1,6 +1,6 @@
 // Hesap: Google ile giriş, kullanıcı adı, eşitleme, profil. Klasik sürümle aynı Firebase projesi ve aynı belge biçimi.
 import { SevilenSanatcilar, istatistik } from "./kisisel";
-import { paylas } from "./oyun";
+import { kodla, paylas } from "./oyun";
 import { cal } from "./calar";
 import { listeEkle } from "./ek";
 import { aktarAc } from "./aktarim";
@@ -496,9 +496,9 @@ export function HaftaSiralamasi({ puan }: { puan: number }) {
     <small className="soluk">Takip ettiklerinin bu haftaki puan ve dinleme sayıları canlı görünür. Her pazartesi sıfırlanır.</small></Bolum>;
 }
 // arkadaşa şarkı / playlist gönderme: yalnızca karşılıklı takipleşenlere
-let gp: { tip: "sarki" | "liste"; ad: string; l: Sarki[] } | null = null; const gpDin = new Set<() => void>();
+let gp: { tip: "sarki" | "liste"; ad: string; l: Sarki[]; skor?: number } | null = null; const gpDin = new Set<() => void>();
 const gpKoy = (v: typeof gp) => { gp = v; gpDin.forEach(f => f()); };
-gonderAc.f = (tip, ad, l) => { if (!ayar) { bildir("Hesap servisine ulaşılamadı."); return; } if (!h.ad) { hesapPenceresi(); return; } gpKoy({ tip, ad, l: l.slice(0, 50) }); };
+gonderAc.f = (tip, ad, l, skor) => { if (!ayar) { bildir("Hesap servisine ulaşılamadı."); return; } if (!h.ad) { hesapPenceresi(); return; } gpKoy({ tip, ad, l: l.slice(0, 50), ...(skor === undefined ? {} : { skor }) }); };
 const mini = (p: Sarki) => ({ id: p.id, title: p.title.slice(0, 200), artist: { id: p.artist.id, name: p.artist.name.slice(0, 100) }, album: { id: p.album?.id || 0, cover_small: p.album?.cover_small || "", cover_medium: p.album?.cover_medium || "" } });
 export function GonderPenceresi() { const g = useSyncExternalStore(f => { gpDin.add(f); return () => { gpDin.delete(f); }; }, () => gp); return g && h.ad ? <GonderIc g={g} /> : null; }
 function GonderIc({ g }: { g: NonNullable<typeof gp> }) {
@@ -507,13 +507,13 @@ function GonderIc({ g }: { g: NonNullable<typeof gp> }) {
   const yolla = async (ad: string) => {
     setMesgul(ad);
     try {
-      const yol = s.ad + "_" + (g.tip == "sarki" ? "s" + g.l[0].id : "l" + kisaKod(g.ad)), t = Date.now();
-      await db.doc("gelen/" + ad + "/ogeler/" + yol).set(temiz({ kimden: s.ad, uid: kim.uid, t, tip: g.tip, ad: g.ad.slice(0, 60), sarkilar: g.l.map(mini) }));
+      const t = Date.now(), yol = s.ad + "_" + (g.skor !== undefined ? "y" + t.toString(36) : g.tip == "sarki" ? "s" + g.l[0].id : "l" + kisaKod(g.ad));
+      await db.doc("gelen/" + ad + "/ogeler/" + yol).set(temiz({ kimden: s.ad, uid: kim.uid, t, tip: g.tip, ad: g.ad.slice(0, 60), sarkilar: g.l.map(mini), ...(g.skor === undefined ? {} : { skor: g.skor }) }));
       try { await db.doc("gonderilen/" + s.ad + "/ogeler/" + ad + "_" + yol.slice(s.ad!.length + 1)).set(temiz({ alici: ad, yol, t, tip: g.tip, ad: g.ad.slice(0, 60), sarkilar: g.l.map(mini) })); } catch {}
       bildir("Gönderildi"); gpKoy(null); }
     catch { bildir("Gönderilemedi. Karşılıklı takipleşmeniz gerekir."); setMesgul(""); }
   };
-  return <Pencere baslik={g.tip == "sarki" ? "Şarkıyı arkadaşına gönder" : "Playlist'i arkadaşına gönder"} kapat={() => gpKoy(null)}><div className="menu">
+  return <Pencere baslik={g.skor !== undefined ? "Arkadaşını yarışa çağır" : g.tip == "sarki" ? "Şarkıyı arkadaşına gönder" : "Playlist'i arkadaşına gönder"} kapat={() => gpKoy(null)}><div className="menu">
     <small translate="no">{g.ad}</small>
     {kar.length ? kar.map(x => <button key={x} translate="no" disabled={!!mesgul} onClick={() => yolla(x)}>@{x}</button>) : <p className="soluk">{t.l ? "Gönderebilmek için karşılıklı takipleşmen gerekir: sen onu, o da seni takip etmeli." : "Yükleniyor…"}</p>}</div></Pencere>;
 }
@@ -564,6 +564,8 @@ function Gelenler() {
       <div className="dugmeler"><button className="dugme" disabled={!sk.length} onClick={() => cal(sk)}>Çal</button><button className="dugme ikincil" onClick={() => sil(x.id)}>Sil</button></div></li>;
     if (x.tip == "takip") return <li key={x.id} className="panel gelen"><span><small translate="yes">{"Takip · " + gecen(x.t)}</small><b translate="no">@{x.kimden}</b><small translate="yes">Seni takip etmeye başladı</small></span>
       <div className="dugmeler"><a className="dugme" href={"#/u/" + x.kimden}>Profili gör</a><button className="dugme ikincil" onClick={() => sil(x.id)}>Sil</button></div></li>;
+    if (x.tip == "liste" && Number.isInteger(x.skor) && x.skor >= 0 && sk.length >= 4 && sk.length <= 8) return <li key={x.id} className="panel gelen"><span><small translate="yes">{"Yarış daveti · " + gecen(x.t)}</small><b translate="no">@{x.kimden}</b><small translate="yes">{`Skoru ${x.skor}/${sk.length}. Aynı soruları çöz, onu geç!`}</small></span>
+      <div className="dugmeler"><a className="dugme" href={"#yaris=" + kodla({ i: sk.map(p => p.id), s: x.skor })}>Yarışa başla</a><button className="dugme ikincil" onClick={() => sil(x.id)}>Sil</button></div></li>;
     return <li key={x.id} className="panel gelen"><span><small translate="yes">{(x.tip == "sarki" ? "Şarkı · " : "Playlist · ") + gecen(x.t)}</small><b translate="no">{x.tip == "sarki" && sk[0] ? sk[0].title + " · " + sk[0].artist.name : baslik}</b><small translate="no">@{x.kimden}{x.tip == "liste" ? ` · ${sk.length} şarkı` : ""}</small></span>
       <div className="dugmeler"><button className="dugme" disabled={!sk.length} onClick={() => cal(sk)}>Çal</button>{x.tip == "sarki" ? <button className="dugme ikincil" disabled={!sk.length} onClick={() => { if (al().fav.sarki.some(p => p.id === sk[0].id)) bildir("Zaten favorilerinde"); else { favDegistir("sarki", sade(sk[0])); bildir("Favorilere eklendi"); } }}>Favoriye ekle</button> : <button className="dugme ikincil" disabled={!sk.length} onClick={() => listeEkle(baslik, sk)}>Listeme ekle</button>}<button className="dugme ikincil" onClick={() => sil(x.id)}>Sil</button></div></li>; })}</ul> : <Bos baslik="Gelen kutun boş."><small>Karşılıklı takipleştiğin arkadaşların sana şarkı ve playlist gönderebilir.</small></Bos>}</>;
 }
