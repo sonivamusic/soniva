@@ -1,4 +1,5 @@
 // Ortak parçalar: kartlar, şarkı satırı, pencereler, yükleme/boş/hata durumları.
+import { ortakSarkiEkle, useOrtakListe } from "./ortakveri";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Album, Liste, Sanatci, Sarki, bildir, degistir, favDegistir, gonderAc, resimUygun, sade, useDurum } from "./veri";
 import { cal, simdiki, sirayaEkle, useCalar, ses } from "./calar";
@@ -47,7 +48,7 @@ export function DisaridaAc({ p, sinif }: { p: Sarki; sinif?: string }) {
   return <>{[["Spotify'da aç", "https://open.spotify.com/search/" + q], ["YouTube'da aç", "https://www.youtube.com/results?search_query=" + q]].map(x => <a key={x[0]} className={sinif} href={x[1]} target="_blank" rel="noopener noreferrer" onClick={() => ses.pause()}>{x[0]}</a>)}</>;
 }
 function SarkiMenu({ p, kapat, ek }: { p: Sarki; kapat: () => void; ek?: ReactNode }) {
-  const d = useDurum(); const [yeni, setYeni] = useState(false);
+  const d = useDurum(), ortaklar = useOrtakListe(); const [yeni, setYeni] = useState(false);
   if (yeni) return <YeniListe ekle={[p]} kapat={kapat} />;
   return <Pencere baslik={p.title} kapat={kapat}><div className="menu">
     <a href={"#/benzer/" + p.id} onClick={kapat}>Benzer şarkıları bul</a>
@@ -58,6 +59,7 @@ function SarkiMenu({ p, kapat, ek }: { p: Sarki; kapat: () => void; ek?: ReactNo
     <a href={"#/sanatci/" + p.artist.id} onClick={kapat}>Sanatçıya git</a>
     {!!p.album?.id && <a href={"#/album/" + p.album.id} onClick={kapat}>Albüme git</a>}
     {ek && <div onClick={kapat}>{ek}</div>}
+    {!!ortaklar.length && <><small>Ortak playlist'e ekle</small>{ortaklar.map(o => <button key={o.id} translate="no" onClick={() => { ortakSarkiEkle(o, p); kapat(); }}>{o.ad}</button>)}</>}
     <small>Playlist'e ekle</small>
     {d.listeler.map(l => <button key={l.id} translate="no" onClick={() => { if (l.l.some(x => x.id === p.id)) bildir("Zaten listede"); else { degistir(s => ({ listeler: s.listeler.map(x => (x.id === l.id ? { ...x, l: [...x.l, sade(p)] } : x)) })); bildir("Listeye eklendi"); } kapat(); }}>{l.ad}</button>)}
     <button onClick={() => setYeni(true)}>＋ Yeni playlist</button>

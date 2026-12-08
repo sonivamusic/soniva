@@ -16,7 +16,7 @@ for f, s in src.items():
 rules = (ROOT / "firestore.rules").read_text(encoding="utf-8")
 r.check("kurallarda koşulsuz izin yok", not re.search(r"allow [a-z, ]+:\s*if true", rules))
 listeler = re.findall(r"allow (?:read|list)\b[^;]*;", rules)
-r.check("profil listeleme kapalı; istisnalar: takipçi listesi, gelen kutusu, gönderdiklerim, kullanıcı adları (yalnız ad, en çok 50)", all(("benimAdim(ad)" in l or "/usernames" in l or l.endswith("<= 50;") and "giris()" in l) and "giris()" in l and "request.query.limit" in l for l in listeler) and len(listeler) <= 4, str(listeler))
+r.check("profil listeleme kapalı; istisnalar: takipçi listesi, gelen kutusu, gönderdiklerim, ortak playlist (yalnız üyeler), kullanıcı adları (yalnız ad, en çok 50)", all(("benimAdim(ad)" in l or "uyeUid" in l or "/usernames" in l or l.endswith("<= 50;") and "giris()" in l) and "giris()" in l and "request.query.limit" in l for l in listeler) and len(listeler) <= 5, str(listeler))
 r.check("özel veriler yalnız sahibine", "allow get, delete: if ben(uid)" in rules)
 EVIL = '<img src=x onerror="window.__xss=1">'
 orig = harness.deezer

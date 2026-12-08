@@ -16,6 +16,7 @@ const ayar = (window as any).SONIVA_FIREBASE;
 let h: H = { adT: 0, durum: ayar ? "bekliyor" : "yok", ad: null, tercih: {}, pencere: false, mesaj: "" };
 const dinleyen = new Set<() => void>(); const koy = (y: Partial<H>) => { h = { ...h, ...y }; dinleyen.forEach(f => f()); };
 export const useHesap = () => useSyncExternalStore(f => { dinleyen.add(f); return () => { dinleyen.delete(f); }; }, () => h);
+export const hesapBaglam = () => ({ db, uid: kim?.uid as string | undefined });
 export const hesapPenceresi = (pencere = true) => koy({ pencere, mesaj: "" });
 const fb = () => (window as any).firebase;
 let auth: any, db: any, kim: any = null, bekleyen: any;

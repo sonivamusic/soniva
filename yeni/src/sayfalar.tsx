@@ -6,6 +6,7 @@ import { AlbumKart, Bolum, Bos, Kart, ListeKart, Resim, SanatciKart, Satirlar, S
 import { Ikon, Logo } from "./ikon";
 import { SeninIcinOneri } from "./kisisel";
 import { TakipListeleri, useHesap } from "./hesap";
+import { OrtakBolum } from "./ortak";
 import { DilSec, sesDili } from "./dil";
 import { BenzerlikAyari } from "./benzer";
 import { aktarAc } from "./aktarim";
@@ -114,6 +115,7 @@ export function Listelerim() {
   const d = useDurum(); const [yeni, setYeni] = useState(false);
   return <><h1>Playlist'lerim</h1><div className="dugmeler"><button className="dugme" onClick={() => setYeni(true)}><Ikon a="arti" /> Yeni playlist</button></div>
     {d.listeler.length ? <div className="izgara">{d.listeler.map(x => <Kart key={x.id} baslik={x.ad} alt={x.l.length + " şarkı"} src={x.simge ? undefined : x.l[0]?.album.cover_medium} gorsel={x.simge ? <Kapak x={x} /> : undefined} yol={"#/benim-liste/" + x.id} oynatF={x.l.length ? () => cal(x.l) : undefined} />)}</div> : <Bos baslik="Henüz playlist'in yok" metin="“Yeni playlist”e dokun; türünü seç, listen hazırlansın." />}
+    <OrtakBolum />
     <TakipListeleri />
     {!!d.fav.liste.length && <Bolum baslik="Kaydettiğin playlist'ler"><div className="izgara">{d.fav.liste.map(x => <ListeKart key={x.id} l={x} />)}</div></Bolum>}
     {yeni && <YeniPlaylist kapat={() => setYeni(false)} />}</>;

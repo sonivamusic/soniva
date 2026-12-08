@@ -13,7 +13,7 @@ def sahte(kartKapali):
             "const kapali=p=>" + ("p.startsWith('kartlar/')" if kartKapali else "false") + ";const red=()=>{throw Error('permission-denied')};"
             "const izleyen=window.izleyen={};window.degis=(p,v)=>{db[p]=v;(izleyen[p]||[]).forEach(f=>f())};"
             "const doc=p=>({p,onSnapshot:(g,h)=>{const f=()=>{if(kapali(p))return h(Error());g({exists:!!db[p],data:()=>db[p]})};(izleyen[p]||=new Set()).add(f);setTimeout(f,0);return()=>izleyen[p].delete(f)},get:async()=>{if(kapali(p))red();return{exists:!!db[p],data:()=>db[p]}},set:async v=>{if(kapali(p))red();db[p]=v;yaz()},delete:async()=>{if(kapali(p)||!db[p])red();delete db[p];yaz()},update:async v=>{if(kapali(p)||!db[p])red();Object.assign(db[p],v);yaz()}});"
-            "const collection=y=>{const q=async()=>{if(window.kapaliTakip)red();return{docs:Object.keys(db).filter(k=>k.startsWith(y+'/')).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))}};const c={limit:()=>c,orderBy:()=>c,startAt:()=>c,get:q,onSnapshot:(g,h)=>{const f=()=>g({docs:Object.keys(db).filter(k=>k.startsWith(y+'/')).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))});setTimeout(f,0);const i=setInterval(f,300);return()=>clearInterval(i)}};return c};"
+            "const collection=y=>{const q=async()=>{if(window.kapaliTakip)red();return{docs:Object.keys(db).filter(k=>k.startsWith(y+'/')&&(!c.w||(db[k][c.w[0]]||[]).includes(c.w[1]))).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))}};const c={where:(f,o,v)=>{c.w=[f,v];return c},limit:()=>c,orderBy:()=>c,startAt:()=>c,get:q,onSnapshot:(g,h)=>{const f=()=>g({docs:Object.keys(db).filter(k=>k.startsWith(y+'/')&&(!c.w||(db[k][c.w[0]]||[]).includes(c.w[1]))).map(k=>({id:k.slice(y.length+1),data:()=>db[k]}))});setTimeout(f,0);const i=setInterval(f,300);return()=>clearInterval(i)}};return c};"
             "const batch=()=>{const i=[];return{set(r,v){i.push(()=>db[r.p]=v)},delete(r){i.push(()=>delete db[r.p])},commit:async()=>{i.forEach(f=>f());yaz()}}};"
             "window.firebase={initializeApp(){},auth:()=>({onAuthStateChanged(g){setTimeout(()=>g({uid:'u1'}),0)},async signOut(){}}),firestore:()=>({doc,batch,collection})}})();")
 for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
@@ -111,6 +111,18 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         R.check(f"{boy} ortak zevk yüzdesi", "Ortak zevk %" in p.inner_text(".kisiprofil .zevk"), p.inner_text(".kisiprofil .zevk"))
         p.click(".kisiprofil .satirlar li button[aria-label='Diğer'] >> nth=0"); p.click("dialog button:text-is('Arkadaşa gönder')"); p.wait_for_selector("dialog >> text=karşılıklı takipleşmen gerekir")
         R.check(f"{boy} karşılıklı takip yokken gönderilemiyor", p.locator("dialog button:text-is('@ayse')").count() == 0); p.keyboard.press("Escape"); p.evaluate("document.querySelector('dialog [aria-label]')?.click()")
+        # ortak playlist
+        p.evaluate("degis('usernames/ayse',{uid:'u2'});degis('ortak/x1',{ad:'Yaz listesi',sahip:'ayse',uid:'u2',uyeler:['ayse','deneme'],uyeUid:['u2','u1'],sarkilar:[],t:Date.now()})")
+        p.evaluate("location.hash='#/listelerim'"); p.wait_for_selector("text=Yaz listesi"); R.check(f"{boy} ortak playlist listede görünüyor", True)
+        p.evaluate("location.hash='#/u/ayse'"); p.wait_for_selector(".kisiprofil .satirlar li")
+        p.click(".kisiprofil .satirlar li button[aria-label='Diğer'] >> nth=0"); p.click("dialog button:text-is('Yaz listesi')")
+        p.wait_for_function("db['ortak/x1'].sarkilar.length===1"); R.check(f"{boy} şarkı ortak listeye eklendi", p.evaluate("Object.keys(db['ortak/x1']).sort().join()")=="ad,sahip,sarkilar,t,uid,uyeUid,uyeler")
+        p.evaluate("location.hash='#/ortak/x1'"); p.wait_for_selector("main h1:text-is('Yaz listesi')"); p.click("main button[aria-label^='Listeden kaldır']"); p.wait_for_function("db['ortak/x1'].sarkilar.length===0"); R.check(f"{boy} ortak listeden şarkı kaldırıldı", True)
+        p.click("main button:text-is('Listeden ayrıl')"); p.click("dialog button:text-is('Ayrıl')"); p.wait_for_function("db['ortak/x1'].uyeUid.join()==='u2'"); R.check(f"{boy} ortak listeden ayrılma", p.evaluate("db['ortak/x1'].uyeler.join()")=="ayse")
+        p.evaluate("location.hash='#/listelerim'"); p.click("button:has-text('Yeni ortak playlist')"); p.fill("[aria-label='Ortak playlist adı']","Benim ortak"); p.click("dialog button:text-is('@ayse')"); p.click("dialog button:text-is('Oluştur')")
+        p.wait_for_function("Object.values(db).some(v=>v&&v.ad==='Benim ortak')"); o = p.evaluate("Object.values(db).find(v=>v&&v.ad==='Benim ortak')")
+        R.check(f"{boy} ortak playlist oluşturuldu (sahip ve üyeler doğru)", o["sahip"]=="deneme" and o["uyeUid"]==["u1","u2"] and o["uyeler"]==["deneme","ayse"], o)
+        p.evaluate("location.hash='#/u/ayse'"); p.wait_for_selector(".kisiprofil .satirlar li button[aria-label='Diğer']")
         p.evaluate("db['takipciler/deneme/kisiler/ayse']={uid:'u2',hedef:'u1'}")
         p.click(".kisiprofil .satirlar li button[aria-label='Diğer'] >> nth=0"); p.click("dialog button:text-is('Arkadaşa gönder')"); p.click("dialog button:text-is('@ayse')")
         p.wait_for_function("Object.keys(db).some(k=>k.startsWith('gelen/ayse/ogeler/deneme_s'))")

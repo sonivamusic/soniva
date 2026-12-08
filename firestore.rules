@@ -174,6 +174,31 @@ service cloud.firestore {
       allow delete: if giris() && (benimAdim(ad) || resource.data.uid == request.auth.uid);
     }
 
+    // Ortak playlist: yalnızca üyeler (uyeUid) okur; üye şarkı ekler/çıkarır veya kendi ayrılır, sahip üye ekler ve siler.
+    function ortakGecerli(d) {
+      return d.keys().hasOnly(['ad', 'sahip', 'uid', 'uyeler', 'uyeUid', 'sarkilar', 't'])
+        && d.ad is string && d.ad.size() >= 1 && d.ad.size() <= 60
+        && d.sahip is string && d.sahip.matches('^[a-z0-9_]{3,20}$')
+        && d.uyeler is list && d.uyeUid is list && d.uyeUid.size() >= 1 && d.uyeUid.size() <= 10 && d.uyeler.size() == d.uyeUid.size()
+        && d.sarkilar is list && d.sarkilar.size() <= 200 && d.t is int;
+    }
+    match /ortak/{id} {
+      allow get: if giris() && request.auth.uid in resource.data.uyeUid;
+      allow list: if giris() && request.query.limit <= 30 && request.auth.uid in resource.data.uyeUid;
+      allow create: if giris() && ortakGecerli(request.resource.data)
+        && request.resource.data.uid == request.auth.uid && benimAdim(request.resource.data.sahip)
+        && request.auth.uid in request.resource.data.uyeUid;
+      allow update: if giris() && request.auth.uid in resource.data.uyeUid && ortakGecerli(request.resource.data)
+        && request.resource.data.uid == resource.data.uid && request.resource.data.sahip == resource.data.sahip
+        && request.resource.data.ad == resource.data.ad
+        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sarkilar', 't'])
+          || (resource.data.uid == request.auth.uid && resource.data.uid in request.resource.data.uyeUid
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uyeler', 'uyeUid', 't']))
+          || (request.resource.data.uyeUid.toSet() == resource.data.uyeUid.toSet().difference([request.auth.uid].toSet())
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uyeler', 'uyeUid', 't'])));
+      allow delete: if giris() && resource.data.uid == request.auth.uid;
+    }
+
     // Gönderdiklerim: gönderenin kendi kaydı (alıcının kutusundaki belgeye işaret eder; okundu durumu oradan okunur)
     match /gonderilen/{ad}/ogeler/{id} {
       allow get: if giris() && benimAdim(ad);
