@@ -6,6 +6,8 @@ from harness import app, SITE, Report
 R = Report("yeni sürüm oyun + aktarım")
 with app() as (p, err, calls):
     p.goto(SITE + "yeni/index.html#/oyunlar"); p.wait_for_selector(".oyunmenu")
+    def ayar(f):
+        p.click(".oyunayar"); p.wait_for_selector(".oyunayaric"); f(); p.click(".oyunayaric >> text=Tamam"); p.wait_for_selector(".oyunayaric", state="detached")
     def oyna(ad, n):
         p.click(f".oyunmenu >> text={ad}"); p.wait_for_selector(".siklar button")
         for i in range(n):
@@ -28,19 +30,19 @@ with app() as (p, err, calls):
     p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu")
     p.click(".oyunmenu >> text=Üç can"); p.wait_for_selector(".siklar button"); R.check("üç can", p.is_visible("[aria-label='3 can']"))
     p.click("text=Oyun menüsü"); p.click(".oyunmenu >> text=İlk saniyeler"); p.wait_for_selector("text=2 saniye dinle"); R.check("ilk saniyeler", True)
-    p.click("text=Oyun menüsü"); p.check(".sureli input"); p.click(".oyunmenu >> text=Kapaktan tahmin"); p.wait_for_selector("text=Sonuç bulunamadı."); R.check("kapaksız verilerde açıklayıcı mesaj", True)
+    p.click("text=Oyun menüsü"); ayar(lambda: p.check(".sureli input")); p.click(".oyunmenu >> text=Kapaktan tahmin"); p.wait_for_selector("text=Sonuç bulunamadı."); R.check("kapaksız verilerde açıklayıcı mesaj", True)
     def lrc(r):
         q = parse_qs(urlparse(r.request.url).query); ad = q.get("track_name", [""])[0]; san = q.get("artist_name", [""])[0]
         r.fulfill(content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps([{"trackName": ad, "artistName": san, "plainLyrics": "birinci uzun söz satırı\nikinci uzun söz satırı\n<img src=x onerror=window.xss=1>\nüçüncü uzun söz satırı\ndördüncü uzun söz satırı"}]))
     p.context.route("https://lrclib.net/**", lrc)
-    p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu"); p.uncheck(".sureli input")
-    p.check(".sureli input"); R.check("süre seçenekleri: 30 sn - 3 dk", [b.inner_text() for b in p.locator("[aria-label='Süre'] button").all()] == ["30 sn", "1 dk", "1,5 dk", "2 dk", "3 dk"] or p.locator("[aria-label='Süre'] button").count() == 5)
-    p.click("[aria-label='Süre'] button:text-is('30 sn')"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".skor")
+    p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu"); ayar(lambda: p.uncheck(".sureli input"))
+    p.click(".oyunayar"); p.check(".sureli input"); R.check("süre seçenekleri: 30 sn - 3 dk", [b.inner_text() for b in p.locator("[aria-label='Süre'] button").all()] == ["30 sn", "1 dk", "1,5 dk", "2 dk", "3 dk"] or p.locator("[aria-label='Süre'] button").count() == 5); p.click(".oyunayaric >> text=Tamam"); p.wait_for_selector(".oyunayaric", state="detached")
+    ayar(lambda: p.click("[aria-label='Süre'] button:text-is('30 sn')")); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".skor")
     R.check("seçilen süre uygulanır (30 sn'den başlar)", int(p.inner_text(".skor").split()[0]) <= 30)
     R.check("süre seçimi hatırlanır", p.evaluate("localStorage.y_sure") == "30")
-    p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu"); p.click("[aria-label='Süre'] button:text-is('1 dk')"); p.uncheck(".sureli input")
-    R.check("zorluk seçenekleri var", p.locator("[aria-label='Zorluk'] button").count() == 3)
-    p.click("[aria-label='Zorluk'] button:text-is('Zor')"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu"); ayar(lambda: p.click("[aria-label='Süre'] button:text-is('1 dk')")); ayar(lambda: p.uncheck(".sureli input"))
+    p.click(".oyunayar"); R.check("zorluk seçenekleri var", p.locator("[aria-label='Zorluk'] button").count() == 3); p.click(".oyunayaric >> text=Tamam"); p.wait_for_selector(".oyunayaric", state="detached")
+    ayar(lambda: p.click("[aria-label='Zorluk'] button:text-is('Zor')")); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
     n = p.locator(".siklar button").count()
     R.check("joker düğmeleri ve günlük hak görünür", p.locator("button.joker").count() >= 4 and "3/3" in p.inner_text(".jokerhak"))
     p.click("button.joker:has-text('50:50')"); R.check("50:50 jokeri yanlış seçeneklerin yarısını eler, oyunda tek joker", p.locator(".siklar button.elendi").count() == (n - 1) // 2 and p.locator("button.joker").count() == 0)
@@ -53,9 +55,9 @@ with app() as (p, err, calls):
     p.wait_for_function("document.querySelector(\".oyun [aria-label='Ses düzeyi']\").value==='30'")
     p.wait_for_function("Object.values(localStorage).some(v=>String(v).includes('\"ses\":0.3'))", timeout=5000); R.check("oyundaki ses ayarı sesi değiştiriyor", True)
     R.check("zor: 4 seçenek", p.locator(".siklar button").count() == 4)
-    p.click("text=Oyun menüsü"); p.click("[aria-label='Zorluk'] button:text-is('Kolay')"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    p.click("text=Oyun menüsü"); ayar(lambda: p.click("[aria-label='Zorluk'] button:text-is('Kolay')")); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
     R.check("kolay: 4 seçenek", p.locator(".siklar button").count() == 4)
-    p.click("text=Oyun menüsü"); p.click("[aria-label='Zorluk'] button:text-is('Orta')")
+    p.click("text=Oyun menüsü"); ayar(lambda: p.click("[aria-label='Zorluk'] button:text-is('Orta')"))
     p.click(".oyunmenu >> text=Sözden tahmin"); p.wait_for_selector(".oyunsoz")
     R.check("sözden tahmin: iki satır söz, kod çalışmıyor", "söz satırı" in p.inner_text(".oyunsoz") and p.evaluate("!window.xss") and p.locator(".siklar button").count() == 4)
     p.click(".siklar button >> nth=0"); R.check("söz modunda haftalık puan yazılır (doğruysa)", True)
@@ -115,7 +117,7 @@ with app() as (p, err, calls):
     R.check("sayfa hatası yok (jokerler)", not err, err)
 with app() as (p, err, calls):
     p.goto(SITE + "yeni/index.html#/oyunlar"); p.wait_for_selector(".oyunmenu")
-    p.check(".sureli input"); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
+    ayar(lambda: p.check(".sureli input")); p.click(".oyunmenu >> text=Şarkıyı tahmin et"); p.wait_for_selector(".siklar button")
     t0 = int(p.inner_text(".skor").split()[0]); p.click("button.joker:has-text('+15 sn')"); p.wait_for_timeout(600)
     R.check("+15 sn jokeri süreyi uzatıyor", int(p.inner_text(".skor").split()[0]) > t0 + 5, p.inner_text(".skor"))
 R.done()
