@@ -346,7 +346,7 @@ async function tepkiGonder(ad: string, p: Sarki, e: string) {
 function KisiGovde({ ad, pr }: { ad: string; pr: any }) {
   const k = useCanli("kartlar/" + ad).v as Ben | null, sonlar = guvenli(pr?.son), son = sonlar[0]; const [, tik] = useState(0); const [ac, setAc] = useState(false);
   useEffect(() => { const i = setInterval(() => tik(x => x + 1), 6e4); return () => clearInterval(i); }, []); const simdi = !!son && typeof pr?.aktif == "number" && Date.now() - pr.aktif < 4 * 6e4, aktif = simdi ? "Şu an dinliyor" : zaman(pr?.aktif), z = zevk(guvenli(pr?.fav).concat(guvenli(pr?.son)));
-  return <li className="panel kisi"><div className="kisisatir"><a href={"#/u/" + ad}><Yuz boy={52} b={k || {}} /><span translate="no"><b>{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</b>{son ? <><small>{son.title + " · " + son.artist.name}</small></> : <small translate="yes">Paylaşılan etkinlik yok</small>}{aktif && <small className={"aktif" + (simdi ? " simdi" : "")} translate="yes">{(simdi ? "🎧 " : "") + aktif}</small>}{z && <small className="zevk" translate="yes">{`Ortak zevk %${z.yuzde}`}</small>}</span></a>
+  return <li className="panel kisi"><div className="kisisatir"><a href={"#/u/" + ad}><Yuz boy={52} b={k || {}} /><span translate="no"><b>{k?.ad ? String(k.ad).slice(0, 30) : "@" + ad}</b>{son ? <><small>{son.title + " · " + son.artist.name}</small></> : <small translate="yes">Paylaşılan etkinlik yok</small>}{(aktif || (z && z.yuzde > 0)) && <span className="durumsatir">{aktif && <small className={"aktif" + (simdi ? " simdi" : "")} translate="yes">{(simdi ? "🎧 " : "") + aktif}</small>}{z && z.yuzde > 0 && <small className="zevk" translate="yes">{`Ortak zevk %${z.yuzde}`}</small>}</span>}</span></a>
     {son && <button className="yuvar sondinledi" aria-label={"Çal: " + son.title} onClick={() => cal([son])}><Ikon a="cal" /></button>}
     {sonlar.length > 0 && <button className="yuvar" aria-expanded={ac} aria-label="Son dinlediklerini göster" onClick={() => setAc(!ac)}>{ac ? "▴" : "▾"}</button>}</div>
     {ac && <ol className="son5">{sonlar.slice(0, 5).map(p => <li key={p.id}><span translate="no">{p.title + " · " + p.artist.name}</span><button className="yuvar" aria-label={"Çal: " + p.title} onClick={() => cal([p])}><Ikon a="cal" /></button><button className="yuvar" aria-label={"Favoriye ekle: " + p.title} onClick={() => { if (al().fav.sarki.some(x => x.id === p.id)) bildir("Zaten favorilerinde"); else { favDegistir("sarki", sade(p)); bildir("Favorilere eklendi"); } }}>♡</button><span className="tepkiler">{TEPKILER.map(e => <button key={e} aria-label={"Tepki: " + e} onClick={() => tepkiGonder(ad, p, e)}>{e}</button>)}</span></li>)}</ol>}</li>;
@@ -381,7 +381,7 @@ function Akis({ l, pr }: { l: string[]; pr: Record<string, any> }) {
     {top.length > 0 && <section className="panel ozet"><h3>Arkadaşlarının son dinledikleri</h3><ol>{top.map(x => <li key={x.p.id}><span translate="no">{x.p.title + " · " + x.p.artist.name}</span><small translate="yes">{`${x.n} dinleme`}</small><button className="yuvar" aria-label={"Çal: " + x.p.title} onClick={() => cal([x.p])}><Ikon a="cal" /></button></li>)}</ol>{sa && <small translate="yes">En çok dinlenen sanatçı: <b translate="no">{sa[0]}</b></small>}</section>}
     {olay.length ? <ul className="akis">{olay.slice(0, 30).map((o, i) => <li key={i} className="panel olay"><span><a href={"#/u/" + o.ad} translate="no">@{o.ad}</a> <b translate="yes">{o.tip == "dinledi" ? "🎧 Dinledi" : o.tip == "liste" ? "📂 Yeni playlist açtı" : "🎮 Oyun oynadı"}</b></span><small translate="no">{o.metin}{o.p ? " · " : ""}</small>{o.p ? <small translate="yes">{`${o.p} puan`}</small> : null}<small translate="yes">{gecen(o.t)}</small></li>)}</ul> : <p className="soluk">Henüz paylaşılan etkinlik yok.</p>}</>;
 }
-const Sekmeler = ({ s }: { s: string }) => <nav className="cipler">{[["arkadaslar", "Arkadaş etkinliği"], ["gelen", "Gelen kutusu"], ["takipciler", "Takipçiler"], ["arkadas-ara", "Arkadaş bul"]].map(x => <a key={x[0]} href={"#/" + x[0]} aria-current={s === x[0] ? "page" : undefined}>{x[1]}{x[0] === "gelen" && <GelenRozet />}</a>)}</nav>;
+const Sekmeler = ({ s }: { s: string }) => <nav className="cipler sekme">{[["arkadaslar", "Arkadaş etkinliği"], ["gelen", "Gelen kutusu"], ["takipciler", "Takipçiler"], ["arkadas-ara", "Arkadaş bul"]].map(x => <a key={x[0]} href={"#/" + x[0]} aria-current={s === x[0] ? "page" : undefined}>{x[1]}{x[0] === "gelen" && <GelenRozet />}</a>)}</nav>;
 function ArkadasListesi() {
   const s = useHesap(), l = arkadaslar(s.tercih), pr = useProfiller(l); const [g, setG] = useState("hepsi"); const [, tik] = useState(0);
   useEffect(() => { const i = setInterval(() => tik(x => x + 1), 6e4); return () => clearInterval(i); }, []);
@@ -391,7 +391,7 @@ function ArkadasListesi() {
   // şu an dinleyenler üstte, sonra en son aktif olanlar
   let sirali = [...l].sort((a, b) => Number(simdi(b)) - Number(simdi(a)) || (Number.isSafeInteger(pr[b]?.aktif) ? pr[b].aktif : 0) - (Number.isSafeInteger(pr[a]?.aktif) ? pr[a].aktif : 0));
   if (g == "dinleyen") sirali = sirali.filter(simdi); else if (g == "uyumlu") sirali = sirali.filter(x => zv(x) >= 0).sort((a, b) => zv(b) - zv(a));
-  return <><nav className="cipler" role="group" aria-label="Filtre">{[["hepsi", "Hepsi"], ["akis", "Akış"], ["dinleyen", "Şu an dinleyenler"], ["uyumlu", "Ortak zevk"]].map(x => <button key={x[0]} aria-pressed={g === x[0]} onClick={() => setG(x[0])}>{x[1]}</button>)}</nav>
+  return <><nav className="cipler sekme ince" role="group" aria-label="Filtre">{[["hepsi", "Hepsi"], ["akis", "Akış"], ["dinleyen", "Şu an dinleyenler"], ["uyumlu", "Ortak zevk"]].map(x => <button key={x[0]} aria-pressed={g === x[0]} onClick={() => setG(x[0])}>{x[1]}</button>)}</nav>
     {g == "akis" ? <Akis l={l} pr={pr} /> : sirali.length ? <ul>{sirali.map(x => <KisiGovde key={x} ad={x} pr={pr[x]} />)}</ul> : <p className="soluk">{g == "dinleyen" ? "Şu an müzik dinleyen arkadaşın yok." : "Ortak zevk hesaplanacak kadar paylaşılan veri yok."}</p>}</>;
 }
 // arama kimseyi eklemez: önce kişi gösterilir, ekleme profil sayfasından yapılır
@@ -426,7 +426,7 @@ function SonivaKullanicilari() {
     {l && (l.length ? <ul>{l.map(x => <KisiSatiri key={x} ad={x} />)}</ul> : !hata && <p className="soluk">Henüz başka kullanıcı yok.</p>)}</>;
 }
 function ArkadasIc({ sayfa }: { sayfa: string }) {
-  const s = useHesap(), baslik = sayfa === "arkadas-ara" ? "Arkadaş bul" : sayfa === "takipciler" ? "Takipçiler" : sayfa === "gelen" ? "Gelen kutusu" : "Arkadaş etkinliği";
+  const s = useHesap(), baslik = sayfa === "arkadas-ara" ? "Arkadaş bul" : sayfa === "takipciler" ? "Takipçiler" : sayfa === "gelen" ? "Gelen kutusu" : "Arkadaşlar";
   if (!s.ad) return <><h1>{baslik}</h1><Bos baslik="Önce bir kullanıcı adı seçmelisin."><button className="dugme" onClick={() => hesapPenceresi()}>Hesap</button></Bos></>;
   return <><h1>{baslik}</h1><div className="arkadaslar"><Sekmeler s={sayfa} />{sayfa === "arkadas-ara" ? <ArkadasArama /> : sayfa === "takipciler" ? <Takipciler /> : sayfa === "gelen" ? <GelenKutusu /> : <ArkadasListesi />}</div></>;
 }
