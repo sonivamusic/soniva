@@ -51,6 +51,7 @@ function SarkiMenu({ p, kapat, ek }: { p: Sarki; kapat: () => void; ek?: ReactNo
   if (yeni) return <YeniListe ekle={[p]} kapat={kapat} />;
   return <Pencere baslik={p.title} kapat={kapat}><div className="menu">
     <a href={"#/benzer/" + p.id} onClick={kapat}>Benzer şarkıları bul</a>
+    <a href={"#/sarki/" + p.id} onClick={kapat}>Şarkı bilgisi</a>
     <DisaridaAc p={p} />
     <button onClick={() => { sirayaEkle(p); kapat(); }}>Sıraya ekle</button>
     <button onClick={() => { kapat(); gonderAc.f("sarki", p.title, [p]); }}>Arkadaşa gönder</button>

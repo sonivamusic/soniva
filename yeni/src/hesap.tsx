@@ -33,8 +33,8 @@ const OLAY = ["liste", "oyun"];
 // profilden okunan etkinlikler (başkasından geldiği için süzülür)
 const olaylar = (l: any): { t: number; tip: string; ad: string; p?: number }[] => (Array.isArray(l) ? l : []).filter(x => x && OLAY.includes(x.tip) && Number.isSafeInteger(x.t) && typeof x.ad == "string").slice(0, 20).map(x => ({ t: x.t, tip: x.tip, ad: x.ad.slice(0, 60), ...(Number.isSafeInteger(x.p) && x.p > 0 ? { p: Math.min(x.p, 1e7) } : {}) }));
 const olaylarim = () => { try { return olaylar(JSON.parse(localStorage.getItem("y_olay") || "[]")); } catch { return []; } };
-const hafta = () => { const e = oku("y_hafta"); return e && e.w === haftaAdi() && Number.isSafeInteger(e.p) && e.p > 0 ? { w: e.w, p: Math.min(e.p, 1e7) } : null; };
-const profil = (v: V, t: any) => temiz({ uid: kim.uid, fav: t.favAcik ? v.fav : [], son: t.sonAcik ? v.son : [], ...(t.sonAcik ? { aktif: Date.now() } : {}), ...(hafta() ? { hafta: hafta() } : {}), ...(olaylarim().length ? { olaylar: olaylarim() } : {}), listeler: v.listeler.filter(x => t.acikListeler.includes(x.id)) });
+const hafta = (acik = false) => { const e = oku("y_hafta"); if (!e || e.w !== haftaAdi()) return null; const p = Number.isSafeInteger(e.p) && e.p > 0 ? Math.min(e.p, 1e7) : 0, d = acik && Number.isSafeInteger(e.d) && e.d > 0 ? Math.min(e.d, 1e6) : 0; return p || d ? { w: e.w, p, d } : null; };
+const profil = (v: V, t: any) => temiz({ uid: kim.uid, fav: t.favAcik ? v.fav : [], son: t.sonAcik ? v.son : [], ...(t.sonAcik ? { aktif: Date.now() } : {}), ...(hafta(t.sonAcik) ? { hafta: hafta(t.sonAcik) } : {}), ...(olaylarim().length ? { olaylar: olaylarim() } : {}), listeler: v.listeler.filter(x => t.acikListeler.includes(x.id)) });
 let adTHam: any = null; // kullanıcı adı son değişim zamanı (Firestore zaman damgası); her kayıtta aynen geri yazılır
 async function gonder() {
   clearTimeout(bekleyen); if (!kim || !h.ad) return; const v = yerel(), isaret = bayrak("kirli"), b = db.batch();
@@ -470,12 +470,12 @@ const gecen = (t: number) => { const dk = Math.max(0, Math.floor((Date.now() - t
 const kisaKod = (t: string) => { let k = 5381; for (const c of t) k = (Math.imul(k, 33) ^ c.charCodeAt(0)) >>> 0; return k.toString(36); };
 // haftalık sıralama: yalnızca puanını herkese açan arkadaşların bu haftaki toplamı
 export function HaftaSiralamasi({ puan }: { puan: number }) {
-  const s = useHesap(); const [r, setR] = useState<Record<string, number> | null>(null); const [, tik] = useState(0); const l = arkadaslar(s.tercih).slice(0, 40).join(",");
-  // canlı: her arkadaşın profili dinlenir, puan değişince sıralama kendiliğinden güncellenir
+  const s = useHesap(); const [r, setR] = useState<Record<string, { p: number; d: number }> | null>(null); const [, tik] = useState(0), [sek, setSek] = useState<"p" | "d">("p"); const l = arkadaslar(s.tercih).slice(0, 40).join(",");
+  // canlı: her arkadaşın profili dinlenir, değişince sıralama kendiliğinden güncellenir
   useEffect(() => {
-    if (!ayar || !s.ad) return; let canli = true; const w = haftaAdi(), kapat: any[] = [], t: any[] = [], liste = l.split(",").filter(Boolean), m: Record<string, number> = {}; let gelen = 0; setR(liste.length ? null : {});
+    if (!ayar || !s.ad) return; let canli = true; const w = haftaAdi(), kapat: any[] = [], t: any[] = [], liste = l.split(",").filter(Boolean), m: Record<string, { p: number; d: number }> = {}; let gelen = 0; setR(liste.length ? null : {});
     liste.forEach(a => {
-      let ilk = true; const geldi = (d: any) => { if (!canli) return; const x = d.exists ? d.data().hafta : null; if (x && x.w === w && Number.isSafeInteger(x.p) && x.p > 0) m[a] = Math.min(x.p, 1e7); else delete m[a]; if (ilk) { ilk = false; gelen++; } setR({ ...m }); };
+      let ilk = true; const geldi = (d: any) => { if (!canli) return; const x = d.exists ? d.data().hafta : null, p = x && Number.isSafeInteger(x.p) && x.p > 0 ? Math.min(x.p, 1e7) : 0, dn = x && Number.isSafeInteger(x.d) && x.d > 0 ? Math.min(x.d, 1e6) : 0; if (x && x.w === w && (p || dn)) m[a] = { p, d: dn }; else delete m[a]; if (ilk) { ilk = false; gelen++; } setR({ ...m }); };
       const olmadi = () => { if (!canli) return; if (ilk) { ilk = false; gelen++; } setR({ ...m }); clearTimeout(t[liste.indexOf(a)]); t[liste.indexOf(a)] = setTimeout(bagla, 30000); };
       function bagla() { try { kapat[liste.indexOf(a)]?.(); const d = db.doc("profiles/" + a); if (d.onSnapshot) kapat[liste.indexOf(a)] = d.onSnapshot(geldi, olmadi); else d.get().then(geldi, olmadi); } catch { olmadi(); } }
       bagla();
@@ -484,9 +484,11 @@ export function HaftaSiralamasi({ puan }: { puan: number }) {
     return () => { canli = false; t.forEach(clearTimeout); kapat.forEach(k => k?.()); clearInterval(i); };
   }, [l, s.ad]);
   if (!ayar || !s.ad) return null;
-  const ben = (() => { const e = oku("y_hafta"); return e && e.w === haftaAdi() && Number.isSafeInteger(e.p) ? e.p : puan; })(), hepsi = [...Object.entries(r || {}).map(([ad, p]) => ({ ad, p, ben: false })), ...(ben > 0 ? [{ ad: s.ad, p: ben, ben: true }] : [])].sort((a, b) => b.p - a.p);
-  return <Bolum baslik="Bu haftanın sıralaması">{hepsi.length ? <ol className="hafta">{hepsi.map((x, i) => <li key={x.ad} className={"panel" + (x.ben ? " ben" : "")}><b>{i + 1}</b><a href={"#/u/" + x.ad} translate="no">@{x.ad}</a><span>{`${x.p} puan`}</span></li>)}</ol> : <p className="soluk">{r ? "Bu hafta henüz puan yok. Bir oyun oyna!" : "Yükleniyor…"}</p>}
-    <small className="soluk">Takip ettiklerinin bu haftaki puanları canlı görünür. Her pazartesi sıfırlanır.</small></Bolum>;
+  const e = oku("y_hafta"), bu = e && e.w === haftaAdi(), benP = bu && Number.isSafeInteger(e.p) ? e.p : puan, benD = bu && Number.isSafeInteger(e.d) ? e.d : 0;
+  const hepsi = [...Object.entries(r || {}).map(([ad, v]) => ({ ad, v: v[sek], ben: false })), ...((sek === "p" ? benP : benD) > 0 ? [{ ad: s.ad, v: sek === "p" ? benP : benD, ben: true }] : [])].sort((a, b) => b.v - a.v);
+  return <Bolum baslik="Bu haftanın sıralaması"><div className="cipler"><button aria-pressed={sek === "p"} onClick={() => setSek("p")}>Oyun puanı</button><button aria-pressed={sek === "d"} onClick={() => setSek("d")}>En çok dinleyen</button></div>
+    {hepsi.length ? <ol className="hafta">{hepsi.map((x, i) => <li key={x.ad} className={"panel" + (x.ben ? " ben" : "")}><b>{i + 1}</b><a href={"#/u/" + x.ad} translate="no">@{x.ad}</a><span>{sek === "p" ? `${x.v} puan` : `${x.v} şarkı`}</span></li>)}</ol> : <p className="soluk">{r ? (sek === "p" ? "Bu hafta henüz puan yok. Bir oyun oyna!" : "Bu hafta henüz dinleme yok.") : "Yükleniyor…"}</p>}
+    <small className="soluk">Takip ettiklerinin bu haftaki puan ve dinleme sayıları canlı görünür. Her pazartesi sıfırlanır.</small></Bolum>;
 }
 // arkadaşa şarkı / playlist gönderme: yalnızca karşılıklı takipleşenlere
 let gp: { tip: "sarki" | "liste"; ad: string; l: Sarki[] } | null = null; const gpDin = new Set<() => void>();

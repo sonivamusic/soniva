@@ -19,6 +19,8 @@ with app(tutorial=True) as (p, err, calls):
     R.check("Ana Sayfa'da kısayol çubuğu yok", p.locator(".kisayol").count() == 0)
     p.goto(SITE + "yeni/index.html#/kitaplik"); p.wait_for_selector("nav.kitaplik")
     R.check("Kitaplık'ta Ayarlar yok, Oyunlar var", p.locator("nav.kitaplik a:text-is('Ayarlar')").count() == 0 and p.locator("nav.kitaplik a:text-is('Oyunlar')").count() == 1)
+    p.goto(SITE + "yeni/index.html#/sarki/3"); p.wait_for_selector(".sbilgi"); R.check("şarkı bilgi sayfası açılıyor (ad, bilgi, sanatçının diğer hitleri)", "Şarkı 3" in p.inner_text("main") and p.locator("main h2:text-is('Sanatçının diğer hitleri')").count()==1)
+    p.goto(SITE + "yeni/index.html#/favoriler"); p.wait_for_timeout(300)
     p.goto(SITE + "yeni/index.html#/ayarlar"); p.click("button:has-text('Açık')"); R.check("açık tema", p.evaluate("document.documentElement.dataset.tema") == "acik"); p.screenshot(path="/tmp/acik.png")
     R.check("Kendi rengim kaldırıldı, 4 tema var", p.locator("button:has-text('Kendi rengim')").count() == 0 and p.locator(".temalar button").count() == 4)
     R.check("ayarlarda uygulamayı indir bölümü", p.locator("button:text-is('Uygulamayı indir / yükle')").count() == 1)

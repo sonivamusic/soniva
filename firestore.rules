@@ -73,9 +73,10 @@ service cloud.firestore {
         && (!('aktif' in request.resource.data) || request.resource.data.aktif is int)
         && (!('olaylar' in request.resource.data) || (request.resource.data.olaylar is list && request.resource.data.olaylar.size() <= 20))
         && (!('hafta' in request.resource.data) || (request.resource.data.hafta is map
-            && request.resource.data.hafta.keys().hasOnly(['w', 'p'])
+            && request.resource.data.hafta.keys().hasOnly(['w', 'p', 'd'])
             && request.resource.data.hafta.w is string && request.resource.data.hafta.w.matches('^[0-9]{4}-W[0-9]{2}$')
-            && request.resource.data.hafta.p is int && request.resource.data.hafta.p >= 0 && request.resource.data.hafta.p <= 10000000))
+            && request.resource.data.hafta.p is int && request.resource.data.hafta.p >= 0 && request.resource.data.hafta.p <= 10000000
+            && (!('d' in request.resource.data.hafta) || (request.resource.data.hafta.d is int && request.resource.data.hafta.d >= 0 && request.resource.data.hafta.d <= 1000000))))
         && olculu(request.resource.data);
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }

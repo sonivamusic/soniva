@@ -1,7 +1,7 @@
 // Dinleme istatistiği (klasik sürümle ortak "istatistik"), müzik profili, Sana özel, öneri nedenleri, paylaşım kartı.
 import { useState } from "react";
 import { cevir } from "./dil";
-import { Benim, Sarki, al, api, bildir, dizi, oku, sade, useDurum } from "./veri";
+import { Benim, Sarki, al, api, bildir, dizi, haftaAdi, oku, sade, useDurum, yerelDegisti } from "./veri";
 import { Bolum, Bos, Kart, Pencere, Satirlar, Sor, Yukle, useVeri } from "./bilesen";
 import { cal, ses } from "./calar";
 import { karistir, P } from "./benzer";
@@ -15,6 +15,7 @@ export function say(p: Sarki | undefined) {
   if (!p || ses.currentTime < 10 || sayilan === ses.src || !al().gecmisAcik || gecmisKapali()) return; sayilan = ses.src;
   const v = istatistik(), ay = new Date().toISOString().slice(0, 7), s = v.s[p.id] || (v.s[p.id] = { p: sade(p), n: 0, z: 0 }); s.n++; s.z = Date.now(); (v.a[ay] || (v.a[ay] = {}))[p.artist.name] = (v.a[ay][p.artist.name] || 0) + 1;
   Object.entries(v.s).sort((a, b) => b[1].n - a[1].n || b[1].z - a[1].z).slice(300).forEach(([id]) => delete v.s[id]); Object.keys(v.a).sort().slice(0, -12).forEach(a => delete v.a[a]); yazK("istatistik", v);
+  try { const w = haftaAdi(), e = oku("y_hafta"), bu = e?.w === w; localStorage.setItem("y_hafta", JSON.stringify({ w, p: bu ? Number(e.p) || 0 : 0, d: (bu ? Number(e.d) || 0 : 0) + 1 })); yerelDegisti.f(); } catch {}
   if (p.album?.id) api("album/" + p.album.id).then(r => { const g = r.genres?.data?.[0]?.name; if (g && !gecmisKapali() && al().gecmisAcik) { const w = istatistik(); w.t[g] = (w.t[g] || 0) + 1; yazK("istatistik", w); } }).catch(() => {});
 }
 const sanatciSayisi = (id: number) => Object.values(istatistik().s).reduce((t, x) => t + (x.p.artist.id === id ? x.n : 0), 0);

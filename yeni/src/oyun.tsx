@@ -16,7 +16,7 @@ const yazK = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.str
 const SURELER = [30, 60, 90, 120, 180];
 const anahtar = (m: string, s: boolean, z = "orta", sure = 60) => (s ? (m == "klasik" ? "sureli" : m + "_sureli") + (sure != 60 ? "_" + sure : "") : m) + (z == "kolay" || z == "zor" ? "_" + z : "");
 // haftalık toplam puan (arkadaş sıralaması için; yalnızca kişi açarsa buluta gider)
-function haftaEkle(p: number) { try { const w = haftaAdi(), e = oku("y_hafta"); localStorage.setItem("y_hafta", JSON.stringify({ w, p: (e?.w === w ? Number(e.p) || 0 : 0) + p })); yerelDegisti.f(); } catch {} }
+function haftaEkle(p: number) { try { const w = haftaAdi(), e = oku("y_hafta"); localStorage.setItem("y_hafta", JSON.stringify({ w, p: (e?.w === w ? Number(e.p) || 0 : 0) + p, d: e?.w === w ? Number(e.d) || 0 : 0 })); yerelDegisti.f(); } catch {} }
 // Havuz: türe uyan birkaç farklı playlist'ten rastgele seçilir; her oyunda farklı şarkılar gelsin diye büyük tutulur
 async function sarkilar(tur: string): Promise<Sarki[]> {
   if (tur == "mix") { const k = TUR.filter(t => t[2]); tur = k[Math.floor(Math.random() * k.length)][0]; }

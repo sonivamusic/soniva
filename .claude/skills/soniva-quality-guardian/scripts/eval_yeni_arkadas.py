@@ -151,6 +151,9 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         R.check(f"{boy} haftalık sıralama: ben 700 önde, ayse 500", p.locator(".hafta li").count() == 2 and "ben" in (p.get_attribute(".hafta li >> nth=0", "class") or "") and "500 puan" in p.inner_text(".hafta li >> nth=1"))
         p.evaluate("degis('profiles/ayse',{...db['profiles/ayse'],hafta:{w:'%s',p:800}})" % W); p.wait_for_function("document.querySelector('.hafta li')?.innerText.includes('800 puan')")
         R.check(f"{boy} haftalık sıralama canlı: arkadaş puanı değişince yenilenir", "ben" not in (p.get_attribute(".hafta li >> nth=0", "class") or ""))
+        p.evaluate("localStorage.y_hafta=JSON.stringify({w:'%s',p:700,d:4});degis('profiles/ayse',{...db['profiles/ayse'],hafta:{w:'%s',p:800,d:9}})" % (W, W)); p.evaluate("location.hash='#/'"); p.evaluate("location.hash='#/oyunlar'"); p.wait_for_selector(".hafta li")
+        p.click("button:text-is('En çok dinleyen')"); p.wait_for_function("document.querySelector('.hafta li')?.innerText.includes('9 şarkı')")
+        R.check(f"{boy} haftalık en çok dinleyen sıralaması", "4 şarkı" in p.inner_text(".hafta li >> nth=1") and "ben" not in (p.get_attribute(".hafta li >> nth=0", "class") or ""))
         p.evaluate("degis('profiles/ayse',{...db['profiles/ayse'],hafta:{w:'2020-W01',p:900}})"); p.evaluate("location.hash='#/'"); p.evaluate("location.hash='#/oyunlar'"); p.wait_for_selector(".hafta li")
         R.check(f"{boy} eski haftanın puanı sayılmıyor", p.locator(".hafta li").count() == 1)
         p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_function("db['profiles/deneme'] && db['profiles/deneme'].hafta && db['profiles/deneme'].hafta.p===700", timeout=8000) if False else None
