@@ -19,6 +19,7 @@ with app() as (p, err, calls):
     p.click(".siklar button >> nth=0"); R.check("albümünü bil: cevap geri bildirimi", p.locator(".geribildirim").inner_text().strip() != "")
     p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu")
     p.click(".oyunmenu >> text=En uzun şarkı"); p.wait_for_selector(".siklar button"); p.click(".siklar button >> nth=0"); p.wait_for_function("document.querySelector('.siklar .dogru')"); R.check("en uzun şarkı: doğru şık işaretlenir, süre gösterilir", "(" in p.inner_text(".siklar .dogru"))
+    p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu"); p.click(".oyunmenu >> text=Sanatçının şarkısı"); p.wait_for_selector(".oyunsoz"); p.wait_for_selector(".siklar button"); n=p.locator(".siklar button").count(); p.click(".siklar button >> nth=0"); p.wait_for_function("document.querySelector('.siklar .dogru')"); R.check("sanatçının şarkısı: soru sanatçı adı, 4 şık, cevap sanatçıyı gösterir", n==4 and "·" in p.inner_text(".siklar .dogru"))
     p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu")
     ayar(lambda: (p.click(".oyunayaric button:has-text('Rock')"), p.click(".oyunayaric button:has-text('Caz')"), R.check("çoklu tür: üç tür seçili görünür", p.locator(".oyunayaric button[aria-pressed=true]").count() >= 4 or p.locator(".oyunayaric .turgrup button[aria-pressed=true]").count() == 3)))
     R.check("çoklu tür: özet satırı", "3 tür seçili" in p.inner_text(".oyunayar"), p.inner_text(".oyunayar"))
