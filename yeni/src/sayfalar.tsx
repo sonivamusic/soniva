@@ -7,6 +7,7 @@ import { Ikon, Logo } from "./ikon";
 import { SeninIcinOneri } from "./kisisel";
 import { TakipListeleri, useHesap } from "./hesap";
 import { OrtakBolum } from "./ortak";
+import { IceAktar } from "./ice";
 import { DilSec, sesDili } from "./dil";
 import { BenzerlikAyari } from "./benzer";
 import { aktarAc } from "./aktarim";
@@ -112,13 +113,13 @@ export function ListeSayfa({ id }: { id: string }) {
   return <Yukle s={s}>{a => { const l = a.tracks?.data || []; return <><Basi src={a.picture_xl || a.picture_medium} ust="Playlist" ad={a.title} alt={l.length + " şarkı · " + toplam(l)} /><Dugmeler l={l} ad={a.title}><Favla tur="liste" o={{ id: a.id, title: a.title, picture_medium: a.picture_medium }} /></Dugmeler>{l.length ? <Satirlar l={l} numara /> : <Bos baslik="Bu playlist boş" />}</>; }}</Yukle>;
 }
 export function Listelerim() {
-  const d = useDurum(); const [yeni, setYeni] = useState(false);
-  return <><h1>Playlist'lerim</h1><div className="dugmeler"><button className="dugme" onClick={() => setYeni(true)}><Ikon a="arti" /> Yeni playlist</button></div>
+  const d = useDurum(); const [yeni, setYeni] = useState(false), [ice, setIce] = useState(false);
+  return <><h1>Playlist'lerim</h1><div className="dugmeler"><button className="dugme" onClick={() => setYeni(true)}><Ikon a="arti" /> Yeni playlist</button><button className="dugme ikincil" onClick={() => setIce(true)}>Listeyi içe aktar</button></div>
     {d.listeler.length ? <div className="izgara">{d.listeler.map(x => <Kart key={x.id} baslik={x.ad} alt={x.l.length + " şarkı"} src={x.simge ? undefined : x.l[0]?.album.cover_medium} gorsel={x.simge ? <Kapak x={x} /> : undefined} yol={"#/benim-liste/" + x.id} oynatF={x.l.length ? () => cal(x.l) : undefined} />)}</div> : <Bos baslik="Henüz playlist'in yok" metin="“Yeni playlist”e dokun; türünü seç, listen hazırlansın." />}
     <OrtakBolum />
     <TakipListeleri />
     {!!d.fav.liste.length && <Bolum baslik="Kaydettiğin playlist'ler"><div className="izgara">{d.fav.liste.map(x => <ListeKart key={x.id} l={x} />)}</div></Bolum>}
-    {yeni && <YeniPlaylist kapat={() => setYeni(false)} />}</>;
+    {yeni && <YeniPlaylist kapat={() => setYeni(false)} />}{ice && <IceAktar kapat={() => setIce(false)} />}</>;
 }
 export function BenimListe({ id }: { id: string }) {
   const d = useDurum(), x = d.listeler.find(l => String(l.id) === id); const [sil, setSil] = useState(false); const [duzen, setDuzen] = useState(false);
