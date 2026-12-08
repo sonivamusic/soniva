@@ -24,9 +24,9 @@ def synth(bpm=120, freqs=(220.0, 277.18, 329.63), amp=0.5, click=0.5, secs=12, s
     return b.getvalue()
 
 def track(i):
-    return {"id": i, "title": f"Şarkı {i}", "preview": f"https://p.test/{i}",
+    return {"id": i, "title": f"Şarkı {i}", "preview": f"https://p.test/{i}", "duration": 120 + i * 7,
             "artist": {"id": 100 + i, "name": f"Sanatçı {i}"},
-            "album": {"id": 200 + i, "cover_small": "", "cover_medium": ""}}
+            "album": {"id": 200 + i, "title": f"Albüm {i}", "cover_small": "", "cover_medium": ""}}
 
 def deezer(path):
     ids = range(1, 7)

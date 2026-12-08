@@ -11,6 +11,13 @@ with app() as (p, err, calls):
         for i in range(n):
             p.click(".siklar button >> nth=0"); p.click(".oyun .dugmeler .dugme:not(.ikincil) >> text=/Sonraki soru|Sonucu gör/"); 
         p.wait_for_selector("text=Oyun bitti!")
+    p.click(".oyunmenu >> text=Eksik harfler"); p.wait_for_selector(".oyunsoz"); R.check("eksik harfler: maskeli ad gösterilir", "_" in p.inner_text(".oyunsoz"))
+    p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu")
+    p.click(".oyunmenu >> text=Albümünü bil"); p.wait_for_selector(".siklar button"); R.check("albümünü bil: şıklar albüm adı", p.locator(".siklar button").count() >= 2)
+    p.click(".siklar button >> nth=0"); R.check("albümünü bil: cevap geri bildirimi", p.locator(".geribildirim").inner_text().strip() != "")
+    p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu")
+    p.click(".oyunmenu >> text=En uzun şarkı"); p.wait_for_selector(".siklar button"); p.click(".siklar button >> nth=0"); p.wait_for_function("document.querySelector('.siklar .dogru')"); R.check("en uzun şarkı: doğru şık işaretlenir, süre gösterilir", "(" in p.inner_text(".siklar .dogru"))
+    p.click("text=Oyun menüsü"); p.wait_for_selector(".oyunmenu")
     oyna("Şarkıyı tahmin et", 6); R.check("klasik oyun biter, rekor yazılır", p.evaluate("'rekor_klasik' in localStorage || document.querySelector('.skor').textContent.startsWith('0')"))
     p.click("text=Oyun menüsü"); oyna("Sanatçıyı tahmin et", 6); R.check("sanatçı modu", True)
     p.click("text=Oyun menüsü"); oyna("Günlük meydan okuma", 5); R.check("günlük kaydı", "gun" in p.evaluate("JSON.parse(localStorage.gunluk)"))
