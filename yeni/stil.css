@@ -240,3 +240,5 @@ main{overflow-x:clip}
 .cipler.sekme.ince>*{min-height:32px;padding:0 13px;font-size:12px}
 .durumsatir{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.durumsatir small{white-space:nowrap}
 .arkadaslar li.kisi{padding:12px 14px;border-radius:18px}
+
+.cb-buz{box-shadow:0 0 0 2px var(--bg,#0e0e14),0 0 0 4px #7dd3fc,0 0 12px 4px #7dd3fc88}

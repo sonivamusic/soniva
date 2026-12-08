@@ -3,7 +3,7 @@ import { istatistik } from "./kisisel";
 import { Durum, oku } from "./veri";
 
 export type Rozet = { id: string; ad: string; simge: string; acik: string; n: number; h: number; cerceve: string };
-export const CERCEVELER = ["neon", "kalp", "yesil", "altin", "alev", "elmas", "mor", "mavi", "kirmizi", "turkuaz", "platin", "gul", "lime", "bakir"];
+export const CERCEVELER = ["neon", "kalp", "yesil", "altin", "alev", "elmas", "mor", "mavi", "kirmizi", "turkuaz", "platin", "gul", "lime", "bakir", "buz"];
 export const cerceveGecerli = (c: unknown): c is string => typeof c == "string" && CERCEVELER.includes(c);
 export function rozetHesapla(d: Durum, kayit: number): Rozet[] {
   const st = istatistik(), oyunPuan = Number(oku("rekor_puan")) || 0, calma = Object.values(st.s).reduce((t, x) => t + x.n, 0), sanatci = new Set(d.gecmis.map(x => x.artist.id)).size;
@@ -22,6 +22,7 @@ export function rozetHesapla(d: Durum, kayit: number): Rozet[] {
     r("efsane", "Dinleme Efsanesi", "👑", "2000 şarkı dinle", calma, 2000, "platin"),
     r("sanatsever", "Sanatsever", "🎤", "5 sanatçıyı favorile", d.fav.sanatci.length, 5, "gul"),
     r("kral", "Playlist Kralı", "🏆", "10 playlist oluştur", d.listeler.length, 10, "lime"),
+    r("seri", "Seri Ustası", "📅", "Günlük meydan okumada 7 gün seri yap", Number(oku("gunluk")?.seri) || 0, 7, "buz"),
     r("tur", "Tür Gezgini", "🌍", "5 farklı türde şarkı dinle", Object.keys(st.t).length, 5, "bakir"),
   ];
 }
