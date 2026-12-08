@@ -101,6 +101,18 @@ service cloud.firestore {
       allow delete: if giris() && resource.data.uid == request.auth.uid;
     }
 
+    // Haftalık genel sıralama: herkes en çok 50'şer kayıt okuyabilir; yalnızca kendi adının satırını yazabilirsin
+    match /sira/{hafta}/kisiler/{ad} {
+      allow get: if giris();
+      allow list: if giris() && request.query.limit <= 50;
+      allow create, update: if giris() && hafta.matches('^[0-9]{4}-W[0-9]{2}$') && adSahibi(ad)
+        && request.resource.data.keys().hasOnly(['uid', 'p', 'd'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.p is int && request.resource.data.p >= 0 && request.resource.data.p <= 10000000
+        && (!('d' in request.resource.data) || (request.resource.data.d is int && request.resource.data.d >= 0 && request.resource.data.d <= 1000000));
+      allow delete: if giris() && resource.data.uid == request.auth.uid;
+    }
+
     // Takipçiler. Listeyi takip edilen kişi görür; "acik" yaparsa giriş yapan herkes.
     function adUid(ad) { return get(/databases/$(database)/documents/usernames/$(ad)).data.uid; }
     function benimAdim(ad) {

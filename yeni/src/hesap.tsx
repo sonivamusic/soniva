@@ -42,7 +42,7 @@ let adTHam: any = null; // kullanıcı adı son değişim zamanı (Firestore zam
 async function gonder() {
   clearTimeout(bekleyen); if (!kim || !h.ad) return; const v = yerel(), isaret = bayrak("kirli"), b = db.batch();
   const tercih = { ...h.tercih, ben: oku("ben") || {}, yeni: yeniFav(), joker: oku("y_joker") || undefined }; h.tercih = tercih;
-  b.set(db.doc("users/" + kim.uid), { ...temiz({ kullanici: h.ad, ...v, tercih }), ...(adTHam ? { adT: adTHam } : {}) }); b.set(db.doc("profiles/" + h.ad), profil(v, tercih)); await b.commit();
+  b.set(db.doc("users/" + kim.uid), { ...temiz({ kullanici: h.ad, ...v, tercih }), ...(adTHam ? { adT: adTHam } : {}) }); b.set(db.doc("profiles/" + h.ad), profil(v, tercih)); const hf = hafta(tercih.sonAcik); if (hf) b.set(db.doc("sira/" + hf.w + "/kisiler/" + h.ad), { uid: kim.uid, p: hf.p, ...(hf.d ? { d: hf.d } : {}) }); await b.commit();
   if (bayrak("kirli") === isaret) bayrak("kirli", null);
   if (tercih.kartAcik) await kartYaz().catch(() => {});
 }
@@ -473,27 +473,24 @@ function zevk(b: Sarki[]) {
 }
 const gecen = (t: number) => { const dk = Math.max(0, Math.floor((Date.now() - t) / 6e4)); return dk < 2 ? "şimdi" : dk < 60 ? `${dk} dk önce` : dk < 1440 ? `${Math.floor(dk / 60)} sa önce` : `${Math.min(Math.floor(dk / 1440), 365)} gün önce`; };
 const kisaKod = (t: string) => { let k = 5381; for (const c of t) k = (Math.imul(k, 33) ^ c.charCodeAt(0)) >>> 0; return k.toString(36); };
-// haftalık sıralama: yalnızca puanını herkese açan arkadaşların bu haftaki toplamı
+// haftalık sıralama: uygulamayı kullanan herkes (en çok 50 kişi, canlı); puan her zaman, dinleme yalnızca "Son dinlediklerim herkese açık" açıksa görünür
 export function HaftaSiralamasi({ puan }: { puan: number }) {
-  const s = useHesap(); const [r, setR] = useState<Record<string, { p: number; d: number }> | null>(null); const [, tik] = useState(0), [sek, setSek] = useState<"p" | "d">("p"); const l = arkadaslar(s.tercih).slice(0, 40).join(",");
-  // canlı: her arkadaşın profili dinlenir, değişince sıralama kendiliğinden güncellenir
+  const s = useHesap(); const [r, setR] = useState<Record<string, { p: number; d: number }> | null>(null); const [sek, setSek] = useState<"p" | "d">("p"), [kim2, setKim] = useState<"herkes" | "ark">("herkes"); const ark = arkadaslar(s.tercih);
   useEffect(() => {
-    if (!ayar || !s.ad) return; let canli = true; const w = haftaAdi(), kapat: any[] = [], t: any[] = [], liste = l.split(",").filter(Boolean), m: Record<string, { p: number; d: number }> = {}; let gelen = 0; setR(liste.length ? null : {});
-    liste.forEach(a => {
-      let ilk = true; const geldi = (d: any) => { if (!canli) return; const x = d.exists ? d.data().hafta : null, p = x && Number.isSafeInteger(x.p) && x.p > 0 ? Math.min(x.p, 1e7) : 0, dn = x && Number.isSafeInteger(x.d) && x.d > 0 ? Math.min(x.d, 1e6) : 0; if (x && x.w === w && (p || dn)) m[a] = { p, d: dn }; else delete m[a]; if (ilk) { ilk = false; gelen++; } setR({ ...m }); };
-      const olmadi = () => { if (!canli) return; if (ilk) { ilk = false; gelen++; } setR({ ...m }); clearTimeout(t[liste.indexOf(a)]); t[liste.indexOf(a)] = setTimeout(bagla, 30000); };
-      function bagla() { try { kapat[liste.indexOf(a)]?.(); const d = db.doc("profiles/" + a); if (d.onSnapshot) kapat[liste.indexOf(a)] = d.onSnapshot(geldi, olmadi); else d.get().then(geldi, olmadi); } catch { olmadi(); } }
-      bagla();
-    });
-    const i = setInterval(() => tik(x => x + 1), 5000);
-    return () => { canli = false; t.forEach(clearTimeout); kapat.forEach(k => k?.()); clearInterval(i); };
-  }, [l, s.ad]);
+    if (!ayar || !s.ad) return; let canli = true, kapat: any = null, t: any = 0; const w = haftaAdi(); setR(null);
+    const geldi = (q: any) => { if (!canli) return; const m: Record<string, { p: number; d: number }> = {}; (q.docs || []).forEach((d: any) => { const x = d.data(), p = x && Number.isSafeInteger(x.p) && x.p > 0 ? Math.min(x.p, 1e7) : 0, dn = x && Number.isSafeInteger(x.d) && x.d > 0 ? Math.min(x.d, 1e6) : 0; if (p || dn) m[d.id] = { p, d: dn }; }); setR(m); };
+    const olmadi = () => { if (!canli) return; setR(o => o || {}); clearTimeout(t); t = setTimeout(bagla, 30000); };
+    function bagla() { try { kapat?.(); const c = db.collection("sira/" + w + "/kisiler").orderBy(sek, "desc").limit(50); if (c.onSnapshot) kapat = c.onSnapshot(geldi, olmadi); else c.get().then(geldi, olmadi); } catch { olmadi(); } }
+    bagla();
+    return () => { canli = false; clearTimeout(t); kapat?.(); };
+  }, [sek, s.ad]);
   if (!ayar || !s.ad) return null;
   const e = oku("y_hafta"), bu = e && e.w === haftaAdi(), benP = bu && Number.isSafeInteger(e.p) ? e.p : puan, benD = bu && Number.isSafeInteger(e.d) ? e.d : 0;
-  const hepsi = [...Object.entries(r || {}).map(([ad, v]) => ({ ad, v: v[sek], ben: false })), ...((sek === "p" ? benP : benD) > 0 ? [{ ad: s.ad, v: sek === "p" ? benP : benD, ben: true }] : [])].sort((a, b) => b.v - a.v);
+  const hepsi = [...Object.entries(r || {}).filter(([ad]) => ad !== s.ad && (kim2 === "herkes" || ark.includes(ad))).map(([ad, v]) => ({ ad, v: v[sek], ben: false })).filter(x => x.v > 0), ...((sek === "p" ? benP : benD) > 0 ? [{ ad: s.ad, v: sek === "p" ? benP : benD, ben: true }] : [])].sort((a, b) => b.v - a.v).slice(0, 20);
   return <Bolum baslik="Bu haftanın sıralaması"><div className="cipler"><button aria-pressed={sek === "p"} onClick={() => setSek("p")}>Oyun puanı</button><button aria-pressed={sek === "d"} onClick={() => setSek("d")}>En çok dinleyen</button></div>
+    <div className="cipler"><button aria-pressed={kim2 === "herkes"} onClick={() => setKim("herkes")}>Herkes</button><button aria-pressed={kim2 === "ark"} onClick={() => setKim("ark")}>Arkadaşlarım</button></div>
     {hepsi.length ? <ol className="hafta">{hepsi.map((x, i) => <li key={x.ad} className={"panel" + (x.ben ? " ben" : "")}><b>{i + 1}</b><a href={"#/u/" + x.ad} translate="no">@{x.ad}</a><span>{sek === "p" ? `${x.v} puan` : `${x.v} şarkı`}</span></li>)}</ol> : <p className="soluk">{r ? (sek === "p" ? "Bu hafta henüz puan yok. Bir oyun oyna!" : "Bu hafta henüz dinleme yok.") : "Yükleniyor…"}</p>}
-    <small className="soluk">Takip ettiklerinin bu haftaki puan ve dinleme sayıları canlı görünür. Her pazartesi sıfırlanır.</small></Bolum>;
+    <small className="soluk">Uygulamayı kullananların bu haftaki en yüksek 20 puanı canlı görünür. Puanın herkese açıktır. Her pazartesi sıfırlanır.</small></Bolum>;
 }
 // arkadaşa şarkı / playlist gönderme: yalnızca karşılıklı takipleşenlere
 let gp: { tip: "sarki" | "liste"; ad: string; l: Sarki[]; skor?: number } | null = null; const gpDin = new Set<() => void>();

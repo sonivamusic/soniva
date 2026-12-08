@@ -32,7 +32,14 @@ async function turSarkilar(tur: string, adet: number): Promise<Sarki[]> {
   if (tur == "mix") { const k = TUR.filter(t => t[2]); tur = k[Math.floor(Math.random() * k.length)][0]; }
   if (tur == "fav") return al().fav.sarki;
   const sorgu = tur == "pop" ? ["pop hits", "top hits", "global hits", "party hits"][Math.floor(Math.random() * 4)] : TUR.find(t => t[0] == tur)![2];
-  const pl = karistir<{ id: number }>(((await api("search/playlist?limit=10&q=" + encodeURIComponent(sorgu))).data as { id: number }[]).slice(0, 10)).slice(0, adet);
+  // Playlist adı türle gerçekten eşleşenler seçilir (başka konulu listeler karışmasın); eşleşen yoksa tüm sonuçlar
+  type Pl = { id: number; title?: string; nb_tracks?: number };
+  const norm = (x: string) => x.toLocaleLowerCase("tr").replace(/[’']/g, "").replace(/ı/g, "i").replace(/ş/g, "s").replace(/ğ/g, "g").replace(/ç/g, "c").replace(/ö/g, "o").replace(/ü/g, "u");
+  const kelime = norm(sorgu).split(/\s+/).filter(w => w.length > 1 && !["hits", "classics", "music", "muzigi", "sarkilar", "sarkilari"].includes(w));
+  const tum = ((await api("search/playlist?limit=40&q=" + encodeURIComponent(sorgu))).data as Pl[]).filter(x => x && x.id && (x.nb_tracks ?? 30) >= 15);
+  const uyan = kelime.length ? tum.filter(x => kelime.every(w => norm(x.title || "").includes(w))) : tum;
+  const havuzPl = uyan.length >= 2 ? uyan : tum.filter(x => kelime.some(w => norm(x.title || "").includes(w))).length >= 2 ? tum.filter(x => kelime.some(w => norm(x.title || "").includes(w))) : tum;
+  const pl = karistir<Pl>(havuzPl.slice(0, 15)).slice(0, adet);
   const r = await Promise.allSettled([...(tur == "pop" ? [api("chart/0/tracks?limit=100")] : []), ...pl.map(x => api("playlist/" + x.id + "/tracks?limit=100"))]);
   const l = r.flatMap(x => (x.status == "fulfilled" ? (x.value.data as Sarki[]) : []));
   if (!l.length && r.every(x => x.status == "rejected")) throw Error();
