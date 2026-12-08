@@ -8,6 +8,8 @@ import { Ikon } from "./ikon";
 import { ProfilGorunum } from "./profil2";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Logo } from "./ikon";
+import { bildirimOkundu, useBildirim } from "./ortakveri";
+import { cerceveGecerli, rozetHesapla } from "./rozet";
 import { Ben, Sarki, al, bildir, degistir, dizi, favDegistir, gonderAc, haftaAdi, oku, olayEkle, resimUygun, sade, sarkilar, useDurum, yerelDegisti } from "./veri";
 import { Bolum, Bos, Kart, Pencere, Satirlar, Sor, Yukle, git } from "./bilesen";
 
@@ -45,9 +47,10 @@ async function gonder() {
   if (tercih.kartAcik) await kartYaz().catch(() => {});
 }
 // Profil kartı (ad, hakkında, fotoğraf): ayrı belge, yalnızca kullanıcı açarsa. Klasik sürüm bu belgeye dokunmaz.
-const kart = (b: any) => temiz({ uid: kim.uid, ad: String(b.ad || "").slice(0, 30), hakkinda: String(b.hakkinda || "").slice(0, 120), foto: fotoUygun(b.foto) ? b.foto : "", simge: String(b.simge || "").slice(0, 8), renk: String(b.renk || "").slice(0, 7), kapak: kapakUygun(b.kapak) ? b.kapak : "", turler: dizi(b.turler).filter(x => typeof x == "string").slice(0, 3).map(x => x.slice(0, 20)), tur: String(enCokTur() || "").slice(0, 30), uye: (ilkKayit() || Infinity) < Date.UTC(2027, 0, 1) });
+const kart = (b: any) => temiz({ uid: kim.uid, ad: String(b.ad || "").slice(0, 30), hakkinda: String(b.hakkinda || "").slice(0, 120), foto: fotoUygun(b.foto) ? b.foto : "", simge: String(b.simge || "").slice(0, 8), renk: String(b.renk || "").slice(0, 7), kapak: kapakUygun(b.kapak) ? b.kapak : "", turler: dizi(b.turler).filter(x => typeof x == "string").slice(0, 3).map(x => x.slice(0, 20)), tur: String(enCokTur() || "").slice(0, 30), cerceve: cerceveGecerli(b.cerceve) ? b.cerceve : "", uye: (ilkKayit() || Infinity) < Date.UTC(2027, 0, 1) });
 const enCokTur = () => Object.entries(istatistik().t).sort((a, b) => b[1] - a[1])[0]?.[0], ilkKayit = () => { const t = Date.parse(kim?.metadata?.creationTime || ""); return isNaN(t) ? 0 : t; };
 const kartYaz = () => db.doc("kartlar/" + h.ad).set(kart(oku("ben") || {}));
+export { ilkKayit };
 // Belgeyi canlı izler: değişince ekran kendiliğinden güncellenir. Okunamazsa 30 saniyede bir yeniden dener.
 function useCanli(yol: string) {
   const [x, setX] = useState<{ bitti: boolean; hata?: boolean; v: any }>({ bitti: false, v: null });
@@ -263,7 +266,7 @@ const kapakUygun = (f: unknown): f is string => typeof f == "string" && f.length
 const TURSEC = ["Pop", "Rock", "Hip-Hop", "Elektronik", "Caz", "Klasik", "Arabesk", "Türkçe Pop"];
 const fotoUygun = (f: unknown): f is string => typeof f == "string" && f.length < 60000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f);
 export function Avatar({ boy }: { boy: number }) { return <Yuz boy={boy} b={useDurum().ben} />; }
-function Yuz({ boy, b }: { boy: number; b: Ben }) { return <span className="avatar" translate="no" style={{ width: boy, height: boy, fontSize: boy * 0.48, background: RENKLER.includes(b.renk!) ? b.renk : RENKLER[0] }}>{fotoUygun(b.foto) ? <img src={b.foto} alt="" /> : SIMGELER.includes(b.simge!) ? b.simge : SIMGELER[0]}</span>; }
+export function Yuz({ boy, b }: { boy: number; b: Ben }) { return <span className={"avatar" + (cerceveGecerli(b.cerceve) ? " cb-" + b.cerceve : "")} translate="no" style={{ width: boy, height: boy, fontSize: boy * 0.48, background: RENKLER.includes(b.renk!) ? b.renk : RENKLER[0] }}>{fotoUygun(b.foto) ? <img src={b.foto} alt="" /> : SIMGELER.includes(b.simge!) ? b.simge : SIMGELER[0]}</span>; }
 function ProfilDuzenle() {
   const d = useDurum(), b = d.ben, dosya = useRef<HTMLInputElement>(null), kdosya = useRef<HTMLInputElement>(null);
   const kapak = async (f?: File) => { if (!f) return; const u = URL.createObjectURL(f); try { const r = new Image(); r.src = u; await r.decode(); const o = Math.min(1, 640 / r.naturalWidth), w = Math.round(r.naturalWidth * o), h2 = Math.round(r.naturalHeight * o), c = Object.assign(document.createElement("canvas"), { width: 640, height: 240 }); const m = Math.max(640 / w, 240 / h2); c.getContext("2d")!.drawImage(r, (640 - w * m) / 2, (240 - h2 * m) / 2, w * m, h2 * m); const v = c.toDataURL("image/jpeg", 0.6); if (!kapakUygun(v)) throw Error(); k({ kapak: v }); } catch { bildir("Bu fotoğraf açılamadı."); } finally { URL.revokeObjectURL(u); } };
@@ -457,7 +460,8 @@ export function GelenRozet() {
     function bagla() { try { kapat?.(); kapat = gelenIzle([s.ad!, ...eskiAdlar(s.tercih)], geldi, olmadi); } catch { olmadi(); } }
     bagla(); return () => { canli = false; clearTimeout(t); kapat?.(); };
   }, [s.ad]);
-  return n ? <span className="rozet" aria-label={`${n} yeni`} translate="no">{n}</span> : null;
+  const toplam = n + useBildirim().filter(x => !x.okundu).length;
+  return toplam ? <span className="rozet" aria-label={`${toplam} yeni`} translate="no">{toplam}</span> : null;
 }
 // Ortak zevk: iki kişinin favori ve son dinlediği şarkılardaki sanatçı benzerliği (yalnızca ikisi de paylaşıyorsa hesaplanır)
 function zevk(b: Sarki[]) {
@@ -513,7 +517,12 @@ function GonderIc({ g }: { g: NonNullable<typeof gp> }) {
     <small translate="no">{g.ad}</small>
     {kar.length ? kar.map(x => <button key={x} translate="no" disabled={!!mesgul} onClick={() => yolla(x)}>@{x}</button>) : <p className="soluk">{t.l ? "Gönderebilmek için karşılıklı takipleşmen gerekir: sen onu, o da seni takip etmeli." : "Yükleniyor…"}</p>}</div></Pencere>;
 }
-function GelenKutusu() { const [g, setG] = useState(false); return <><nav className="cipler" aria-label="Kutu"><button aria-pressed={!g} onClick={() => setG(false)}>Gelenler</button><button aria-pressed={g} onClick={() => setG(true)}>Gönderdiklerim</button></nav>{g ? <Gonderilenler /> : <Gelenler />}</>; }
+function GelenKutusu() { const [g, setG] = useState<"g" | "o" | "e">("g"); const yeniE = useBildirim().filter(x => !x.okundu).length; return <><nav className="cipler" aria-label="Kutu"><button aria-pressed={g === "g"} onClick={() => setG("g")}>Gelenler</button><button aria-pressed={g === "e"} onClick={() => setG("e")}>Etkinlik{yeniE ? " (" + yeniE + ")" : ""}</button><button aria-pressed={g === "o"} onClick={() => setG("o")}>Gönderdiklerim</button></nav>{g === "o" ? <Gonderilenler /> : g === "e" ? <Etkinlik /> : <Gelenler />}</>; }
+// uygulama içi bildirimler: ortak playlist'lerde başkalarının yaptığı değişiklikler (telefon bildirimi değil)
+function Etkinlik() {
+  const l = useBildirim(); useEffect(() => { const t = setTimeout(bildirimOkundu, 1500); return () => clearTimeout(t); }, []);
+  return l.length ? <ul className="satirlar etkinlik">{l.map(x => <li key={x.id} className="panel"><a href={x.yol}><span>{x.metin}</span><small>{gecen(x.t)}</small></a></li>)}</ul> : <Bos baslik="Henüz etkinlik yok" metin="Ortak playlist'lerine biri şarkı eklediğinde ya da seni bir listeye eklediğinde burada görürsün." />;
+}
 // gönderdiklerim: her öğenin alıcı kutusundaki hali canlı izlenir (okundu / gönderildi / kaldırıldı); okunmamış olan iptal edilebilir
 function Gonderilenler() {
   const s = useHesap(); const [l, setL] = useState<any[] | null>(null); const [dur, setDur] = useState<Record<string, any>>({}); const [hata, setHata] = useState(false);

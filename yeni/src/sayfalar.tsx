@@ -165,7 +165,7 @@ export function Ayarlar() {
     <Bolum baslik="Benzerlik ayarı"><BenzerlikAyari /></Bolum>
     <Yedek />
     <Bolum baslik="Yardım"><div className="panel"><p>Şarkının yanındaki “Benzer” ile benzerlerini bul, ⋯ menüsünden listene ekle veya Spotify / YouTube'da aç. Playlist sayfasından listeni dışa aktarabilirsin. Önizlemeler 30 saniyedir; “Tam şarkı” YouTube üzerinden çalar.</p><button className="dugme ikincil" onClick={() => dispatchEvent(new Event("soniva-tanit"))}>Tanıtımı göster</button></div></Bolum>
-    <Bolum baslik="Hesap ve profil"><div className="panel"><a className="dugme" href="#/profil">Profilim</a><a className="dugme ikincil" href="../">Klasik sürümü aç</a></div></Bolum></>;
+    <Bolum baslik="Hesap ve profil"><div className="panel"><a className="dugme" href="#/profil">Profilim</a><a className="dugme ikincil" href="#/basarilar">Başarılar</a><a className="dugme ikincil" href="../">Klasik sürümü aç</a></div></Bolum></>;
 }
 export function Premium() {
   const ozellik = [["Premium görsel temalar", "Özel renk ve arka plan setleri"], ["Gelişmiş kişiselleştirme", "Ana ekranı kendine göre diz"], ["Yüksek kaliteli ses seçenekleri", "Lisanslı bir müzik sağlayıcı gerektirir"], ["Gelişmiş dinleme kontrolleri", "Daha ayrıntılı sıra ve geçiş ayarları"], ["Özel arayüz düzenleri", "Yalnızca üyelere görünümler"]];
