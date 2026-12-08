@@ -9,7 +9,7 @@ with app() as (p, err, calls):
     def ayar(f):
         p.click(".oyunayar"); p.wait_for_selector(".oyunayaric"); f(); p.click(".oyunayaric >> text=Tamam"); p.wait_for_selector(".oyunayaric", state="detached")
     def oyna(ad, n):
-        p.click(f".oyunmenu >> text={ad}"); p.wait_for_selector(".siklar button")
+        p.click(".oyunsatir.gun" if ad == "Günlük meydan okuma" else f".oyunmenu >> text={ad}"); p.wait_for_selector(".siklar button")
         for i in range(n):
             p.click(".siklar button >> nth=0"); p.click(".oyun .dugmeler .dugme:not(.ikincil) >> text=/Sonraki soru|Sonucu gör/"); 
         p.wait_for_selector("text=Oyun bitti!")
