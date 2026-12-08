@@ -484,9 +484,19 @@ export function HaftaSiralamasi({ puan }: { puan: number }) {
     bagla();
     return () => { canli = false; clearTimeout(t); kapat?.(); };
   }, [sek, s.ad]);
+  // yeni sıralama satırı henüz yazılmamış arkadaşlar için profil belgesindeki haftalık değer de okunur
+  const [f, setF] = useState<Record<string, { p: number; d: number }>>({}); const lk = ark.slice(0, 40).join(",");
+  useEffect(() => {
+    if (!ayar || !s.ad) return; let canli = true; const w = haftaAdi(), kapat: any[] = [], m: Record<string, { p: number; d: number }> = {};
+    lk.split(",").filter(Boolean).forEach(a => {
+      const geldi = (d: any) => { if (!canli) return; const x = d.exists ? d.data().hafta : null, p = x && Number.isSafeInteger(x.p) && x.p > 0 ? Math.min(x.p, 1e7) : 0, dn = x && Number.isSafeInteger(x.d) && x.d > 0 ? Math.min(x.d, 1e6) : 0; if (x && x.w === w && (p || dn)) m[a] = { p, d: dn }; else delete m[a]; setF({ ...m }); };
+      try { const d = db.doc("profiles/" + a); if (d.onSnapshot) kapat.push(d.onSnapshot(geldi, () => {})); else d.get().then(geldi, () => {}); } catch {}
+    });
+    return () => { canli = false; kapat.forEach(k => k?.()); };
+  }, [lk, s.ad]);
   if (!ayar || !s.ad) return null;
   const e = oku("y_hafta"), bu = e && e.w === haftaAdi(), benP = bu && Number.isSafeInteger(e.p) ? e.p : puan, benD = bu && Number.isSafeInteger(e.d) ? e.d : 0;
-  const hepsi = [...Object.entries(r || {}).filter(([ad]) => ad !== s.ad && (kim2 === "herkes" || ark.includes(ad))).map(([ad, v]) => ({ ad, v: v[sek], ben: false })).filter(x => x.v > 0), ...((sek === "p" ? benP : benD) > 0 ? [{ ad: s.ad, v: sek === "p" ? benP : benD, ben: true }] : [])].sort((a, b) => b.v - a.v).slice(0, 20);
+  const hepsi = [...Object.entries({ ...f, ...(r || {}) }).filter(([ad]) => ad !== s.ad && (kim2 === "herkes" || ark.includes(ad))).map(([ad, v]) => ({ ad, v: v[sek], ben: false })).filter(x => x.v > 0), ...((sek === "p" ? benP : benD) > 0 ? [{ ad: s.ad, v: sek === "p" ? benP : benD, ben: true }] : [])].sort((a, b) => b.v - a.v).slice(0, 20);
   return <Bolum baslik="Bu haftanın sıralaması"><div className="cipler"><button aria-pressed={sek === "p"} onClick={() => setSek("p")}>Oyun puanı</button><button aria-pressed={sek === "d"} onClick={() => setSek("d")}>En çok dinleyen</button></div>
     <div className="cipler"><button aria-pressed={kim2 === "herkes"} onClick={() => setKim("herkes")}>Herkes</button><button aria-pressed={kim2 === "ark"} onClick={() => setKim("ark")}>Arkadaşlarım</button></div>
     {hepsi.length ? <ol className="hafta">{hepsi.map((x, i) => <li key={x.ad} className={"panel" + (x.ben ? " ben" : "")}><b>{i + 1}</b><a href={"#/u/" + x.ad} translate="no">@{x.ad}</a><span>{sek === "p" ? `${x.v} puan` : `${x.v} şarkı`}</span></li>)}</ol> : <p className="soluk">{r ? (sek === "p" ? "Bu hafta henüz puan yok. Bir oyun oyna!" : "Bu hafta henüz dinleme yok.") : "Yükleniyor…"}</p>}

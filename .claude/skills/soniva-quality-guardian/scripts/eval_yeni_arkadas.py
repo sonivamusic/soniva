@@ -177,6 +177,8 @@ for boy, kapali in [((320, 640), False), ((1280, 800), True)]:
         R.check(f"{boy} eski haftanın puanı sayılmıyor", p.locator(".hafta li").count() == 1)
         p.evaluate("degis('sira/%s/kisiler/ayse',{uid:'u2',p:50});degis('sira/%s/kisiler/yabanci',{uid:'u9',p:60})" % (W, W)); p.wait_for_function("document.querySelectorAll('.hafta li').length==3"); p.click("button:text-is('Arkadaşlarım')"); p.wait_for_function("document.querySelectorAll('.hafta li').length==2")
         R.check(f"{boy} haftalık sıralama: Arkadaşlarım süzgeci yabancıyı gizler", "yabanci" not in p.inner_text(".hafta"))
+        p.evaluate("delete db['sira/%s/kisiler/ayse'];degis('profiles/ayse',{...db['profiles/ayse'],hafta:{w:'%s',p:42}})" % (W, W)); p.wait_for_function("document.querySelector('.hafta')?.innerText.includes('42 puan')", timeout=8000)
+        R.check(f"{boy} sıralama satırı olmayan arkadaş profil değerinden görünür", "ayse" in p.inner_text(".hafta") and "yabanci" not in p.inner_text(".hafta"))
         p.click("button:text-is('Herkes')")
         p.evaluate("location.hash='#/arkadaslar'"); p.wait_for_function("db['profiles/deneme'] && db['profiles/deneme'].hafta && db['profiles/deneme'].hafta.p===700", timeout=8000) if False else None
         R.check(f"{boy} puan ayarı yok, hep açık", p.locator(".hafta .dugmeler").count() == 0)
