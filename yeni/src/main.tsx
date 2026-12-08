@@ -1,3 +1,4 @@
+import { useTema, useSarkiRengi } from "./gorunum";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { bildirimBagla, useDurum } from "./veri";
@@ -31,7 +32,7 @@ function Uygulama() {
   const d = useDurum(), c = useCalar(), h = useHesap(); const [y, setY] = useState(oku()); const [mesaj, setMesaj] = useState("");
   useEffect(() => { const f = () => { setY(oku()); koy({ tam: false }); scrollTo(0, 0); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   useEffect(() => { let t: any; bildirimBagla(m => { setMesaj(m); clearTimeout(t); t = setTimeout(() => setMesaj(""), 2600); }); }, []);
-  useEffect(() => { const e = document.documentElement; e.dataset.tema = ["aurora", "gece", "altin", "acik"].includes(d.tema) ? d.tema : "aurora"; e.style.filter = ""; }, [d.tema, d.ton]);
+  useTema(d); useSarkiRengi(d);
   const [tanit, setTanit] = useState(() => { try { return !localStorage.getItem("tanitildi"); } catch { return false; } });
   useEffect(() => { const f = () => setTanit(true); addEventListener("soniva-tanit", f); return () => removeEventListener("soniva-tanit", f); }, []);
   const [dilsor, setDilsor] = useState(() => { try { return !localStorage.getItem("dil_secildi"); } catch { return false; } });
